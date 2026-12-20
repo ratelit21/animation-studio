@@ -12,6 +12,7 @@ try {
     openProgram: () => scene.openDocument('program'),
     openContacts: () => scene.openDocument('contacts'),
     reset: () => scene.reset(),
+    resetDrawing: () => scene.resetDrawing(),
   });
   scene.connectUI(ui);
   document.querySelector('#loading').hidden = true;

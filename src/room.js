@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { buildWeather } from './weather.js';
 import { createMaterials, canvasTexture, loadTexture, random } from './materials.js';
 
 export function buildRoom(scene) {
   const M=createMaterials(), targets=[];
   const room=new THREE.Group();scene.add(room);
-  const boxGeo=new THREE.BoxGeometry(1,1,1), cylinderGeo=new THREE.CylinderGeometry(1,1,1,24);
+  const boxGeo=new RoundedBoxGeometry(1,1,1,2,.035), cylinderGeo=new THREE.CylinderGeometry(1,1,1,24);
   function box(w,h,d,x,y,z,mat=M.wood,parent=room){
     const m=new THREE.Mesh(boxGeo,mat);m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
   }
@@ -21,7 +23,9 @@ export function buildRoom(scene) {
   }
   // Architectural volume. All parallax is actual geometry, including the window mullions.
   box(9,.16,13,0,-.12,.4,M.floor);
-  box(9,4.7,.18,0,2.3,-5.7,M.wall);
+  box(5.7,4.7,.18,1.65,2.3,-5.7,M.wall);
+  box(3.3,.85,.18,-2.85,.4,-5.7,M.darkWood);
+  box(3.3,.45,.18,-2.85,4.45,-5.7,M.darkWood);
   box(.16,4.7,13,4.5,2.3,.4,M.wall);
   box(9,.2,13,0,4.65,.4,M.darkWood);
   box(.18,.8,13,-4.5,.4,.4,M.darkWood);
@@ -30,26 +34,33 @@ export function buildRoom(scene) {
   for(let x=-4.2;x<4.6;x+=1.1){box(.055,1.05,.08,x,.55,-5.55,M.darkWood);}
   box(9,.08,.08,0,1.05,-5.55,M.brass);box(9,.18,.08,0,.12,-5.55,M.darkWood);
   box(.1,.18,13,4.38,.12,.4,M.darkWood);
-  const windowMat=new THREE.MeshBasicMaterial({map:loadTexture('rain-window.webp'),color:'#6da6e0',toneMapped:false});
-  for(let j=0;j<9;j++){
-    const z=-5.1+j*1.25;
-    const pane=plane(1.22,3.45,-4.43,2.55,z,windowMat);pane.rotation.y=Math.PI/2;
-    box(.16,3.8,.075,-4.3,2.5,z-.63,M.darkWood);
-    box(.24,.1,1.25,-4.26,.91,z,M.darkWood);
-    for(const y of [1,2.1,3.2,4.25])box(.13,.065,1.25,-4.28,y,z,M.darkWood);
-    box(.1,3.4,.025,-4.29,2.6,z,M.black);
+  const weather=buildWeather(room);
+  // Long panes with real mullions, no tiled photographs of another window.
+  for(let j=0;j<=7;j++){
+    const z=-5.5+j*1.6;
+    box(.16,3.8,.075,-4.3,2.5,z,M.darkWood);
+    box(.25,.12,1.6,-4.26,.91,z+.8,M.darkWood);
+    for(const y of [2.4,4.25])box(.13,.065,1.6,-4.28,y,z+.8,M.black);
   }
+  for(const x of [-4.35,-3.3,-2.25,-1.25])box(.065,3.55,.12,x,2.58,-5.46,M.black);
+  for(const y of [.91,2.4,4.25])box(3.2,.075,.16,-2.8,y,-5.45,M.darkWood);
   // Cool spill on the polished floor, independent of the window imagery.
   const spill=canvasTexture(256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(63,137,231,.20)');g.addColorStop(1,'rgba(30,65,125,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
   const spillMat=new THREE.MeshBasicMaterial({map:spill,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-  for(let j=0;j<7;j++){const p=plane(3.2,1.2,-2.8,.012,-3.8+j*1.5,spillMat);p.rotation.x=-Math.PI/2;p.rotation.z=.18;}
+  for(let j=0;j<7;j++){const p=plane(3.2,1.2,-2.8,.003,-3.8+j*1.5,spillMat);p.rotation.x=-Math.PI/2;p.rotation.z=.18;}
   const rug=plane(3.3,4.5,.05,.009,.1,M.rug);rug.rotation.x=-Math.PI/2;
   // Door and inset panels remain behind/alongside the visitor, with a proper opening.
-  const door=new THREE.Group();door.position.set(-.65,0,3.7);door.rotation.y=-.63;room.add(door);
+  const door=new THREE.Group();door.position.set(-1.25,0,4.45);door.rotation.y=-.48;room.add(door);
   box(1.85,4,.13,0,2,0,M.darkWood,door);
   for(const y of [1,2.75]){box(1.5,1.25,.04,0,y,.09,M.wood,door);for(const x of [-.77,.77])box(.055,1.35,.055,x,y,.12,M.brass,door);}
   box(.13,.5,.04,.65,1.65,.14,M.brass,door);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.09,20,16),M.brass);knob.position.set(.66,1.66,.25);door.add(knob);
+  door.traverse(object=>{if(object.isMesh){object.userData.action='enter';targets.push(object);}});
+  // Transparent passage hit area is part of the actual doorway, not a screen overlay.
+  const passage=plane(2.4,3.8,.9,1.9,3.9,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+  passage.userData.action='enter';targets.push(passage);
+  for(const x of [-2.25,2.25])box(.16,4.4,.23,x,2.2,4.5,M.darkWood);
+  box(4.65,.18,.23,0,4.36,4.5,M.darkWood);
   // Large drawing desk with real drawer pedestals, apron and a gently bevelled edge.
   box(4.8,.16,2.1,0,1.31,-3.25,M.desktop);
   box(4.84,.045,2.14,0,1.28,-3.25,M.darkWood);
@@ -64,14 +75,14 @@ export function buildRoom(scene) {
   // Tablet support wedge and the drawing tablet itself are mounted by tablet.js.
   box(1.35,.07,.45,0,1.43,-3.25,M.black);
   // Monitor: the exact pink line art from the approved desk, on a physical screen.
-  const monitor=new THREE.Group();monitor.position.set(-1.16,1.4,-3.93);monitor.rotation.y=.12;room.add(monitor);
+  const monitor=new THREE.Group();monitor.position.set(-1.35,1.4,-4.0);monitor.rotation.y=.12;room.add(monitor);
   box(.7,.04,.42,0,.02,0,M.black,monitor);box(.1,.45,.08,0,.24,-.08,M.black,monitor);
   box(1.5,.91,.065,0,.82,0,M.black,monitor);
-  const monitorArt=new THREE.MeshBasicMaterial({map:loadTexture('monitor.webp'),color:'#edb9aa',toneMapped:false});
+  const monitorArt=new THREE.MeshBasicMaterial({map:loadTexture('monitor.webp'),color:'#967f85',toneMapped:false});
   plane(1.41,.81,0,.82,.036,monitorArt,monitor);
   // Pinboard and studies. Extracted sketches stay on their own wall surface.
   box(2.15,1.72,.1,.25,2.72,-5.48,M.darkWood);
-  const corkMat=new THREE.MeshStandardMaterial({color:'#745336',roughness:1});
+  const corkMat=new THREE.MeshStandardMaterial({color:'#383b32',roughness:1});
   box(2.03,1.6,.02,.25,2.72,-5.41,corkMat);
   const sketchMat=new THREE.MeshStandardMaterial({map:loadTexture('sketches.webp'),roughness:1});
   plane(1.48,1.48,.29,2.72,-5.38,sketchMat);
@@ -89,7 +100,8 @@ export function buildRoom(scene) {
       if(x+w>4.08)break;
       const color=colors[(row*3+i)%colors.length];
       const bm=new THREE.MeshStandardMaterial({map:M.book(color,titles[(row+i)%titles.length]),roughness:.86});
-      box(w,h,.38,x+w/2,.22+row*.82+h/2,-4.92,bm);
+      const book=box(w,h,.38,x+w/2,.22+row*.82+h/2,-4.92+(random()-.5)*.09,bm);
+      book.rotation.z=(random()-.5)*.09;
       x+=w+.018;
     }
   }
@@ -137,9 +149,9 @@ export function buildRoom(scene) {
   const insideMat=new THREE.MeshStandardMaterial({color:'#ffe1a0',emissive:'#ffbc5e',emissiveIntensity:2,side:THREE.DoubleSide});
   cyl(.11,.345,.015,0,-.17,0,insideMat,shade);
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),insideMat);bulb.position.y=-.19;shade.add(bulb);
-  const lampLight=new THREE.SpotLight('#ffd29a',42,9,.85,.58,1.6);
+  const lampLight=new THREE.SpotLight('#ffd6a2',32,8,.95,.8,1.8);
   lampLight.position.set(1.25,2.64,-3.57);lampLight.target.position.set(.25,1.3,-2.65);lampLight.castShadow=true;lampLight.shadow.mapSize.set(1024,1024);lampLight.shadow.bias=-.0002;lampLight.shadow.normalBias=.018;scene.add(lampLight,lampLight.target);
-  const lampBounce=new THREE.PointLight('#ffbb70',6,3,2);lampBounce.position.set(1.2,2.6,-3.5);scene.add(lampBounce);
+  const lampBounce=new THREE.PointLight('#ffbd80',2.2,3,2);lampBounce.position.set(1.2,2.6,-3.5);scene.add(lampBounce);
   // Leather and cane swivel chair, low enough to stay naturally below the seated camera.
   const chair=new THREE.Group();chair.position.set(0,0,-.58);chair.rotation.y=-.18;room.add(chair);
   cyl(.055,.055,.56,0,.33,0,M.black,chair);
@@ -175,15 +187,27 @@ export function buildRoom(scene) {
     for(let j=0;j<5;j++){const a=j/5*Math.PI*2;const petal=new THREE.Mesh(leafGeo,petalMat);petal.scale.set(.025,.045,.014);petal.position.set(tip[0]+Math.cos(a)*.035,tip[1]+Math.sin(a)*.035,tip[2]);petal.rotation.z=a;room.add(petal);}
   }
   // Hanging lamps establish depth along the actual path through the room.
-  for(const z of [3.8,.5,-3.1]){
+  for(const z of [3.8,.5]){
     beam([0,4.5,z],[0,3.9,z],.012,M.black);cyl(.07,.25,.16,0,3.83,z,M.black);
     cyl(.23,.23,.01,0,3.743,z,insideMat);
-    const light=new THREE.PointLight('#ffbe7b',12,7,2);light.position.set(0,3.65,z);scene.add(light);
+    const light=new THREE.PointLight('#ffbe7b',4.5,6,2);light.position.set(0,3.65,z);scene.add(light);
   }
-  // Atmospheric motes are the only ambient moving room element; camera rest is stable.
-  const particles=new Float32Array(80*3);
-  for(let i=0;i<80;i++)particles.set([(random()-.5)*7,.5+random()*3,random()*10-5],i*3);
-  const dustGeometry=new THREE.BufferGeometry();dustGeometry.setAttribute('position',new THREE.BufferAttribute(particles,3));
-  const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:'#d9af72',size:.013,transparent:true,opacity:.22,depthWrite:false}));room.add(dust);
-  return { materials:M, targets, chair, dust, lampLight };
+  // Soft contact occlusion grounds furniture; no global particle decoration.
+  const contact=canvasTexture(128,128,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);g.addColorStop(0,'rgba(0,0,0,.72)');g.addColorStop(.55,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
+  function contactShadow(w,d,x,z){const p=plane(w,d,x,.015,z,new THREE.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false}));p.rotation.x=-Math.PI/2;}
+  contactShadow(6.3,3.6,0,-3.3);contactShadow(2.1,2.1,0,-.58);contactShadow(1.7,1.7,-3.65,2);
+  // Painted light reflections are locked to the floor in perspective, never to the viewport.
+  const reflection=canvasTexture(512,512,(c,w,h)=>{
+    c.clearRect(0,0,w,h);
+    for(let i=0;i<7;i++){
+      const x=35+i*73;const g=c.createLinearGradient(x-22,0,x+22,0);
+      g.addColorStop(0,'rgba(77,145,185,0)');g.addColorStop(.45,'rgba(95,154,182,.16)');g.addColorStop(.55,'rgba(125,181,201,.22)');g.addColorStop(1,'rgba(77,145,185,0)');c.fillStyle=g;c.fillRect(x-22,10,44,h-20);
+    }
+    c.globalCompositeOperation='destination-in';const fade=c.createLinearGradient(0,0,0,h);fade.addColorStop(0,'rgba(255,255,255,.9)');fade.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=fade;c.fillRect(0,0,w,h);
+  });
+  const reflectionPlane=plane(6.8,9,-.9,.004,-.3,new THREE.MeshBasicMaterial({map:reflection,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));reflectionPlane.rotation.x=-Math.PI/2;reflectionPlane.rotation.z=-.16;
+  // Warm lamp pool skims the polished desk edge.
+  const pool=canvasTexture(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(245,174,88,.25)');g.addColorStop(1,'rgba(245,174,88,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
+  const lampPool=plane(2.1,1.4,1.2,1.397,-3.05,new THREE.MeshBasicMaterial({map:pool,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));lampPool.rotation.x=-Math.PI/2;
+  return { materials:M, targets, chair, lampLight, update:weather.update };
 }

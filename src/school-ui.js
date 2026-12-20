@@ -3,12 +3,6 @@ import "./school-ui.css";
 const VIEWS = new Set(["entry", "desk", "tablet"]);
 const DOCS = new Set(["program", "contacts"]);
 
-const HINTS = {
-  entry: "Мастерская анимации. Можно войти и осмотреться.",
-  desk: "Опусти взгляд к планшету. Программу и контакты можно открыть сразу.",
-  tablet: "Веди по планшету. Взгляд вверх — к предметам.",
-};
-
 function clamp01(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return 0;
@@ -36,29 +30,32 @@ export function mountSchoolUI(handlers = {}) {
   root.className = "school-ui";
   root.dataset.view = "entry";
   root.innerHTML = `
-    <div class="school-ui__bar">
+    <button type="button" class="school-ui__ctrl school-ui__ctrl--reserve" data-action="enter" aria-label="Войти в мастерскую">Войти</button>
+    <header class="school-ui__chrome">
       <p class="school-ui__mark">Мастерская</p>
-      <nav class="school-ui__nav" aria-label="Мастерская">
-        <button type="button" class="school-ui__btn" data-action="enter">Войти</button>
-        <button type="button" class="school-ui__btn" data-action="lookDown" hidden>К планшету</button>
-        <button type="button" class="school-ui__btn" data-action="lookUp" hidden>К предметам</button>
-        <button type="button" class="school-ui__btn" data-action="openProgram" hidden>Программа</button>
-        <button type="button" class="school-ui__btn" data-action="openContacts" hidden>Контакты</button>
-        <button type="button" class="school-ui__btn" data-action="reset" hidden>Сначала</button>
+      <nav class="school-ui__nav" aria-label="Навигация мастерской">
+        <button type="button" class="school-ui__ctrl" data-action="lookDown" hidden>К планшету</button>
+        <button type="button" class="school-ui__ctrl" data-action="lookUp" hidden>К предметам</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" hidden aria-expanded="false">Программа</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" hidden aria-expanded="false">Контакты</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" hidden aria-label="Сбросить мастерскую и начать сначала">Сначала</button>
       </nav>
-    </div>
-    <p class="school-ui__hint"></p>
-    <div class="school-ui__progress" aria-live="polite">
-      <span class="school-ui__progress-label">Лист</span>
-      <span class="school-ui__progress-track" aria-hidden="true">
-        <span class="school-ui__progress-fill"></span>
-      </span>
-      <span class="school-ui__progress-value">0%</span>
+    </header>
+    <div class="school-ui__tool" hidden>
+      <div class="school-ui__progress" aria-live="polite">
+        <span class="school-ui__progress-label">Лист</span>
+        <span class="school-ui__progress-track" aria-hidden="true">
+          <span class="school-ui__progress-fill"></span>
+        </span>
+        <span class="school-ui__progress-value">0%</span>
+      </div>
+      <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing">Новый лист</button>
     </div>
     <div class="school-ui__shade" data-action="closeDoc"></div>
-    <article class="school-ui__doc school-ui__doc--program" hidden>
+    <article class="school-ui__doc school-ui__doc--program" hidden aria-labelledby="school-ui-program-title">
+      <div class="school-ui__doc-body">
       <p class="school-ui__doc-kicker">Брошюра · примерная программа</p>
-      <h2>Программа школы</h2>
+      <h2 id="school-ui-program-title">Программа школы</h2>
       <p class="school-ui__doc-lead">Короткий ход занятий: от наблюдения к собранной сцене. Это учебный план мастерской, без записи и оплаты.</p>
       <ol class="school-ui__steps">
         <li>
@@ -86,26 +83,29 @@ export function mountSchoolUI(handlers = {}) {
           <span>От эскиза до собранного фрагмента. Работа заканчивается просмотром за столом.</span>
         </li>
       </ol>
-      <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть брошюру</button>
+      </div>
+      <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
     </article>
-    <article class="school-ui__doc school-ui__doc--contacts" hidden>
+    <article class="school-ui__doc school-ui__doc--contacts" hidden aria-labelledby="school-ui-contacts-title">
+      <div class="school-ui__doc-body">
       <p class="school-ui__doc-kicker">Бумажка со стола</p>
-      <h2>Контакты</h2>
+      <h2 id="school-ui-contacts-title">Контакты</h2>
       <p class="school-ui__note">Адрес, телефон и почта пока не указаны. Связь появится на этой бумажке, когда её можно будет назвать прямо.</p>
       <ul class="school-ui__blank" aria-hidden="true">
         <li></li>
         <li></li>
         <li></li>
       </ul>
-      <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть записку</button>
+      </div>
+      <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
     </article>
   `;
 
   document.body.append(root);
 
-  const hint = root.querySelector(".school-ui__hint");
   const fill = root.querySelector(".school-ui__progress-fill");
   const value = root.querySelector(".school-ui__progress-value");
+  const tool = root.querySelector(".school-ui__tool");
   const buttons = {
     enter: root.querySelector('[data-action="enter"]'),
     lookDown: root.querySelector('[data-action="lookDown"]'),
@@ -113,6 +113,7 @@ export function mountSchoolUI(handlers = {}) {
     openProgram: root.querySelector('[data-action="openProgram"]'),
     openContacts: root.querySelector('[data-action="openContacts"]'),
     reset: root.querySelector('[data-action="reset"]'),
+    resetDrawing: root.querySelector('[data-action="resetDrawing"]'),
   };
   const docs = {
     program: root.querySelector(".school-ui__doc--program"),
@@ -121,6 +122,7 @@ export function mountSchoolUI(handlers = {}) {
 
   let view = "entry";
   let documentKind = null;
+  let lastFocus = null;
 
   function syncChrome() {
     const atEntry = view === "entry";
@@ -128,12 +130,14 @@ export function mountSchoolUI(handlers = {}) {
     const atTablet = view === "tablet";
     buttons.enter.hidden = !atEntry;
     buttons.lookDown.hidden = !atDesk;
-    buttons.lookUp.hidden = !(atDesk || atTablet);
+    buttons.lookUp.hidden = !atTablet;
     buttons.openProgram.hidden = atEntry;
     buttons.openContacts.hidden = atEntry;
     buttons.reset.hidden = atEntry;
-    hint.textContent = HINTS[view];
-    hint.hidden = Boolean(documentKind);
+    buttons.resetDrawing.hidden = !atTablet;
+    tool.hidden = !atTablet;
+    buttons.openProgram.setAttribute("aria-expanded", documentKind === "program" ? "true" : "false");
+    buttons.openContacts.setAttribute("aria-expanded", documentKind === "contacts" ? "true" : "false");
   }
 
   function setView(next) {
@@ -149,8 +153,28 @@ export function mountSchoolUI(handlers = {}) {
     value.textContent = `${pct}%`;
   }
 
+  function restoreFocus() {
+    const target = lastFocus;
+    lastFocus = null;
+    const usable =
+      target &&
+      target !== document.body &&
+      target !== document.documentElement &&
+      typeof target.focus === "function" &&
+      document.contains(target) &&
+      !target.closest("[hidden]");
+    if (usable) {
+      target.focus({ preventScroll: true });
+      return;
+    }
+    const fallback =
+      view === "entry" ? buttons.enter : view === "tablet" ? buttons.lookUp : buttons.openProgram;
+    if (fallback && !fallback.hidden) fallback.focus({ preventScroll: true });
+  }
+
   function showDocument(kind) {
     const next = DOCS.has(kind) ? kind : null;
+    const wasOpen = Boolean(documentKind);
     documentKind = next;
     if (next) root.dataset.doc = next;
     else delete root.dataset.doc;
@@ -158,9 +182,12 @@ export function mountSchoolUI(handlers = {}) {
     docs.contacts.hidden = next !== "contacts";
     syncChrome();
     if (next) {
+      if (!wasOpen) lastFocus = document.activeElement;
       const closeBtn = docs[next].querySelector(".school-ui__close");
       closeBtn.focus({ preventScroll: true });
+      return;
     }
+    if (wasOpen) restoreFocus();
   }
 
   function onAction(action) {
@@ -174,6 +201,7 @@ export function mountSchoolUI(handlers = {}) {
     if (action === "openProgram") call(handlers.openProgram);
     if (action === "openContacts") call(handlers.openContacts);
     if (action === "reset") call(handlers.reset);
+    if (action === "resetDrawing") call(handlers.resetDrawing);
   }
 
   root.addEventListener("click", (event) => {

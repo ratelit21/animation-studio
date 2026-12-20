@@ -16,25 +16,29 @@ export function loadTexture(name) {
 }
 export function createMaterials() {
   const wood = canvasTexture(1024,1024,(ctx,w,h) => {
-    ctx.fillStyle = '#72462b';ctx.fillRect(0,0,w,h);
-    for(let i=0;i<6500;i++) {
-      const y=random()*h, x=random()*w;
-      ctx.strokeStyle=`rgba(${random()>.5?'204,145,86':'31,16,10'},${.025+random()*.14})`;
-      ctx.lineWidth=.25+random()*1.6; ctx.beginPath();ctx.moveTo(x,y);
-      ctx.bezierCurveTo(x+70,y+random()*8,x+200,y-4,x+100+random()*750,y+random()*8);ctx.stroke();
+    ctx.fillStyle='#534338';ctx.fillRect(0,0,w,h);
+    // Long irregular fibres and fine pores, without floorboard seams on the desk.
+    for(let i=0;i<13500;i++){
+      const x=random()*w,y=random()*h;
+      ctx.strokeStyle=`rgba(${random()>.48?'173,145,111':'17,23,22'},${.025+random()*.12})`;
+      ctx.lineWidth=.25+random()*.85;ctx.beginPath();ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x+60,y+2,x+200,y-3,x+90+random()*700,y+random()*5);ctx.stroke();
     }
-    for(let i=0;i<8;i++) {
-      const y=i*128;ctx.fillStyle='rgba(20,10,5,.65)';ctx.fillRect(0,y,1024,3);
-      const x=(i%2)*480+80;ctx.fillRect(x,y,2,128);
-      for(const xx of [x+12,x+460]) {ctx.fillStyle='#2d1a11';ctx.beginPath();ctx.arc(xx,y+12,1.8,0,Math.PI*2);ctx.fill();}
-    }
+    for(let i=0;i<50;i++){const x=random()*w,y=random()*h;ctx.strokeStyle='rgba(220,192,147,.09)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+random()*80,y+2);ctx.stroke();}
   });
   wood.wrapS=wood.wrapT=THREE.RepeatWrapping;
-  const deskWood=wood.clone(); deskWood.repeat.set(1.3,.65);
-  const floorWood=wood.clone();floorWood.repeat.set(2.2,3.4);
+  const deskWood=wood.clone(); deskWood.repeat.set(1.2,.7);
+  const floorWood=canvasTexture(1024,1024,(c,w,h)=>{
+    c.drawImage(wood.image,0,0);
+    for(let i=0;i<8;i++){
+      const y=i*128;c.fillStyle='rgba(5,9,10,.65)';c.fillRect(0,y,w,2);
+      const x=(i%3)*310+65;c.fillRect(x,y,2,128);
+      c.fillStyle='rgba(191,160,113,.12)';c.fillRect(0,y+2,w,1);
+    }
+  });floorWood.wrapS=floorWood.wrapT=THREE.RepeatWrapping;floorWood.repeat.set(2.2,3.4);
   const wall=canvasTexture(256,256,(c,w,h)=>{
     const data=c.createImageData(w,h);
-    for(let i=0;i<data.data.length;i+=4){const n=random()*14;data.data.set([68+n,43+n,31+n,255],i);}c.putImageData(data,0,0);
+    for(let i=0;i<data.data.length;i+=4){const n=random()*9;data.data.set([35+n,42+n,40+n,255],i);}c.putImageData(data,0,0);
   });
   wall.wrapS=wall.wrapT=THREE.RepeatWrapping;wall.repeat.set(6,4);
   const cup=canvasTexture(512,512,(c,w,h)=>{
@@ -46,13 +50,9 @@ export function createMaterials() {
       c.fillStyle='#ad8a56';c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();
     }
   });
-  const rug=canvasTexture(1024,1024,(c,w,h)=>{
-    c.fillStyle='#612d23';c.fillRect(0,0,w,h);
-    for(let b=0;b<8;b++){c.strokeStyle=b%2?'#a78354':'#343634';c.lineWidth=7;c.strokeRect(18+b*14,18+b*14,w-36-b*28,h-36-b*28);}
-    c.translate(w/2,h/2);c.rotate(Math.PI/4);
-    for(let i=0;i<6;i++){c.strokeStyle=i%2?'#b18c59':'#283a3b';c.lineWidth=11;c.strokeRect(-260+i*30,-260+i*30,520-i*60,520-i*60);}
-    c.resetTransform();for(let i=0;i<12000;i++){c.fillStyle=`rgba(237,200,148,${random()*.08})`;c.fillRect(random()*w,random()*h,1,3);}
-  });
+  // CC0. Met Museum carpet, 1974.149.26. Source: https://commons.wikimedia.org/wiki/File:Carpet_MET_wb-1974.149.26.jpeg
+  // Portrait 800×1042; plane UVs keep the long axis along the 4.5 m room depth. loadTexture sets SRGB.
+  const rug=loadTexture('atelier-rug.webp');
   const cane=canvasTexture(256,256,(c,w,h)=>{
     c.fillStyle='#3d2c1a';c.fillRect(0,0,w,h);
     for(let x=0;x<w;x+=12)for(let y=0;y<h;y+=12){c.strokeStyle='#987748';c.lineWidth=3;c.strokeRect(x,y,8,8);}
@@ -69,17 +69,17 @@ export function createMaterials() {
     });bookTextures.set(key,t);return t;
   }
   return {
-    wood: new THREE.MeshStandardMaterial({map:wood,color:'#9e7954',roughness:.43}),
-    floor: new THREE.MeshStandardMaterial({map:floorWood,color:'#b1835b',roughness:.25,metalness:.1}),
-    desktop: new THREE.MeshStandardMaterial({map:deskWood,color:'#c29261',roughness:.3,metalness:.1}),
-    wall: new THREE.MeshStandardMaterial({map:wall,roughness:.95}),
-    darkWood:new THREE.MeshStandardMaterial({map:wood,color:'#533723',roughness:.5}),
-    brass:new THREE.MeshStandardMaterial({color:'#b98642',metalness:.78,roughness:.28}),
+    wood: new THREE.MeshStandardMaterial({map:wood,bumpMap:wood,bumpScale:.009,color:'#a59a89',roughness:.48}),
+    floor: new THREE.MeshPhysicalMaterial({map:floorWood,bumpMap:floorWood,bumpScale:.012,color:'#8b8b83',roughness:.28,metalness:.08,clearcoat:.65,clearcoatRoughness:.23}),
+    desktop: new THREE.MeshPhysicalMaterial({map:deskWood,bumpMap:deskWood,bumpScale:.006,color:'#bbb0a0',roughness:.31,metalness:.06,clearcoat:.8,clearcoatRoughness:.22}),
+    wall: new THREE.MeshStandardMaterial({map:wall,bumpMap:wall,bumpScale:.025,roughness:.95}),
+    darkWood:new THREE.MeshStandardMaterial({map:wood,color:'#484d49',roughness:.48}),
+    brass:new THREE.MeshStandardMaterial({color:'#a58b60',metalness:.82,roughness:.32}),
     black:new THREE.MeshStandardMaterial({color:'#1b1918',metalness:.45,roughness:.32}),
     leather:new THREE.MeshStandardMaterial({color:'#452d24',roughness:.63}),
     cup:new THREE.MeshStandardMaterial({map:cup,roughness:.35}),
     cane:new THREE.MeshStandardMaterial({map:cane,roughness:.8,side:THREE.DoubleSide}),
-    paper:new THREE.MeshStandardMaterial({map:loadTexture('paper.webp'),color:'#ffe9cb',roughness:.95}),
+    paper:new THREE.MeshStandardMaterial({map:loadTexture('paper.webp'),color:'#e9e7de',roughness:.95,emissive:'#c4b8a5',emissiveIntensity:.065}),
     rug:new THREE.MeshStandardMaterial({map:rug,roughness:1}),book,
   };
 }

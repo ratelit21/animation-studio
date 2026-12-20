@@ -13,26 +13,26 @@ export async function createAtelier(root) {
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.28;
-  renderer.setClearColor('#19151a');
+  renderer.toneMappingExposure=1.08;
+  renderer.setClearColor('#101c25');
   const canvas=renderer.domElement;
   canvas.tabIndex=0;
   canvas.setAttribute('role','application');
-  canvas.setAttribute('aria-label','Трёхмерная мастерская. Кнопки навигации находятся сверху. На планшете двигайте указателем или пальцем; с клавиатуры — стрелкой вправо или пробелом.');
-  canvas.setAttribute('aria-keyshortcuts','ArrowRight Space');
+  canvas.setAttribute('aria-label','Трёхмерная мастерская. Кнопки навигации находятся сверху. Для входа нажмите на дверь или проход. На планшете двигайте указателем или пальцем; с клавиатуры — стрелкой вправо или пробелом. R очищает лист.');
+  canvas.setAttribute('aria-keyshortcuts','ArrowRight Space Enter R Escape');
   root.prepend(canvas);
   const scene=new THREE.Scene();
-  scene.background=new THREE.Color('#18141a');
+  scene.background=new THREE.Color('#101c25');
   const environment=canvasTexture(512,256,(c,w,h)=>{
     const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2c221b');g.addColorStop(.5,'#82715f');g.addColorStop(1,'#2b1d13');c.fillStyle=g;c.fillRect(0,0,w,h);
     c.fillStyle='#bad8f4';c.fillRect(30,60,55,80);c.fillRect(100,60,55,80);
     c.fillStyle='#ffddb0';c.fillRect(325,45,75,30);c.fillRect(220,65,35,40);
   });
-  environment.mapping=THREE.EquirectangularReflectionMapping;scene.environment=environment;scene.environmentIntensity=.33;
-  scene.fog=new THREE.FogExp2('#241b17',.026);
-  scene.add(new THREE.HemisphereLight('#bbc7d8','#5c3821',.84));
-  const blue=new THREE.DirectionalLight('#7dafe2',1.45);blue.position.set(-5,3.4,1.8);scene.add(blue);
-  const warm=new THREE.DirectionalLight('#ffd5a1',.6);warm.position.set(1,4,3);scene.add(warm);
+  environment.mapping=THREE.EquirectangularReflectionMapping;scene.environment=environment;scene.environmentIntensity=.24;
+  scene.fog=new THREE.FogExp2('#15222a',.023);
+  scene.add(new THREE.HemisphereLight('#95b4c8','#302b29',.38));
+  const blue=new THREE.DirectionalLight('#8bbbdc',1.8);blue.position.set(-5,4,-3);blue.castShadow=true;blue.shadow.mapSize.set(1024,1024);blue.shadow.camera.left=-7;blue.shadow.camera.right=7;blue.shadow.camera.top=6;blue.shadow.camera.bottom=-6;blue.shadow.normalBias=.035;scene.add(blue);
+  const warm=new THREE.DirectionalLight('#e4b58b',.18);warm.position.set(1,4,3);scene.add(warm);
   const room=buildRoom(scene);
   const tablet=await buildTablet(scene,room.materials);
   const targets=[...room.targets,tablet.paper];
@@ -44,18 +44,18 @@ export async function createAtelier(root) {
   let lastProgress=-1,lastPhase='';
   const status=document.querySelector('#scene-status');
   const caption=document.querySelector('#drawing-caption');
-  const home=v(1.7,2.25,5.6);
+  const home=v(.95,2.6,6.1);
   camera.position.copy(home);camera.lookAt(look);
   function isDocumentOpen(){return Boolean(document.querySelector('.school-ui[data-doc]'));}
   function announce(message){status.textContent=message;}
   function cameraPose(next){
     const mobile=camera.aspect<.8;
-    if(next==='entry')return {position:home.clone(),target:v(-.1,1.85,-3.3),fov:mobile?65:54};
-    if(next==='desk')return {position:v(0,2.18,-.58),target:v(0,1.68,-3.22),fov:mobile?131:56};
-    const target=v(0,1.66,-2.93);
-    const direction=v(0,.89,1.31).normalize();
-    const fov=mobile?94:54;
-    const distance=Math.max(2.05,2.85/(2*Math.tan(THREE.MathUtils.degToRad(fov/2))*camera.aspect));
+    if(next==='entry')return {position:home.clone(),target:v(-.45,1.93,-3.0),fov:mobile?67:49};
+    if(next==='desk')return {position:v(.15,2.19,-.38),target:v(-.05,1.69,-3.3),fov:mobile?131:59};
+    const target=v(.045,1.66,-2.93);
+    const direction=v(0,.83,.56).normalize();
+    const fov=mobile?84:48;
+    const distance=Math.max(2.15,2.5/(2*Math.tan(THREE.MathUtils.degToRad(fov/2))*camera.aspect));
     return {position:target.clone().addScaledVector(direction,distance),target,fov};
   }
   function arrive(next){
@@ -78,16 +78,21 @@ export async function createAtelier(root) {
   function enter(){
     if(transition||view!=='entry')return;
     const pose=cameraPose('desk');
-    const path=new THREE.CatmullRomCurve3([camera.position.clone(),v(1.4,2.25,3.7),v(.75,2.25,1.7),v(.15,2.25,.4),v(0,2.25,-.58)]);
-    transition={start:performance.now(),duration:reducedQuery.matches ? .04 : 6.1,path,from:camera.position.clone(),to:pose.position,fromLook:look.clone(),toLook:pose.target,fromFov:camera.fov,toFov:pose.fov,next:'desk'};
+    const path=new THREE.CatmullRomCurve3([camera.position.clone(),v(.95,2.6,4.2),v(.65,2.63,2.4),v(.28,2.62,.8),v(.15,2.64,-.38)]);
+    transition={start:performance.now(),duration:reducedQuery.matches ? .04 : 5.4,path,from:camera.position.clone(),to:pose.position,fromLook:look.clone(),toLook:pose.target,fromFov:camera.fov,toFov:pose.fov,next:'desk'};
     root.setAttribute('aria-busy','true');announce('Входим, подходим к стулу и садимся за рабочий стол.');
   }
   function openDocument(kind){
     if(view==='entry'||transition)return;
     lastPoint=null;ui.showDocument(kind);
   }
+  function resetDrawing(){
+    tablet.reset();lastPoint=null;lastProgress=-1;lastPhase='';ui?.setProgress(0);
+    if(view==='tablet')caption.textContent='01 / Рисунок';
+    announce('Чистый лист. Нарисуйте C.C. новым жестом, оставаясь за столом.');
+  }
   function reset(){
-    transition=null;tablet.reset();ui?.setProgress(0);ui?.showDocument(null);lastProgress=-1;lastPhase='';
+    transition=null;resetDrawing();ui?.showDocument(null);
     const pose=cameraPose('entry');camera.position.copy(pose.position);look.copy(pose.target);camera.fov=pose.fov;camera.updateProjectionMatrix();camera.lookAt(look);
     root.removeAttribute('aria-busy');arrive('entry');
   }
@@ -123,14 +128,17 @@ export async function createAtelier(root) {
     if(transition||isDocumentOpen())return;
     const intersection=hit(event);if(!intersection)return;
     const action=intersection.object.userData.action;
-    if(action==='tablet'){if(view==='desk')go('tablet');}
+    if(action==='enter'){if(view==='entry')enter();}
+    else if(action==='tablet'){if(view==='desk')go('tablet');}
     else openDocument(action);
   }
   function onKey(event){
     if(isDocumentOpen()||transition)return;
     if(view==='tablet'&&['ArrowRight',' '].includes(event.key)){
       event.preventDefault();tablet.advance(.22);
-    }else if(view==='tablet'&&event.key==='Escape'){event.preventDefault();go('desk');}
+    }else if(view==='tablet'&&event.key.toLowerCase()==='r'){event.preventDefault();resetDrawing();}
+    else if(view==='entry'&&['Enter',' '].includes(event.key)){event.preventDefault();enter();}
+    else if(view==='tablet'&&event.key==='Escape'){event.preventDefault();go('desk');}
   }
   canvas.addEventListener('pointermove',onMove);
   canvas.addEventListener('pointerdown',onDown);
@@ -148,10 +156,13 @@ export async function createAtelier(root) {
     if(hidden)return;
     const dt=previousTime?Math.min((time-previousTime)/1000,.06):1/60;previousTime=time;
     if(transition){
-      const t=Math.min(1,(time-transition.start)/(transition.duration*1000));
+      const t=Math.min(1,Math.max(0,(time-transition.start)/(transition.duration*1000)));
       if(transition.path){
         // Walking occupies the first 80%; the last 20% is a distinct, continuous seated descent.
-        if(t<.8){camera.position.copy(transition.path.getPointAt(ease(t/.8)));}
+        if(t<.8){
+          const walk=Math.min(1,Math.max(0,ease(t/.8)));camera.position.copy(transition.path.getPointAt(walk));
+          const envelope=Math.sin(Math.PI*walk);camera.position.y+=Math.sin(walk*Math.PI*8)*.018*envelope;camera.position.x+=Math.sin(walk*Math.PI*4)*.009*envelope;
+        }
         else{camera.position.lerpVectors(transition.path.getPointAt(1),transition.to,ease((t-.8)/.2));}
       }else camera.position.lerpVectors(transition.from,transition.to,ease(t));
       look.lerpVectors(transition.fromLook,transition.toLook,ease(t));
@@ -159,6 +170,7 @@ export async function createAtelier(root) {
       camera.updateProjectionMatrix();camera.lookAt(look);
       if(t===1){const next=transition.next;transition=null;root.removeAttribute('aria-busy');arrive(next);}
     }
+    room.update(time/1000,reducedQuery.matches);
     if(!isDocumentOpen())tablet.update(dt,reducedQuery.matches);
     const state=tablet.state;
     const fraction=state.phase==='drawing'?state.draw:state.phase==='ready'?1:state.motion;
@@ -167,7 +179,7 @@ export async function createAtelier(root) {
       lastPhase=state.phase;
       if(view==='tablet')caption.textContent=state.phase==='drawing'?'01 / Рисунок':'02 / Движение';
       if(state.phase==='ready')announce('Рисунок завершён. Следующее движение запускает реверанс из этой же позы.');
-      if(state.phase==='bowed')announce('Реверанс завершён. Поднимите взгляд к документам или начните сначала.');
+      if(state.phase==='bowed')announce('Реверанс завершён. Следующий жест повторяет движение; R очищает лист без возврата к двери.');
     }
     renderer.render(scene,camera);
   }
@@ -180,6 +192,6 @@ export async function createAtelier(root) {
   Object.defineProperty(window,'__atelier',{configurable:true,value:Object.freeze({inspect:diagnostic})});
   return {
     connectUI(value){ui=value;arrive('entry');},enter,
-    lookDown(){go('tablet');},lookUp(){go('desk');},openDocument,reset,
+    lookDown(){if(view!=='entry')go('tablet');},lookUp(){if(view!=='entry')go('desk');},openDocument,reset,resetDrawing,
   };
 }
