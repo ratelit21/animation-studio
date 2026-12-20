@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "size": [
+    6.8,
+    2.78,
+    6
+  ],
+  "entry": [
+    -2.24,
+    1.59,
+    2.79
+  ],
+  "entryTarget": [
+    0.82,
+    1.24,
+    -1.64
+  ],
+  "desk": [
+    1.55,
+    0.78,
+    -1.85
+  ],
+  "deskEye": [
+    1.45,
+    1.68,
+    -0.02
+  ],
+  "tablet": [
+    1.55,
+    1.015,
+    -1.43
+  ],
+  "tabletTilt": -1.02,
+  "slots": {
+    "chair": {
+      "position": [
+        0.72,
+        0,
+        0.28
+      ],
+      "yaw": -0.22,
+      "height": 1.18
+    },
+    "lamp": {
+      "position": [
+        2.67,
+        0.83,
+        -2.13
+      ],
+      "yaw": 0,
+      "height": 0.75,
+      "assetYaw": 1.5707963267948966
+    },
+    "plant": {
+      "position": [
+        -2.75,
+        0,
+        1.48
+      ],
+      "yaw": 0,
+      "height": 1.72,
+      "baseOffset": 0.43,
+      "node": "calathea_orbifolia_01_b"
+    }
+  }
+}

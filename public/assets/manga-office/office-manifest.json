@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "coordinateSystem": "metres, Y-up, feet/base at origin",
+  "city": {
+    "file": "town-dusk.webp",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Illuminated_buildings_and_Tokyo_Tower_at_night_-_Cityscape_in_Minato-ku,_Tokyo_(2017-03_by_Walkerssk_@Pixabay_2138168).jpg"
+  },
+  "shell": {
+    "file": "office-shell.glb",
+    "license": "original",
+    "source": "scripts/manga-office/office_scene.py"
+  },
+  "chair": {
+    "file": "chair-source.glb",
+    "license": "CC0",
+    "source": "https://tevy.dev/models/office-chair",
+    "height": 1.18,
+    "normalized": false
+  },
+  "lamp": {
+    "file": "lamp-web.glb",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/desk_lamp_arm_01",
+    "height": 0.75,
+    "normalized": false
+  },
+  "plant": {
+    "file": "plant-web.glb",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+    "height": 1.72,
+    "normalized": false
+  },
+  "materials": {
+    "concrete": {
+      "color": "pbr/floor-base.jpg",
+      "roughness": "pbr/floor-rough.jpg",
+      "normal": "pbr/floor-normal.jpg",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/smooth_concrete_floor"
+    },
+    "oak": {
+      "color": "pbr/oak-base.jpg",
+      "roughness": "pbr/oak-rough.jpg",
+      "normal": "pbr/oak-normal.jpg",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/oak_veneer_01"
+    }
+  }
+}
