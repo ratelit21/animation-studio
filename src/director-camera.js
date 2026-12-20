@@ -1,0 +1,183 @@
+import * as THREE from 'three';
+import { blenderPoint, verticalFov } from './director-world.js';
+
+const { lerp, smoothstep, radToDeg } = THREE.MathUtils;
+const up = new THREE.Vector3(0, 1, 0);
+
+// Cubic Hermite segments, parameterized by distance. Limit each component's
+// slope to the smaller adjacent secant, with zero slope at a change of sign.
+// Thus every segment stays inside its anchor box, including at the doorway.
+function portalPath(entry, mid, desk) {
+  const points = [
+    entry, blenderPoint([-.22, -.37, 1.415]), blenderPoint([-.145, -.16, 1.44]), mid, desk,
+  ];
+  const distances = [0];
+  for (let i = 1; i < points.length; i++) {
+    distances.push(distances[i - 1] + points[i].distanceTo(points[i - 1]));
+  }
+  const total = distances.at(-1);
+  const slopes = points.map((p, i) => {
+    const tangent = new THREE.Vector3();
+    for (const axis of ['x', 'y', 'z']) {
+      const prev = i && (p[axis] - points[i - 1][axis]) / (distances[i] - distances[i - 1]);
+      const next = i < points.length - 1 && (points[i + 1][axis] - p[axis]) / (distances[i + 1] - distances[i]);
+      tangent[axis] = prev * next > 0 ? Math.sign(prev) * Math.min(Math.abs(prev), Math.abs(next)) : 0;
+    }
+    return tangent;
+  });
+  // The time curve already eases the endpoints.
+  slopes[0].subVectors(points[1], entry).normalize();
+  slopes.at(-1).subVectors(desk, mid).normalize();
+  return {
+    mid: distances[3] / total,
+    sample(distanceFraction, out) {
+      const d = total * distanceFraction;
+      let i = 0;
+      while (i < points.length - 2 && d > distances[i + 1]) i++;
+      const length = distances[i + 1] - distances[i];
+      const t = (d - distances[i]) / length;
+      out.lerpVectors(points[i], points[i + 1], smoothstep(t, 0, 1))
+        .addScaledVector(slopes[i], length * t * (1 - t) ** 2)
+        .addScaledVector(slopes[i + 1], -length * t * t * (1 - t));
+    },
+  };
+}
+
+function artPlane(tablet) {
+  const origin = tablet.pointWorld(0, 0);
+  const right = tablet.pointWorld(1, 0).sub(origin);
+  const top = tablet.pointWorld(0, 1).sub(origin);
+  const normal = new THREE.Vector3().crossVectors(right, top).normalize();
+  // pointWorld may include the nib clearance. Frame the actual LCD surface.
+  const vertex = new THREE.Vector3().fromBufferAttribute(tablet.paper.geometry.attributes.position, 0);
+  const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, tablet.paper.localToWorld(vertex));
+  const center = plane.projectPoint(tablet.pointWorld(.5, .5), new THREE.Vector3());
+  return {
+    center, normal, width: right.length(), height: top.length(), right: right.normalize(), up: top.normalize(),
+    corner: (u, v) => plane.projectPoint(tablet.pointWorld(u, v), new THREE.Vector3()),
+  };
+}
+
+function deviceVertices(world, art) {
+  const relative = [];
+  const point = new THREE.Vector3();
+  for (const mesh of world.primitiveOwners.get('HIT_tablet') ?? []) {
+    mesh.updateWorldMatrix(true, false);
+    const position = mesh.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      mesh.localToWorld(point.fromBufferAttribute(position, i)).sub(art.center);
+      relative.push(new THREE.Vector3(point.dot(art.right), point.dot(art.up), point.dot(art.normal)));
+    }
+  }
+  if (!relative.length) throw new Error('Missing physical body for tablet framing');
+  return relative;
+}
+
+function frameTablet(shot, art, device, width, height) {
+  // Keep the authored working distance, square to the glass. Lens shift moves
+  // the drawing clear of the school controls without skewing its UV grid.
+  const distance = shot.position.distanceTo(art.center);
+  shot.position.copy(art.center).addScaledVector(art.normal, distance);
+  shot.up.copy(art.up);
+  shot.lookAt(art.center);
+  const ratio = art.width / art.height;
+  const portrait = width < height;
+  const narrow = width <= 720;
+  const bottom = Math.min(height * .46, narrow ? 166 : 76);
+  const top = 14, side = 18;
+  let artHeight, centerX = width * .5, centerY;
+  if (portrait) {
+    // Crop the sides of the physical widescreen deliberately; the expanded
+    // art fits the handset and the upper/lower bezel still establish depth.
+    artHeight = Math.min(width * .80 / ratio, height - top - bottom);
+    centerY = Math.min(height * .455, height - bottom - artHeight / 2);
+  } else {
+    // Fit the REAL 3D case, not only the art: perspective-correct the
+    // silhouette for each authored vertex's depth relative to the LCD.
+    const silhouette = new THREE.Box2();
+    const p = new THREE.Vector2();
+    for (const v of device) {
+      const k = distance / (distance - v.z);
+      silhouette.expandByPoint(p.set(v.x * k, v.y * k));
+    }
+    const size = silhouette.getSize(new THREE.Vector2());
+    const pixelsPerMetre = Math.min(height * .667 / art.height, (width - 2 * side) / size.x,
+      (height - top - bottom) / size.y);
+    artHeight = pixelsPerMetre * art.height;
+    centerX = THREE.MathUtils.clamp(centerX, side - silhouette.min.x * pixelsPerMetre,
+      width - side - silhouette.max.x * pixelsPerMetre);
+    centerY = THREE.MathUtils.clamp((height + top - bottom) / 2, top + silhouette.max.y * pixelsPerMetre,
+      height - bottom + silhouette.min.y * pixelsPerMetre);
+  }
+  shot.fov = radToDeg(2 * Math.atan(art.height * height / (2 * distance * artHeight)));
+  shot.shiftX = .5 - centerX / width;
+  shot.shiftY = .5 - centerY / height;
+}
+
+export function createDirectorRig(world, tablet) {
+  const camera = world.getCamera('entry', 16 / 9);
+  const art = artPlane(tablet);
+  const device = deviceVertices(world, art);
+  const shots = {};
+  const looking = new THREE.PerspectiveCamera();
+  let width, height, path;
+
+  function resize(w, h) {
+    width = w;
+    height = h;
+    const aspect = width / height;
+    const portrait = 1 - smoothstep(aspect, .60, 1.15);
+    for (const id of ['entry', 'mid', 'desk', 'tablet']) {
+      const shot = shots[id] = world.getCamera(id, aspect);
+      shot.shiftX = shot.shiftY = 0;
+      if (id === 'tablet') {
+        frameTablet(shot, art, device, width, height);
+        continue;
+      }
+      if (id === 'desk') {
+        // Bring the right-hand contact card into the landscape crop while
+        // keeping the exact seated eye and authored direction of view.
+        shot.fov = verticalFov(90, aspect);
+        shot.shiftX = .095 * smoothstep(aspect, 1.04, 1.36) - .07 * portrait;
+      } else if (portrait) {
+        const target = id === 'entry' ? [-.445, 1.3, 1.015] : [-.19, 1.14, 1.01];
+        const authored = shot.quaternion.clone();
+        shot.lookAt(blenderPoint(target));
+        shot.quaternion.slerp(authored, 1 - portrait);
+      }
+      shot.fov = Math.min(id === 'entry' ? 70 : 73, shot.fov);
+    }
+    path = portalPath(shots.entry.position, shots.mid.position, shots.desk.position);
+  }
+
+  function compose(from, to, t) {
+    camera.position.lerpVectors(from.position, to.position, t);
+    camera.quaternion.slerpQuaternions(from.quaternion, to.quaternion, t);
+    camera.fov = lerp(from.fov, to.fov, t);
+    camera.setViewOffset(width, height, width * lerp(from.shiftX, to.shiftX, t),
+      height * lerp(from.shiftY, to.shiftY, t), width, height);
+  }
+
+  function show(view, gaze, next = null, progress = 0) {
+    const t = smoothstep(progress, 0, 1);
+    if (view === 'entry' && next === 'desk') {
+      if (t <= path.mid) compose(shots.entry, shots.mid, smoothstep(t, 0, path.mid));
+      else compose(shots.mid, shots.desk, smoothstep(t, path.mid, 1));
+      path.sample(t, camera.position);
+    } else {
+      let start = shots[view];
+      if (view === 'desk' && (gaze.yaw || gaze.pitch)) {
+        looking.copy(start, false);
+        looking.shiftX = start.shiftX;
+        looking.shiftY = start.shiftY;
+        looking.rotateOnWorldAxis(up, -gaze.yaw);
+        looking.rotateX(gaze.pitch);
+        start = looking;
+      }
+      compose(start, next ? shots[next] : start, t);
+    }
+    camera.updateMatrixWorld();
+  }
+
+  return { camera, resize, show, artCorner: art.corner };
+}

@@ -1,0 +1,26 @@
+/* Local production performance probe. Isolated headless Chromium; never the person's browser.
+   node studio/director/frame-probe.cjs http://127.0.0.1:4186 .project/evidence/perf-director */
+'use strict';
+const fs=require('node:fs/promises'),p=require('node:path');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'/Users/it/.npm/_npx/e41f203b7505f1fb/node_modules/playwright');
+const url=new URL(process.argv[2]||'http://127.0.0.1:4185/'),out=process.argv[3]||'.project/evidence/perf-director';
+if(url.hostname!=='127.0.0.1'&&url.hostname!=='localhost')throw Error('Local test only');
+async function one(browser,width,height){
+ const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:width<700,isMobile:width<700,serviceWorkers:'block'}),page=await ctx.newPage();
+ try{
+ await ctx.route('**/*',r=>{let u=new URL(r.request().url());return u.origin===url.origin||['blob:','data:'].includes(u.protocol)?r.continue():r.abort()});
+ await page.addInitScript(()=>{let draws=0,previous=0,frames=[];const pro=WebGL2RenderingContext.prototype;for(const k of ['drawElements','drawArrays','drawArraysInstanced','drawElementsInstanced']){const fn=pro[k];if(fn)pro[k]=function(...args){draws++;return fn.apply(this,args)}}function tick(t){if(previous){frames.push([+(t-previous).toFixed(3),draws]);if(frames.length>400)frames.shift()}previous=t;draws=0;requestAnimationFrame(tick)}requestAnimationFrame(tick);window.__takeMeasuredFrames=()=>{const v=frames;frames=[];return v};});
+ const started=Date.now();await page.goto(url.href);await page.waitForFunction(()=>window.__atelier?.inspect&&!document.querySelector('#loading')?.matches(':not([hidden])'),null,{timeout:60000});
+ const ready=Date.now()-started;const gpu=await page.evaluate(()=>{const canvas=document.querySelector('#atelier canvas'),gl=canvas.getContext('webgl2');const ext=gl.getExtension('WEBGL_debug_renderer_info');return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unreported'});
+ const metrics={};
+ const stats=(frames)=>{const a=frames.map(x=>x[0]).sort((a,b)=>a-b),ds=frames.map(x=>x[1]).sort((a,b)=>a-b);const q=(xs,f)=>xs[Math.min(xs.length-1,Math.floor(xs.length*f))];return {windowSeconds: +(a.reduce((x,y)=>x+y,0)/1000).toFixed(3),ticks:frames.length,drawnFrames:ds.filter(x=>x>0).length,activeSpanFPS:(()=>{const lo=frames.findIndex(x=>x[1]>0);const hi=frames.findLastIndex(x=>x[1]>0);if(lo<0||hi<lo)return null;const span=frames.slice(lo,hi+1);return +(span.filter(x=>x[1]>0).length*1000/span.reduce((n,x)=>n+x[0],0)).toFixed(2)})(),activeFPS:+(ds.filter(x=>x>0).length*1000/a.reduce((x,y)=>x+y,0)).toFixed(2),rafMedianMs:q(a,.5),rafP95Ms:q(a,.95),drawsPerFrameMedian:q(ds,.5),maxFrameMs:q(a,.999)}};
+ const measure=async(label,action)=>{await page.evaluate(()=>window.__takeMeasuredFrames());if(action)await action();await page.waitForTimeout(action?1300:2000);metrics[label]=stats(await page.evaluate(()=>window.__takeMeasuredFrames()));};
+ await measure('entry');await measure('walk',()=>page.locator('[data-action="enter"]').click());
+ await page.waitForFunction(()=>window.__atelier.inspect().view==='desk'&&!window.__atelier.inspect().transition);await measure('desk');
+ await page.locator('[data-action="lookDown"]').click();await page.waitForFunction(()=>window.__atelier.inspect().view==='tablet'&&!window.__atelier.inspect().transition);
+ const corners=await page.evaluate(()=>window.__atelier.inspect().artCorners);if(!corners)throw Error('No art during measurement');const [a,b]=corners;
+ await measure('actual-stylus',async()=>{await page.mouse.move(a.x+2,a.y+2);await page.mouse.down();for(let j=1;j<=6;j++)await page.mouse.move(j%2?b.x-3:a.x+3,a.y+(b.y-a.y)*j/7,{steps:9});await page.mouse.up()});
+ const res=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({path:new URL(e.name).pathname,encoded:e.encodedBodySize,transfer:e.transferSize,durationMs:+e.duration.toFixed(1)})));
+ return {width,height,dpr:1,headless:true,gpu,readyMs:ready,metrics,transferredBytes:res.reduce((n,x)=>n+x.transfer,0),resources:res,notes:'With local loopback and existing local packages, fresh context. activeFPS includes the full sample (including a deliberate idle tail after input); activeSpanFPS excludes idle before the first and after the last submission, counting gaps between. FPS counts intervals with real WebGL2 geometry submissions, not just idle rAF ticks or GPU-timer claims. Diagnostic wraps four WebGL draw methods. Mobile is viewport emulation on Mac, not a physical phone.'};
+ }finally{await ctx.close()}}
+(async()=>{await fs.mkdir(out,{recursive:true});let b=await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE||'/Users/it/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});try{for(const dims of [[1440,900],[390,844]]){let x=await one(b,...dims);await fs.writeFile(p.join(out,dims[0]+'.json'),JSON.stringify(x,null,2));console.log(JSON.stringify({profile:dims[0],gpu:x.gpu,ready:x.readyMs,stages:x.metrics}))}}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

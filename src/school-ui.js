@@ -4,13 +4,13 @@ const VIEWS = new Set(["entry", "desk", "tablet"]);
 const DOCS = new Set(["program", "contacts"]);
 const STAGES = new Set(["outline", "color", "ready"]);
 const STAGE_LABEL = {
-  outline: "1 / 2 · Контур",
-  color: "2 / 2 · Цвет",
+  outline: "1/2 Контур",
+  color: "2/2 Цвет",
   ready: "Рисунок готов",
 };
 const STAGE_HINT = {
-  outline: "Сначала пройдитесь по рисунку, чтобы проявить весь контур",
-  color: "Контур готов. Продолжайте вести стилусом, чтобы добавить цвет",
+  outline: "Ведите по листу",
+  color: "Контур готов. Ведите стилусом, чтобы добавить цвет",
   ready: "Рисунок готов",
 };
 
@@ -29,12 +29,24 @@ function call(fn) {
 let activeRoot = null;
 let activeKeyHandler = null;
 
+function atelierMain() {
+  return document.querySelector("main#atelier") || document.querySelector("main");
+}
+
+function setMainInert(on) {
+  const main = atelierMain();
+  if (!main) return;
+  if (on) main.setAttribute("inert", "");
+  else main.removeAttribute("inert");
+}
+
 export function mountSchoolUI(handlers = {}) {
   if (activeRoot) {
     if (activeKeyHandler) document.removeEventListener("keydown", activeKeyHandler);
     activeRoot.remove();
     activeRoot = null;
     activeKeyHandler = null;
+    setMainInert(false);
   }
 
   const root = document.createElement("div");
@@ -42,8 +54,7 @@ export function mountSchoolUI(handlers = {}) {
   root.dataset.view = "entry";
   root.innerHTML = `
     <div class="school-ui__entry">
-      <button type="button" class="school-ui__ctrl school-ui__ctrl--reserve" data-action="enter" aria-label="Войти в студию" aria-describedby="school-ui-desk-hint">Войти в студию</button>
-      <p class="school-ui__hint school-ui__hint--enter" id="school-ui-desk-hint">Нажми на рабочий стол</p>
+      <button type="button" class="school-ui__ctrl school-ui__ctrl--reserve" data-action="enter" aria-label="Войти в студию">Войти</button>
     </div>
     <header class="school-ui__chrome">
       <div class="school-ui__identity">
@@ -55,21 +66,21 @@ export function mountSchoolUI(handlers = {}) {
         <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookUp" hidden>К столу</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" hidden aria-expanded="false" aria-controls="school-ui-program">Программа</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" hidden aria-expanded="false" aria-controls="school-ui-contacts">Контакты</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" hidden aria-label="Вернуться ко входу и начать сначала">Сначала</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" hidden aria-label="Ко входу">Ко входу</button>
       </nav>
     </header>
     <p class="school-ui__hint school-ui__hint--room" hidden>Потяни, чтобы осмотреться</p>
     <div class="school-ui__tool" hidden>
       <div class="school-ui__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="school-ui-progress-label" aria-describedby="school-ui-draw-hint">
         <span class="school-ui__progress-head">
-          <span class="school-ui__progress-label" id="school-ui-progress-label">1 / 2 · Контур</span>
+          <span class="school-ui__progress-label" id="school-ui-progress-label">1/2 Контур</span>
           <span class="school-ui__progress-value">0%</span>
         </span>
         <span class="school-ui__progress-track" aria-hidden="true">
           <span class="school-ui__progress-fill"></span>
         </span>
       </div>
-      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Сначала пройдитесь по рисунку, чтобы проявить весь контур</p>
+      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Ведите по листу</p>
       <div class="school-ui__tool-actions">
         <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="assist" aria-label="Подсказать следующую незакрашенную область">Подсказка</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing" aria-label="Очистить экран планшета">Сброс</button>
@@ -81,7 +92,7 @@ export function mountSchoolUI(handlers = {}) {
       <div class="school-ui__doc-body">
       <p class="school-ui__doc-kicker">Лист со стола · программа</p>
       <h2 id="school-ui-program-title">Программа студии</h2>
-      <p class="school-ui__doc-lead">Короткий ход работы: от наблюдения к собранной сцене. Это учебный план мастерской, без записи и оплаты с этой страницы.</p>
+      <p class="school-ui__doc-lead">От линии до короткой сцены.</p>
       <ol class="school-ui__steps">
         <li>
           <strong>Наблюдение и линия</strong>
@@ -115,7 +126,7 @@ export function mountSchoolUI(handlers = {}) {
       <div class="school-ui__doc-body">
       <p class="school-ui__doc-kicker">Лист со стола · контакты</p>
       <h2 id="school-ui-contacts-title">Контакты</h2>
-      <p class="school-ui__note">Подтверждённых контактов пока нет. Телефон, адрес, почта и название организации здесь не указаны и не заменяются догадками.</p>
+      <p class="school-ui__note">Контакты школы пока не опубликованы.</p>
       </div>
       <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
     </article>
@@ -154,10 +165,11 @@ export function mountSchoolUI(handlers = {}) {
   let documentKind = null;
   let lastFocus = null;
   let stage = "outline";
+  let progressFrac = 0;
 
   function placeLookUp() {
     const atTablet = view === "tablet";
-    buttons.lookUp.textContent = atTablet ? "Выход" : "К столу";
+    buttons.lookUp.textContent = "К столу";
     buttons.lookUp.classList.toggle("school-ui__ctrl--sheet", atTablet);
     buttons.lookUp.classList.toggle("school-ui__ctrl--path", !atTablet);
     if (atTablet) {
@@ -169,6 +181,16 @@ export function mountSchoolUI(handlers = {}) {
     buttons.lookUp.hidden = true;
   }
 
+  function syncDrawHint(forceShow) {
+    const visible =
+      forceShow ||
+      ((stage === "outline" || stage === "color") && progressFrac <= 0);
+    drawHint.hidden = !visible;
+    if (visible) drawHint.textContent = STAGE_HINT[stage];
+    if (visible) progress.setAttribute("aria-describedby", "school-ui-draw-hint");
+    else progress.removeAttribute("aria-describedby");
+  }
+
   function syncChrome() {
     const atEntry = view === "entry";
     const atDesk = view === "desk";
@@ -176,16 +198,18 @@ export function mountSchoolUI(handlers = {}) {
     const docOpen = Boolean(documentKind);
     entry.hidden = !atEntry;
     buttons.enter.hidden = !atEntry;
+    chrome.hidden = atTablet;
     buttons.lookDown.hidden = !atDesk;
     placeLookUp();
-    buttons.openProgram.hidden = atEntry;
-    buttons.openContacts.hidden = atEntry;
+    buttons.openProgram.hidden = !atDesk;
+    buttons.openContacts.hidden = !atDesk;
     buttons.reset.hidden = !atDesk;
     tool.hidden = !atTablet || docOpen;
-    roomHint.hidden = !atDesk || docOpen;
+    roomHint.hidden = true;
     chrome.toggleAttribute("inert", docOpen);
     entry.toggleAttribute("inert", docOpen);
     tool.toggleAttribute("inert", docOpen);
+    setMainInert(docOpen);
     buttons.openProgram.setAttribute("aria-expanded", documentKind === "program" ? "true" : "false");
     buttons.openContacts.setAttribute("aria-expanded", documentKind === "contacts" ? "true" : "false");
   }
@@ -202,18 +226,19 @@ export function mountSchoolUI(handlers = {}) {
     stage = next;
     root.dataset.stage = stage;
     progressLabel.textContent = STAGE_LABEL[stage];
-    drawHint.textContent = STAGE_HINT[stage];
-    progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${value.textContent}`);
     tabletStatus.textContent = "";
+    syncDrawHint(stage === "outline" || stage === "color");
+    progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${value.textContent}`);
   }
 
   function setProgress(fraction) {
-    const clamped = clamp01(fraction);
-    const pct = Math.round(clamped * 100);
+    progressFrac = clamp01(fraction);
+    const pct = Math.round(progressFrac * 100);
     fill.style.width = `${pct}%`;
     value.textContent = `${pct}%`;
     progress.setAttribute("aria-valuenow", String(pct));
     progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${pct}%`);
+    syncDrawHint();
   }
 
   function restoreFocus() {
@@ -225,7 +250,8 @@ export function mountSchoolUI(handlers = {}) {
       target !== document.documentElement &&
       typeof target.focus === "function" &&
       document.contains(target) &&
-      !target.closest("[hidden]");
+      !target.closest("[hidden]") &&
+      !target.closest("[inert]");
     if (usable) {
       target.focus({ preventScroll: true });
       return;
@@ -244,6 +270,7 @@ export function mountSchoolUI(handlers = {}) {
   function showDocument(kind) {
     const next = DOCS.has(kind) ? kind : null;
     const wasOpen = Boolean(documentKind);
+    if (next && !wasOpen) lastFocus = document.activeElement;
     documentKind = next;
     if (next) root.dataset.doc = next;
     else delete root.dataset.doc;
@@ -251,7 +278,6 @@ export function mountSchoolUI(handlers = {}) {
     docs.contacts.hidden = next !== "contacts";
     syncChrome();
     if (next) {
-      if (!wasOpen) lastFocus = document.activeElement;
       docs[next].focus({ preventScroll: true });
       return;
     }
