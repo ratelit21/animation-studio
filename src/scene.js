@@ -2,68 +2,62 @@ import * as THREE from 'three';
 import { buildRoom } from './room.js';
 import { buildTablet } from './tablet.js';
 import { canvasTexture } from './materials.js';
+import layout from './manga-layout.json';
+import { createFallback } from './manga-fallback.js';
+import { officePose } from './manga-camera.js';
 
 const v = (x,y,z) => new THREE.Vector3(x,y,z);
 const ease = t => t*t*t*(t*(t*6-15)+10);
 
 export async function createAtelier(root) {
-  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  let renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch{return createFallback(root);}
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.18;
-  renderer.setClearColor('#101c25');
+  renderer.toneMappingExposure=1.10;
+  renderer.setClearColor('#111e2c');
   const canvas=renderer.domElement;
   canvas.tabIndex=0;
   canvas.setAttribute('role','application');
-  canvas.setAttribute('aria-label','Трёхмерная мастерская. Кнопки навигации находятся сверху. Вход по клику на резное кресло или дверь. За столом: перетаскивание и стрелки поворачивают взгляд; Enter открывает планшет. На планшете стрелки двигают стилус, пробел включает рисование, H указывает незакрашенную область, R очищает экран, Escape возвращает к столу.');
+  canvas.setAttribute('aria-label','Трёхмерная мастерская. Кнопки навигации находятся сверху. Вход по клику на офисное кресло или стол. За столом: перетаскивание и стрелки поворачивают взгляд; Enter открывает планшет. На планшете стрелки двигают стилус, пробел включает рисование, H указывает незакрашенную область, R очищает экран, Escape возвращает к столу.');
   canvas.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter R H Escape');
   root.prepend(canvas);
   const scene=new THREE.Scene();
-  scene.background=new THREE.Color('#101c25');
+  scene.background=new THREE.Color('#111e2c');
   const environment=canvasTexture(512,256,(c,w,h)=>{
-    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2c221b');g.addColorStop(.5,'#82715f');g.addColorStop(1,'#2b1d13');c.fillStyle=g;c.fillRect(0,0,w,h);
-    c.fillStyle='#bad8f4';c.fillRect(30,60,55,80);c.fillRect(100,60,55,80);
-    c.fillStyle='#ffddb0';c.fillRect(325,45,75,30);c.fillRect(220,65,35,40);
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#83a2b8');g.addColorStop(.5,'#c7d1d1');g.addColorStop(1,'#51534f');c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.fillStyle='#e7e7dc';c.fillRect(45,65,125,70);c.fillRect(205,65,50,70);
   });
-  environment.mapping=THREE.EquirectangularReflectionMapping;scene.environment=environment;scene.environmentIntensity=.45;
-  scene.fog=new THREE.FogExp2('#15222a',.023);
-  scene.add(new THREE.HemisphereLight('#95b4c8','#50453b',.65));
-  const blue=new THREE.DirectionalLight('#8bbbdc',1.8);blue.position.set(-5,4,-3);blue.castShadow=true;blue.shadow.mapSize.set(1024,1024);blue.shadow.camera.left=-7;blue.shadow.camera.right=7;blue.shadow.camera.top=6;blue.shadow.camera.bottom=-6;blue.shadow.normalBias=.035;scene.add(blue);
-  const warm=new THREE.DirectionalLight('#e4b58b',.48);warm.position.set(1,4,3);scene.add(warm);
-  const room=await buildRoom(scene);
+  environment.mapping=THREE.EquirectangularReflectionMapping;scene.environment=environment;scene.environmentIntensity=.23;
+  scene.add(new THREE.HemisphereLight('#97b0cd','#816858',.53));
+  const blue=new THREE.DirectionalLight('#98b5e3',.57);blue.position.set(6,7,-5);blue.castShadow=true;blue.shadow.mapSize.set(2048,2048);blue.shadow.camera.left=-7;blue.shadow.camera.right=7;blue.shadow.camera.top=6;blue.shadow.camera.bottom=-6;blue.shadow.normalBias=.018;scene.add(blue);
+
+  const room=await buildRoom(scene,renderer);
   const tablet=await buildTablet(scene,room.materials);
   const targets=[...room.targets,tablet.paper];
   tablet.group.children.filter(object=>object.isMesh&&object!==tablet.paper).forEach(object=>{object.userData.action='tablet';});
-  const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.04,45);
+  const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.04,65);
   const reducedQuery=matchMedia('(prefers-reduced-motion: reduce)');
   const pointer=new THREE.Vector2(),raycaster=new THREE.Raycaster();
-  const look=v(0,1.75,-3.3);
+  const look=v(...layout.entryTarget);
   let ui,view='entry',transition=null,previousTime=0,lastPoint=null,pointerDown=false,hidden=false;
   let lastProgress=-1,lastPhase='';
   const gaze={yaw:0,pitch:0,targetYaw:0,targetPitch:0};
   let gesture=null,suppressClick=false,keyPen={x:.5,y:.5},keyDrawing=false;
   const status=document.querySelector('#scene-status');
   const caption=document.querySelector('#drawing-caption');
-  const home=v(.95,2.6,6.1);
+  const home=v(...layout.entry);
   camera.position.copy(home);camera.lookAt(look);
   function isDocumentOpen(){return Boolean(document.querySelector('.school-ui[data-doc]'));}
   function announce(message){status.textContent=message;}
-  function cameraPose(next){
-    const mobile=camera.aspect<.8;
-    if(next==='entry')return {position:home.clone(),target:v(-.45,1.93,-3.0),fov:mobile?67:49};
-    if(next==='desk')return {position:v(.15,2.19,-.38),target:v(-.05,1.69,-3.3),fov:mobile?83:59};
-    const target=v(.045,1.66,-2.93);
-    const direction=v(0,.83,.56).normalize();
-    const fov=mobile?84:48;
-    const distance=Math.max(2.15,2.5/(2*Math.tan(THREE.MathUtils.degToRad(fov/2))*camera.aspect));
-    return {position:target.clone().addScaledVector(direction,distance),target,fov};
-  }
+  function cameraPose(next){return officePose(layout,camera.aspect,next);}
+
   function arrive(next){
     view=next;ui?.setView(view);canvas.dataset.view=view;
-    caption.textContent=view==='tablet'?'C.C. / Линия и цвет по движению. H — подсказка':'';
+    caption.textContent=view==='tablet'?'Академия / Линия и цвет по движению. H — подсказка':'';
     if(view!=='entry')canvas.focus({preventScroll:true});
     if(view==='tablet')announce('Экран чистый до жеста. Проводите по контурам, возвращайтесь для цвета и деталей. Стрелки перемещают стилус, пробел включает рисование. H — следующая область, R — очистить.');
     if(view==='desk')announce('Вы за столом. Перетащите фон или нажимайте стрелки, чтобы осмотреть комнату. Клик по планшету приближает экран; документы открываются отдельно.');
@@ -82,17 +76,17 @@ export async function createAtelier(root) {
   function enter(){
     if(transition||view!=='entry')return;
     const pose=cameraPose('desk');
-    const path=new THREE.CatmullRomCurve3([camera.position.clone(),v(.95,2.6,4.2),v(.65,2.63,2.4),v(.28,2.62,.8),v(.15,2.64,-.38)]);
-    transition={start:performance.now(),duration:reducedQuery.matches ? .04 : 5.4,path,from:camera.position.clone(),to:pose.position,fromLook:look.clone(),toLook:pose.target,fromFov:camera.fov,toFov:pose.fov,next:'desk'};
-    root.setAttribute('aria-busy','true');announce('Входим, подходим к стулу и садимся за рабочий стол.');
+    const path=new THREE.CatmullRomCurve3([camera.position.clone(),v(-3.31,1.65,3.55),v(-2.64,1.65,2.58),v(-.8,1.65,1.6),v(1.4,1.65,.85),v(1.45,1.65,-.02)]);
+    transition={start:performance.now(),duration:reducedQuery.matches ? .04 : 3.55,path,from:camera.position.clone(),to:pose.position,fromLook:look.clone(),toLook:pose.target,fromFov:camera.fov,toFov:pose.fov,next:'desk'};
+    root.setAttribute('aria-busy','true');announce('Подходим к офисному креслу и рабочему столу.');
   }
   function openDocument(kind){
-    if(view==='entry'||transition)return;
+    if(transition)return;
     lastPoint=null;tablet.movePen(null);gesture=null;pointerDown=false;ui.showDocument(kind);
   }
   function resetDrawing(){
     tablet.reset();lastPoint=null;keyDrawing=false;keyPen={x:.5,y:.5};lastProgress=-1;lastPhase='';ui?.setProgress(0);
-    if(view==='tablet')caption.textContent='C.C. / Чистый экран. Проводите стилусом; H — подсказка';
+    if(view==='tablet')caption.textContent='Академия / Чистый экран. Проводите стилусом; H — подсказка';
     announce('Экран очищен. Линии и цвет появятся только под движущимся стилусом.');
   }
   function reset(){
@@ -154,7 +148,7 @@ export async function createAtelier(root) {
   }
   function onMove(event){
     if(transition||isDocumentOpen()){lastPoint=null;tablet.movePen(null);return;}
-    if(view==='desk'&&pointerDown&&gesture){
+    if(view!=='tablet'&&pointerDown&&gesture){
       const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
       if(Math.hypot(dx,dy)>6)gesture.dragged=true;
       if(gesture.dragged){
@@ -193,14 +187,14 @@ export async function createAtelier(root) {
     if(transition||isDocumentOpen())return;
     const intersection=hit(event);if(!intersection)return;
     const action=intersection.object.userData.action;
-    if(action==='enter'){if(view==='entry')enter();}
+    if(action==='enter'||(action==='tablet'&&view==='entry')){if(view==='entry')enter();}
     else if(action==='tablet'){if(view==='desk')go('tablet');}
-    else if(action==='program'||action==='contacts')openDocument(action);
+    else if(view==='desk'&&(action==='program'||action==='contacts'))openDocument(action);
   }
   function onKey(event){
     if(isDocumentOpen()||transition)return;
     const arrows={ArrowLeft:[-.012,0],ArrowRight:[.012,0],ArrowUp:[0,.018],ArrowDown:[0,-.018]};
-    if(view==='desk'&&arrows[event.key]){
+    if(view!=='tablet'&&arrows[event.key]){
       event.preventDefault();const [x,y]=arrows[event.key];
       gaze.targetYaw=THREE.MathUtils.clamp(gaze.targetYaw-x*3,-.78,.78);
       gaze.targetPitch=THREE.MathUtils.clamp(gaze.targetPitch+y*2,-.26,.32);
@@ -236,7 +230,7 @@ export async function createAtelier(root) {
     if(transition){
       const t=Math.min(1,Math.max(0,(time-transition.start)/(transition.duration*1000)));
       if(transition.path){
-        // Walking occupies the first 80%; the last 20% is a distinct, continuous seated descent.
+        // Walking occupies the first 80%; the final segment settles at the desk without a cut.
         if(t<.8){
           const walk=Math.min(1,Math.max(0,ease(t/.8)));camera.position.copy(transition.path.getPointAt(walk));
           const envelope=Math.sin(Math.PI*walk);camera.position.y+=Math.sin(walk*Math.PI*8)*.018*envelope;camera.position.x+=Math.sin(walk*Math.PI*4)*.009*envelope;
@@ -248,10 +242,10 @@ export async function createAtelier(root) {
       camera.updateProjectionMatrix();camera.lookAt(look);
       if(t===1){const next=transition.next;transition=null;root.removeAttribute('aria-busy');arrive(next);}
     }
-    if(!transition&&view==='desk'){
+    if(!transition&&view!=='tablet'){
       const damping=reducedQuery.matches?1:1-Math.exp(-dt*12);
       gaze.yaw+=(gaze.targetYaw-gaze.yaw)*damping;gaze.pitch+=(gaze.targetPitch-gaze.pitch)*damping;
-      const baseDirection=cameraPose('desk').target.sub(camera.position),length=baseDirection.length();
+      const baseDirection=cameraPose(view).target.sub(camera.position),length=baseDirection.length();
       const yaw=Math.atan2(baseDirection.x,-baseDirection.z)+gaze.yaw;
       const pitch=Math.asin(baseDirection.y/length)+gaze.pitch;
       look.copy(camera.position).add(v(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(length));
@@ -264,8 +258,8 @@ export async function createAtelier(root) {
     if(Math.round(fraction*100)!==lastProgress){lastProgress=Math.round(fraction*100);ui?.setProgress(fraction);}
     if(lastPhase!==state.phase){
       lastPhase=state.phase;
-      if(view==='tablet')caption.textContent=state.phase==='drawing'?'C.C. / Линии, цвет, детали · H — подсказка':'C.C. / Готовый рисунок';
-      if(state.phase==='ready')announce('Рисунок завершён. Он остаётся неподвижным; R очищает экран.');
+      if(view==='tablet')caption.textContent=state.phase==='drawing'?'Академия / Линии, цвет, детали · H — подсказка':'Академия / Готовый рисунок';
+      if(state.phase==='ready')announce('Рисунок завершён. Несколько прядей и лепестков мягко двигаются; при уменьшении движения рисунок неподвижен. R очищает экран.');
     }
     renderer.render(scene,camera);
   }

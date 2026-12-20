@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { canvasTexture, random } from './materials.js';
 
 // Local, procedural scenery. Rain lives on glass; the city is several metres beyond it.
 export function buildWeather(room) {
@@ -61,18 +60,30 @@ export function buildWeather(room) {
       #include <colorspace_fragment>
     }`});
   function sheet(w,h,x,y,z,rotation,material){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);m.position.set(x,y,z);m.rotation.y=rotation;room.add(m);return m;}
-  sheet(17,7,-8,3,-.4,Math.PI/2,city);
-  const halo=canvasTexture(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.15,'rgba(255,255,255,.85)');g.addColorStop(.3,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
-  const warmLight=new THREE.MeshBasicMaterial({map:halo,color:'#ffc58a',transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending});
-  const coldLight=new THREE.MeshBasicMaterial({map:halo,color:'#80bcdf',transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending});
-  // Discrete lamps at varying world depths provide parallax against the skyline.
-  for(let i=0;i<32;i++){
-    const size=.07+random()*.2;
-    sheet(size,size,-5.7-random()*1.5,1.1+random()*2.2,-6+random()*13,Math.PI/2,i%3?coldLight:warmLight);
+  const cityMaterial=new THREE.MeshBasicMaterial({color:'#bfd5e7'});
+  const farBack=sheet(43,13,0,3,-18,0,city);
+  const farRight=sheet(43,13,19,3,0,-Math.PI/2,city);
+  // Near towers are geometry, separated from the far skyline by 8–12 metres.
+  const towerMat=new THREE.MeshStandardMaterial({color:'#344d60',roughness:.5,metalness:.25});
+  const syntheticTowers=[];
+  for(let i=0;i<9;i++){
+    const h=3+(i*7%5),m=new THREE.Mesh(new THREE.BoxGeometry(1.1,h,1.4),towerMat);
+    m.position.set(-5+i*1.65,h/2-1,-9-(i%3)*1.3);room.add(m);syntheticTowers.push(m);
   }
-  sheet(11.25,3.4,-4.41,2.6,.1,Math.PI/2,glass);
-  // Corner return: the blue exterior remains in the seated composition too.
-  sheet(3.1,3.4,-2.8,2.6,-5.56,0,city);
-  sheet(3.1,3.4,-2.8,2.6,-5.53,0,glass);
+  sheet(9.3,2.7,0,1.85,-3.985,0,glass);
+  sheet(7.85,2.7,4.725,1.85,0,-Math.PI/2,glass);
+  // Subtle cool glass reflection is a physical surface, never interior imagery.
+  const reflection=new THREE.MeshPhysicalMaterial({color:'#93b5cf',transparent:true,opacity:.055,roughness:.17,metalness:.4,depthWrite:false,side:THREE.DoubleSide});
+  sheet(9.3,2.7,0,1.85,-3.99,0,reflection);
+  sheet(7.85,2.7,4.73,1.85,0,-Math.PI/2,reflection);
+  fetch(`${import.meta.env.BASE_URL}assets/manga-office/office-manifest.json`).then(r=>r.json()).then(manifest=>{
+    if(!manifest.city?.file)return;
+    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/manga-office/${manifest.city.file}`,texture=>{
+      texture.colorSpace=THREE.SRGBColorSpace;
+      cityMaterial.map=texture;cityMaterial.color.set('#b5c9da');cityMaterial.needsUpdate=true;
+      farBack.material=farRight.material=cityMaterial;
+      syntheticTowers.forEach(m=>{m.visible=false});
+    });
+  }).catch(()=>{});
   return {update(time,reduced){clock.value=reduced?0:time;}};
 }

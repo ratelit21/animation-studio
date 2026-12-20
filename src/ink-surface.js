@@ -36,9 +36,9 @@ export function createInkSurface(width, height, artworkAlpha) {
     get progress() { return Math.max(0, Math.min(1, covered / total)); },
     hint() {
       // A local destination for the pen; moving there never paints by itself.
-      for (let y = 16; y < height; y += 14) for (let x = 16; x < width; x += 14) {
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
         const i = y * width + x;
-        if (artworkAlpha[i] > 180 && pixels[i * 4 + 1] < 235) return { x: x / width, y: 1 - y / height };
+        if (artworkAlpha[i] > 0 && pixels[i * 4 + 1] < 255) return { x: (x + .5) / width, y: 1 - (y + .5) / height };
       }
       return { x: .5, y: .5 };
     },

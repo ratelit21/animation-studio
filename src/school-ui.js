@@ -15,6 +15,10 @@ function call(fn) {
   if (typeof fn === "function") fn();
 }
 
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 let activeRoot = null;
 let activeKeyHandler = null;
 
@@ -30,48 +34,51 @@ export function mountSchoolUI(handlers = {}) {
   root.className = "school-ui";
   root.dataset.view = "entry";
   root.innerHTML = `
-    <button type="button" class="school-ui__ctrl school-ui__ctrl--reserve" data-action="enter" aria-label="Войти в мастерскую" aria-describedby="school-ui-chair-hint">Войти</button>
-    <p class="school-ui__hint school-ui__hint--enter" id="school-ui-chair-hint">Нажми на кресло</p>
+    <div class="school-ui__entry">
+      <button type="button" class="school-ui__ctrl school-ui__ctrl--reserve" data-action="enter" aria-label="Войти в студию" aria-describedby="school-ui-desk-hint">Войти в студию</button>
+      <p class="school-ui__hint school-ui__hint--enter" id="school-ui-desk-hint">Нажми на рабочий стол</p>
+    </div>
     <header class="school-ui__chrome">
-      <p class="school-ui__mark">Мастерская</p>
+      <div class="school-ui__identity">
+        <p class="school-ui__mark">Мастерская</p>
+        <p class="school-ui__niche">Школа рисунка и анимации</p>
+      </div>
       <nav class="school-ui__nav" aria-label="Навигация мастерской">
         <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookDown" hidden>К планшету</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookUp" hidden>К предметам</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" hidden aria-expanded="false">Программа</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" hidden aria-expanded="false">Контакты</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookUp" hidden>К столу</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" hidden aria-expanded="false" aria-controls="school-ui-program">Программа</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" hidden aria-expanded="false" aria-controls="school-ui-contacts">Контакты</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" hidden aria-label="Вернуться ко входу и начать сначала">Сначала</button>
       </nav>
     </header>
     <p class="school-ui__hint school-ui__hint--room" hidden>Потяни, чтобы осмотреться</p>
     <div class="school-ui__tool" hidden>
-      <div class="school-ui__session">
-        <p class="school-ui__session-title">Эскиз</p>
-        <p class="school-ui__hint school-ui__hint--stylus">Цвет появляется под стилусом от жеста.</p>
+      <div class="school-ui__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="school-ui-progress-label">
+        <span class="school-ui__progress-label" id="school-ui-progress-label">Прогресс</span>
+        <span class="school-ui__progress-track" aria-hidden="true">
+          <span class="school-ui__progress-fill"></span>
+        </span>
+        <span class="school-ui__progress-value">0%</span>
       </div>
-      <div class="school-ui__session-bar">
-        <div class="school-ui__progress" aria-live="polite">
-          <span class="school-ui__progress-label">Холст</span>
-          <span class="school-ui__progress-track" aria-hidden="true">
-            <span class="school-ui__progress-fill"></span>
-          </span>
-          <span class="school-ui__progress-value">0%</span>
-        </div>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing">Новый рисунок</button>
+      <div class="school-ui__tool-actions">
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="assist" aria-label="Подсказать следующую незакрашенную область">Подсказка</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing" aria-label="Очистить экран планшета">Сброс</button>
       </div>
+      <p class="school-ui__status" id="school-ui-tablet-status" aria-live="polite">Экран чистый до жеста.</p>
     </div>
     <div class="school-ui__shade" data-action="closeDoc"></div>
-    <article class="school-ui__doc school-ui__doc--program" hidden aria-labelledby="school-ui-program-title">
+    <article class="school-ui__doc school-ui__doc--program" id="school-ui-program" hidden role="dialog" aria-modal="true" aria-labelledby="school-ui-program-title" tabindex="-1">
       <div class="school-ui__doc-body">
-      <p class="school-ui__doc-kicker">Брошюра · примерная программа</p>
-      <h2 id="school-ui-program-title">Программа школы</h2>
-      <p class="school-ui__doc-lead">Короткий ход занятий: от наблюдения к собранной сцене. Это учебный план мастерской, без записи и оплаты.</p>
+      <p class="school-ui__doc-kicker">Лист со стола · программа</p>
+      <h2 id="school-ui-program-title">Программа студии</h2>
+      <p class="school-ui__doc-lead">Короткий ход работы: от наблюдения к собранной сцене. Это учебный план мастерской, без записи и оплаты с этой страницы.</p>
       <ol class="school-ui__steps">
         <li>
           <strong>Наблюдение и линия</strong>
           <span>Смотрим на предмет дольше, чем рисуем. Давление карандаша, край, пауза в штрихе.</span>
         </li>
         <li>
-          <strong>Конструкция персонажа</strong>
+          <strong>Конструкция фигуры</strong>
           <span>Простые объёмы, пропорции и опорные точки. Фигура собирается, а не обводится с картинки.</span>
         </li>
         <li>
@@ -94,16 +101,11 @@ export function mountSchoolUI(handlers = {}) {
       </div>
       <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
     </article>
-    <article class="school-ui__doc school-ui__doc--contacts" hidden aria-labelledby="school-ui-contacts-title">
+    <article class="school-ui__doc school-ui__doc--contacts" id="school-ui-contacts" hidden role="dialog" aria-modal="true" aria-labelledby="school-ui-contacts-title" tabindex="-1">
       <div class="school-ui__doc-body">
-      <p class="school-ui__doc-kicker">Бумажка со стола</p>
+      <p class="school-ui__doc-kicker">Лист со стола · контакты</p>
       <h2 id="school-ui-contacts-title">Контакты</h2>
-      <p class="school-ui__note">Адрес, телефон и почта пока не указаны. Связь появится на этой бумажке, когда её можно будет назвать прямо.</p>
-      <ul class="school-ui__blank" aria-hidden="true">
-        <li></li>
-        <li></li>
-        <li></li>
-      </ul>
+      <p class="school-ui__note">Подтверждённых контактов пока нет. Телефон, адрес, почта и название организации здесь не указаны и не заменяются догадками.</p>
       </div>
       <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
     </article>
@@ -113,11 +115,14 @@ export function mountSchoolUI(handlers = {}) {
 
   const fill = root.querySelector(".school-ui__progress-fill");
   const value = root.querySelector(".school-ui__progress-value");
+  const progress = root.querySelector(".school-ui__progress");
   const tool = root.querySelector(".school-ui__tool");
+  const chrome = root.querySelector(".school-ui__chrome");
+  const entry = root.querySelector(".school-ui__entry");
   const roomHint = root.querySelector(".school-ui__hint--room");
-  const enterHint = root.querySelector(".school-ui__hint--enter");
-  enterHint.style.cssText =
-    "position:absolute;left:max(96px,calc(env(safe-area-inset-left) + 82px));bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px));max-width:calc(100vw - 120px);";
+  const tabletStatus = root.querySelector("#school-ui-tablet-status");
+  const nav = root.querySelector(".school-ui__nav");
+  const toolActions = root.querySelector(".school-ui__tool-actions");
   const buttons = {
     enter: root.querySelector('[data-action="enter"]'),
     lookDown: root.querySelector('[data-action="lookDown"]'),
@@ -126,6 +131,7 @@ export function mountSchoolUI(handlers = {}) {
     openContacts: root.querySelector('[data-action="openContacts"]'),
     reset: root.querySelector('[data-action="reset"]'),
     resetDrawing: root.querySelector('[data-action="resetDrawing"]'),
+    assist: root.querySelector('[data-action="assist"]'),
   };
   const docs = {
     program: root.querySelector(".school-ui__doc--program"),
@@ -135,22 +141,53 @@ export function mountSchoolUI(handlers = {}) {
   let view = "entry";
   let documentKind = null;
   let lastFocus = null;
+  let lastProgress = 0;
+  let motionNoted = false;
+
+  function tabletStatusText(fraction, cleaned) {
+    if (fraction <= 0) {
+      return cleaned ? "Экран очищен. Линии появятся только под стилусом." : "Экран чистый до жеста.";
+    }
+    if (fraction < 0.995) {
+      return "Линии и цвет проявляются под стилусом.";
+    }
+    motionNoted = true;
+    return prefersReducedMotion()
+      ? "Рисунок проявлен. При уменьшенном движении кадр остаётся неподвижным."
+      : "Рисунок проявлен. Дальше — короткое движение.";
+  }
+
+  function placeLookUp() {
+    const atTablet = view === "tablet";
+    buttons.lookUp.textContent = atTablet ? "Выход" : "К столу";
+    buttons.lookUp.classList.toggle("school-ui__ctrl--sheet", atTablet);
+    buttons.lookUp.classList.toggle("school-ui__ctrl--path", !atTablet);
+    if (atTablet) {
+      if (buttons.lookUp.parentElement !== toolActions) toolActions.append(buttons.lookUp);
+      buttons.lookUp.hidden = false;
+      return;
+    }
+    if (buttons.lookUp.parentElement !== nav) nav.insertBefore(buttons.lookUp, buttons.openProgram);
+    buttons.lookUp.hidden = true;
+  }
 
   function syncChrome() {
     const atEntry = view === "entry";
     const atDesk = view === "desk";
     const atTablet = view === "tablet";
     const docOpen = Boolean(documentKind);
+    entry.hidden = !atEntry;
     buttons.enter.hidden = !atEntry;
-    enterHint.hidden = !atEntry;
     buttons.lookDown.hidden = !atDesk;
-    buttons.lookUp.hidden = !atTablet;
+    placeLookUp();
     buttons.openProgram.hidden = atEntry;
     buttons.openContacts.hidden = atEntry;
     buttons.reset.hidden = !atDesk;
-    buttons.resetDrawing.hidden = !atTablet;
     tool.hidden = !atTablet || docOpen;
     roomHint.hidden = !atDesk || docOpen;
+    chrome.toggleAttribute("inert", docOpen);
+    entry.toggleAttribute("inert", docOpen);
+    tool.toggleAttribute("inert", docOpen);
     buttons.openProgram.setAttribute("aria-expanded", documentKind === "program" ? "true" : "false");
     buttons.openContacts.setAttribute("aria-expanded", documentKind === "contacts" ? "true" : "false");
   }
@@ -159,13 +196,20 @@ export function mountSchoolUI(handlers = {}) {
     if (!VIEWS.has(next)) return;
     view = next;
     root.dataset.view = view;
+    if (view !== "tablet") motionNoted = false;
     syncChrome();
   }
 
   function setProgress(fraction) {
-    const pct = Math.round(clamp01(fraction) * 100);
+    const clamped = clamp01(fraction);
+    const pct = Math.round(clamped * 100);
     fill.style.width = `${pct}%`;
     value.textContent = `${pct}%`;
+    progress.setAttribute("aria-valuenow", String(pct));
+    const cleaned = clamped <= 0 && (motionNoted || lastProgress > 0);
+    if (clamped <= 0) motionNoted = false;
+    lastProgress = clamped;
+    tabletStatus.textContent = tabletStatusText(clamped, cleaned);
   }
 
   function restoreFocus() {
@@ -187,6 +231,12 @@ export function mountSchoolUI(handlers = {}) {
     if (fallback && !fallback.hidden) fallback.focus({ preventScroll: true });
   }
 
+  function focusableIn(doc) {
+    return [...doc.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
+      (el) => !el.hidden && !el.disabled && el.getClientRects().length > 0
+    );
+  }
+
   function showDocument(kind) {
     const next = DOCS.has(kind) ? kind : null;
     const wasOpen = Boolean(documentKind);
@@ -198,11 +248,20 @@ export function mountSchoolUI(handlers = {}) {
     syncChrome();
     if (next) {
       if (!wasOpen) lastFocus = document.activeElement;
-      const closeBtn = docs[next].querySelector(".school-ui__close");
-      closeBtn.focus({ preventScroll: true });
+      docs[next].focus({ preventScroll: true });
       return;
     }
     if (wasOpen) restoreFocus();
+  }
+
+  function requestAssist() {
+    const canvas = document.querySelector("#atelier canvas");
+    if (!canvas) return;
+    canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "h", bubbles: true, cancelable: true }));
+    tabletStatus.textContent =
+      lastProgress >= 0.995
+        ? tabletStatusText(lastProgress, false)
+        : "Подсказка ставит стилус к незакрашенной области. Само движение не рисует.";
   }
 
   function onAction(action) {
@@ -217,6 +276,7 @@ export function mountSchoolUI(handlers = {}) {
     if (action === "openContacts") call(handlers.openContacts);
     if (action === "reset") call(handlers.reset);
     if (action === "resetDrawing") call(handlers.resetDrawing);
+    if (action === "assist") requestAssist();
   }
 
   root.addEventListener("click", (event) => {
@@ -226,9 +286,31 @@ export function mountSchoolUI(handlers = {}) {
   });
 
   function onKey(event) {
-    if (event.key === "Escape" && documentKind) {
+    if (!documentKind) return;
+    if (event.key === "Escape") {
       event.preventDefault();
       showDocument(null);
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const doc = docs[documentKind];
+    const focusable = focusableIn(doc);
+    if (!focusable.length) {
+      event.preventDefault();
+      doc.focus({ preventScroll: true });
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === doc)) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+      return;
+    }
+    if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
     }
   }
 
