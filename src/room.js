@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildWeather } from './weather.js';
 import { createMaterials, canvasTexture, loadTexture, random } from './materials.js';
 
-export function buildRoom(scene) {
+export async function buildRoom(scene) {
   const M=createMaterials(), targets=[];
   const room=new THREE.Group();scene.add(room);
   const boxGeo=new RoundedBoxGeometry(1,1,1,2,.035), cylinderGeo=new THREE.CylinderGeometry(1,1,1,24);
@@ -20,6 +21,19 @@ export function buildRoom(scene) {
     const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
     const m=cyl(r,r,delta.length(),...start.clone().add(end).multiplyScalar(.5).toArray(),material,parent);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return m;
+  }
+  const assetLoader=new GLTFLoader(), assets=[];
+  async function furniture(name,dimensions,position,rotation=0){
+    const gltf=await assetLoader.loadAsync(`${import.meta.env.BASE_URL}assets/models/${name}_1k.gltf`);
+    const model=gltf.scene;
+    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+    const holder=new THREE.Group();holder.name=name;
+    model.position.set(-center.x,-bounds.min.y,-center.z);holder.add(model);
+    holder.scale.set(dimensions[0]/size.x,dimensions[1]/size.y,dimensions[2]/size.z);
+    holder.position.set(...position);holder.rotation.y=rotation;room.add(holder);
+    model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
+    assets.push({name,source:`https://polyhaven.com/a/${name}`,license:'CC0',local:`assets/models/${name}_1k.gltf`});
+    return holder;
   }
   // Architectural volume. All parallax is actual geometry, including the window mullions.
   box(9,.16,13,0,-.12,.4,M.floor);
@@ -56,22 +70,11 @@ export function buildRoom(scene) {
   box(.13,.5,.04,.65,1.65,.14,M.brass,door);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.09,20,16),M.brass);knob.position.set(.66,1.66,.25);door.add(knob);
   door.traverse(object=>{if(object.isMesh){object.userData.action='enter';targets.push(object);}});
-  // Transparent passage hit area is part of the actual doorway, not a screen overlay.
-  const passage=plane(2.4,3.8,.9,1.9,3.9,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
-  passage.userData.action='enter';targets.push(passage);
   for(const x of [-2.25,2.25])box(.16,4.4,.23,x,2.2,4.5,M.darkWood);
   box(4.65,.18,.23,0,4.36,4.5,M.darkWood);
-  // Large drawing desk with real drawer pedestals, apron and a gently bevelled edge.
-  box(4.8,.16,2.1,0,1.31,-3.25,M.desktop);
-  box(4.84,.045,2.14,0,1.28,-3.25,M.darkWood);
-  box(4.5,.4,.1,0,1.04,-4.18,M.darkWood);
-  for(const x of [-1.88,1.88]){
-    box(.67,1.22,1.7,x,.61,-3.35,M.darkWood);
-    for(const y of [.29,.65,1.01]){
-      box(.62,.31,.06,x,y,-2.47,M.wood);beam([x-.12,y+.02,-2.42],[x+.12,y+.02,-2.42],.018);
-    }
-    box(.75,.075,1.8,x,.06,-3.35,M.wood);
-  }
+  // Actual licensed geometry and photographic PBR replace the old box desk.
+  await furniture('WoodenTable_01',[4.8,1.39,2.1],[0,0,-3.25]);
+  await furniture('drawer_cabinet',[1.35,2.2,.7],[3.5,0,-2.75],-.16);
   // Tablet support wedge and the drawing tablet itself are mounted by tablet.js.
   box(1.35,.07,.45,0,1.43,-3.25,M.black);
   // Monitor: the exact pink line art from the approved desk, on a physical screen.
@@ -121,7 +124,7 @@ export function buildRoom(scene) {
       tip.position.set(...b);tip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).normalize());g.add(tip);
     }
   }
-  cup(-1.4,-2.94);cup(.7,-4);cup(1.05,-4.03,.86);cup(2.01,-3.81,1.13);
+  cup(-1.4,-2.94);cup(2.01,-3.81,1.13);
   // Square glass ink bottle with a brass cap and nib holder.
   const ink=new THREE.MeshPhysicalMaterial({color:'#211a15',metalness:.12,roughness:.16,clearcoat:1});
   box(.17,.18,.15,-1.02,1.49,-2.8,ink);cyl(.045,.045,.055,-1.02,1.605,-2.8,M.brass);
@@ -152,17 +155,11 @@ export function buildRoom(scene) {
   const lampLight=new THREE.SpotLight('#ffd6a2',32,8,.95,.8,1.8);
   lampLight.position.set(1.25,2.64,-3.57);lampLight.target.position.set(.25,1.3,-2.65);lampLight.castShadow=true;lampLight.shadow.mapSize.set(1024,1024);lampLight.shadow.bias=-.0002;lampLight.shadow.normalBias=.018;scene.add(lampLight,lampLight.target);
   const lampBounce=new THREE.PointLight('#ffbd80',2.2,3,2);lampBounce.position.set(1.2,2.6,-3.5);scene.add(lampBounce);
-  // Leather and cane swivel chair, low enough to stay naturally below the seated camera.
-  const chair=new THREE.Group();chair.position.set(0,0,-.58);chair.rotation.y=-.18;room.add(chair);
-  cyl(.055,.055,.56,0,.33,0,M.black,chair);
-  for(let i=0;i<5;i++){
-    const a=i/5*Math.PI*2;beam([0,.14,0],[Math.cos(a)*.5,.08,Math.sin(a)*.5],.025,M.black,chair);
-    const wheel=cyl(.055,.055,.045,Math.cos(a)*.5,.055,Math.sin(a)*.5,M.black,chair);wheel.rotation.z=Math.PI/2;
-  }
-  box(.8,.12,.72,0,.68,0,M.leather,chair);
-  box(.73,.83,.08,0,1.08,.32,M.darkWood,chair);
-  box(.65,.71,.085,0,1.08,.325,M.cane,chair);
-  for(const x of [-.46,.46]){beam([x,.72,0],[x,1.01,.04],.024,M.black,chair);box(.09,.06,.5,x,1.02,-.04,M.leather,chair);}
+  const chair=await furniture('WoodenChair_01',[.9,1.58,.85],[-.25,0,-.55],Math.PI-.22);
+  // An angled visitor's chair makes the real model readable in the room view too.
+  const visitor=chair.clone();visitor.position.set(-2.85,0,-1.7);visitor.rotation.y=.62;room.add(visitor);
+  // The seated carved chair is the visible enter target; clone first so the visitor stays inert.
+  chair.traverse(object=>{if(object.isMesh){object.userData.action='enter';object.userData.chair=true;targets.push(object);}});
   // Plants, rolling paper, a small side table, flowers and lived-in loose studies.
   const leafMat=new THREE.MeshStandardMaterial({color:'#38482b',roughness:.7,side:THREE.DoubleSide});
   const leafGeo=new THREE.SphereGeometry(1,10,6);
@@ -209,5 +206,5 @@ export function buildRoom(scene) {
   // Warm lamp pool skims the polished desk edge.
   const pool=canvasTexture(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(245,174,88,.25)');g.addColorStop(1,'rgba(245,174,88,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
   const lampPool=plane(2.1,1.4,1.2,1.397,-3.05,new THREE.MeshBasicMaterial({map:pool,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));lampPool.rotation.x=-Math.PI/2;
-  return { materials:M, targets, chair, lampLight, update:weather.update };
+  return { materials:M, targets, chair, lampLight, assets, update:weather.update };
 }

@@ -28,17 +28,15 @@ export function createMaterials() {
   });
   wood.wrapS=wood.wrapT=THREE.RepeatWrapping;
   const deskWood=wood.clone(); deskWood.repeat.set(1.2,.7);
-  const floorWood=canvasTexture(1024,1024,(c,w,h)=>{
-    c.drawImage(wood.image,0,0);
-    for(let i=0;i<8;i++){
-      const y=i*128;c.fillStyle='rgba(5,9,10,.65)';c.fillRect(0,y,w,2);
-      const x=(i%3)*310+65;c.fillRect(x,y,2,128);
-      c.fillStyle='rgba(191,160,113,.12)';c.fillRect(0,y+2,w,1);
-    }
-  });floorWood.wrapS=floorWood.wrapT=THREE.RepeatWrapping;floorWood.repeat.set(2.2,3.4);
+  // Poly Haven wooden_planks, CC0: local photographic diffuse / OpenGL normal / roughness.
+  const floorWood=loadTexture('pbr/wooden_planks_diff_1k.jpg');
+  const floorNormal=loadTexture('pbr/wooden_planks_nor_gl_1k.jpg');
+  const floorRough=loadTexture('pbr/wooden_planks_rough_1k.jpg');
+  floorNormal.colorSpace=floorRough.colorSpace=THREE.NoColorSpace;
+  for(const texture of [floorWood,floorNormal,floorRough]){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2.2,3.4);}
   const wall=canvasTexture(256,256,(c,w,h)=>{
     const data=c.createImageData(w,h);
-    for(let i=0;i<data.data.length;i+=4){const n=random()*9;data.data.set([35+n,42+n,40+n,255],i);}c.putImageData(data,0,0);
+    for(let i=0;i<data.data.length;i+=4){const n=random()*9;data.data.set([50+n,59+n,56+n,255],i);}c.putImageData(data,0,0);
   });
   wall.wrapS=wall.wrapT=THREE.RepeatWrapping;wall.repeat.set(6,4);
   const cup=canvasTexture(512,512,(c,w,h)=>{
@@ -70,7 +68,7 @@ export function createMaterials() {
   }
   return {
     wood: new THREE.MeshStandardMaterial({map:wood,bumpMap:wood,bumpScale:.009,color:'#a59a89',roughness:.48}),
-    floor: new THREE.MeshPhysicalMaterial({map:floorWood,bumpMap:floorWood,bumpScale:.012,color:'#8b8b83',roughness:.28,metalness:.08,clearcoat:.65,clearcoatRoughness:.23}),
+    floor: new THREE.MeshPhysicalMaterial({map:floorWood,normalMap:floorNormal,normalScale:new THREE.Vector2(.45,.45),roughnessMap:floorRough,color:'#b3b7b3',roughness:.78,metalness:0,clearcoat:.17,clearcoatRoughness:.4}),
     desktop: new THREE.MeshPhysicalMaterial({map:deskWood,bumpMap:deskWood,bumpScale:.006,color:'#bbb0a0',roughness:.31,metalness:.06,clearcoat:.8,clearcoatRoughness:.22}),
     wall: new THREE.MeshStandardMaterial({map:wall,bumpMap:wall,bumpScale:.025,roughness:.95}),
     darkWood:new THREE.MeshStandardMaterial({map:wood,color:'#484d49',roughness:.48}),

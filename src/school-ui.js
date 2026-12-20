@@ -30,26 +30,34 @@ export function mountSchoolUI(handlers = {}) {
   root.className = "school-ui";
   root.dataset.view = "entry";
   root.innerHTML = `
-    <button type="button" class="school-ui__ctrl school-ui__ctrl--reserve" data-action="enter" aria-label="Войти в мастерскую">Войти</button>
+    <button type="button" class="school-ui__ctrl school-ui__ctrl--reserve" data-action="enter" aria-label="Войти в мастерскую" aria-describedby="school-ui-chair-hint">Войти</button>
+    <p class="school-ui__hint school-ui__hint--enter" id="school-ui-chair-hint">Нажми на кресло</p>
     <header class="school-ui__chrome">
       <p class="school-ui__mark">Мастерская</p>
       <nav class="school-ui__nav" aria-label="Навигация мастерской">
-        <button type="button" class="school-ui__ctrl" data-action="lookDown" hidden>К планшету</button>
-        <button type="button" class="school-ui__ctrl" data-action="lookUp" hidden>К предметам</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookDown" hidden>К планшету</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookUp" hidden>К предметам</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" hidden aria-expanded="false">Программа</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" hidden aria-expanded="false">Контакты</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" hidden aria-label="Сбросить мастерскую и начать сначала">Сначала</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" hidden aria-label="Вернуться ко входу и начать сначала">Сначала</button>
       </nav>
     </header>
+    <p class="school-ui__hint school-ui__hint--room" hidden>Потяни, чтобы осмотреться</p>
     <div class="school-ui__tool" hidden>
-      <div class="school-ui__progress" aria-live="polite">
-        <span class="school-ui__progress-label">Лист</span>
-        <span class="school-ui__progress-track" aria-hidden="true">
-          <span class="school-ui__progress-fill"></span>
-        </span>
-        <span class="school-ui__progress-value">0%</span>
+      <div class="school-ui__session">
+        <p class="school-ui__session-title">Эскиз</p>
+        <p class="school-ui__hint school-ui__hint--stylus">Цвет появляется под стилусом от жеста.</p>
       </div>
-      <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing">Новый лист</button>
+      <div class="school-ui__session-bar">
+        <div class="school-ui__progress" aria-live="polite">
+          <span class="school-ui__progress-label">Холст</span>
+          <span class="school-ui__progress-track" aria-hidden="true">
+            <span class="school-ui__progress-fill"></span>
+          </span>
+          <span class="school-ui__progress-value">0%</span>
+        </div>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing">Новый рисунок</button>
+      </div>
     </div>
     <div class="school-ui__shade" data-action="closeDoc"></div>
     <article class="school-ui__doc school-ui__doc--program" hidden aria-labelledby="school-ui-program-title">
@@ -106,6 +114,10 @@ export function mountSchoolUI(handlers = {}) {
   const fill = root.querySelector(".school-ui__progress-fill");
   const value = root.querySelector(".school-ui__progress-value");
   const tool = root.querySelector(".school-ui__tool");
+  const roomHint = root.querySelector(".school-ui__hint--room");
+  const enterHint = root.querySelector(".school-ui__hint--enter");
+  enterHint.style.cssText =
+    "position:absolute;left:max(96px,calc(env(safe-area-inset-left) + 82px));bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px));max-width:calc(100vw - 120px);";
   const buttons = {
     enter: root.querySelector('[data-action="enter"]'),
     lookDown: root.querySelector('[data-action="lookDown"]'),
@@ -128,14 +140,17 @@ export function mountSchoolUI(handlers = {}) {
     const atEntry = view === "entry";
     const atDesk = view === "desk";
     const atTablet = view === "tablet";
+    const docOpen = Boolean(documentKind);
     buttons.enter.hidden = !atEntry;
+    enterHint.hidden = !atEntry;
     buttons.lookDown.hidden = !atDesk;
     buttons.lookUp.hidden = !atTablet;
     buttons.openProgram.hidden = atEntry;
     buttons.openContacts.hidden = atEntry;
-    buttons.reset.hidden = atEntry;
+    buttons.reset.hidden = !atDesk;
     buttons.resetDrawing.hidden = !atTablet;
-    tool.hidden = !atTablet;
+    tool.hidden = !atTablet || docOpen;
+    roomHint.hidden = !atDesk || docOpen;
     buttons.openProgram.setAttribute("aria-expanded", documentKind === "program" ? "true" : "false");
     buttons.openContacts.setAttribute("aria-expanded", documentKind === "contacts" ? "true" : "false");
   }
