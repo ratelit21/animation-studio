@@ -2,6 +2,17 @@ import "./school-ui.css";
 
 const VIEWS = new Set(["entry", "desk", "tablet"]);
 const DOCS = new Set(["program", "contacts"]);
+const STAGES = new Set(["outline", "color", "ready"]);
+const STAGE_LABEL = {
+  outline: "1 / 2 · Контур",
+  color: "2 / 2 · Цвет",
+  ready: "Рисунок готов",
+};
+const STAGE_HINT = {
+  outline: "Сначала пройдитесь по рисунку, чтобы проявить весь контур",
+  color: "Контур готов. Продолжайте вести стилусом, чтобы добавить цвет",
+  ready: "Рисунок готов",
+};
 
 function clamp01(value) {
   const n = Number(value);
@@ -13,10 +24,6 @@ function clamp01(value) {
 
 function call(fn) {
   if (typeof fn === "function") fn();
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 let activeRoot = null;
@@ -53,18 +60,21 @@ export function mountSchoolUI(handlers = {}) {
     </header>
     <p class="school-ui__hint school-ui__hint--room" hidden>Потяни, чтобы осмотреться</p>
     <div class="school-ui__tool" hidden>
-      <div class="school-ui__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="school-ui-progress-label">
-        <span class="school-ui__progress-label" id="school-ui-progress-label">Прогресс</span>
+      <div class="school-ui__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="school-ui-progress-label" aria-describedby="school-ui-draw-hint">
+        <span class="school-ui__progress-head">
+          <span class="school-ui__progress-label" id="school-ui-progress-label">1 / 2 · Контур</span>
+          <span class="school-ui__progress-value">0%</span>
+        </span>
         <span class="school-ui__progress-track" aria-hidden="true">
           <span class="school-ui__progress-fill"></span>
         </span>
-        <span class="school-ui__progress-value">0%</span>
       </div>
+      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Сначала пройдитесь по рисунку, чтобы проявить весь контур</p>
       <div class="school-ui__tool-actions">
         <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="assist" aria-label="Подсказать следующую незакрашенную область">Подсказка</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing" aria-label="Очистить экран планшета">Сброс</button>
       </div>
-      <p class="school-ui__status" id="school-ui-tablet-status" aria-live="polite">Экран чистый до жеста.</p>
+      <p class="school-ui__status" id="school-ui-tablet-status" aria-live="polite"></p>
     </div>
     <div class="school-ui__shade" data-action="closeDoc"></div>
     <article class="school-ui__doc school-ui__doc--program" id="school-ui-program" hidden role="dialog" aria-modal="true" aria-labelledby="school-ui-program-title" tabindex="-1">
@@ -116,6 +126,8 @@ export function mountSchoolUI(handlers = {}) {
   const fill = root.querySelector(".school-ui__progress-fill");
   const value = root.querySelector(".school-ui__progress-value");
   const progress = root.querySelector(".school-ui__progress");
+  const progressLabel = root.querySelector("#school-ui-progress-label");
+  const drawHint = root.querySelector("#school-ui-draw-hint");
   const tool = root.querySelector(".school-ui__tool");
   const chrome = root.querySelector(".school-ui__chrome");
   const entry = root.querySelector(".school-ui__entry");
@@ -141,21 +153,7 @@ export function mountSchoolUI(handlers = {}) {
   let view = "entry";
   let documentKind = null;
   let lastFocus = null;
-  let lastProgress = 0;
-  let motionNoted = false;
-
-  function tabletStatusText(fraction, cleaned) {
-    if (fraction <= 0) {
-      return cleaned ? "Экран очищен. Линии появятся только под стилусом." : "Экран чистый до жеста.";
-    }
-    if (fraction < 0.995) {
-      return "Линии и цвет проявляются под стилусом.";
-    }
-    motionNoted = true;
-    return prefersReducedMotion()
-      ? "Рисунок проявлен. При уменьшенном движении кадр остаётся неподвижным."
-      : "Рисунок проявлен. Дальше — короткое движение.";
-  }
+  let stage = "outline";
 
   function placeLookUp() {
     const atTablet = view === "tablet";
@@ -196,8 +194,17 @@ export function mountSchoolUI(handlers = {}) {
     if (!VIEWS.has(next)) return;
     view = next;
     root.dataset.view = view;
-    if (view !== "tablet") motionNoted = false;
     syncChrome();
+  }
+
+  function setStage(next) {
+    if (!STAGES.has(next)) return;
+    stage = next;
+    root.dataset.stage = stage;
+    progressLabel.textContent = STAGE_LABEL[stage];
+    drawHint.textContent = STAGE_HINT[stage];
+    progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${value.textContent}`);
+    tabletStatus.textContent = "";
   }
 
   function setProgress(fraction) {
@@ -206,10 +213,7 @@ export function mountSchoolUI(handlers = {}) {
     fill.style.width = `${pct}%`;
     value.textContent = `${pct}%`;
     progress.setAttribute("aria-valuenow", String(pct));
-    const cleaned = clamped <= 0 && (motionNoted || lastProgress > 0);
-    if (clamped <= 0) motionNoted = false;
-    lastProgress = clamped;
-    tabletStatus.textContent = tabletStatusText(clamped, cleaned);
+    progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${pct}%`);
   }
 
   function restoreFocus() {
@@ -259,8 +263,8 @@ export function mountSchoolUI(handlers = {}) {
     if (!canvas) return;
     canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "h", bubbles: true, cancelable: true }));
     tabletStatus.textContent =
-      lastProgress >= 0.995
-        ? tabletStatusText(lastProgress, false)
+      stage === "ready"
+        ? STAGE_HINT.ready
         : "Подсказка ставит стилус к незакрашенной области. Само движение не рисует.";
   }
 
@@ -319,8 +323,9 @@ export function mountSchoolUI(handlers = {}) {
   activeKeyHandler = onKey;
 
   setView("entry");
+  setStage("outline");
   setProgress(0);
   showDocument(null);
 
-  return { setView, setProgress, showDocument };
+  return { setView, setProgress, setStage, showDocument };
 }

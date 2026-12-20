@@ -1,23 +1,31 @@
 import assert from 'node:assert/strict';
 import { createInkSurface } from '../../src/ink-surface.js';
-const w=120,h=180,alpha=new Uint8Array(w*h).fill(255),ink=createInkSurface(w,h,alpha);
-assert.equal(ink.progress,0);
-const before=ink.pixels.slice();ink.hint();assert.deepEqual(ink.pixels,before,'hint must not draw');
-assert.equal(ink.stroke({x:.4,y:.5},{x:.4,y:.5}),false);
-assert.equal(ink.stroke({x:0,y:0},{x:1,y:1}),false,'disconnected strokes must not bridge');
-ink.stroke({x:.4,y:.5},{x:.46,y:.5});
-const center=(90*w+52)*4,far=(15*w+10)*4;
-assert(ink.pixels[center]>0,'gesture produces local line');assert.equal(ink.pixels[center+1],0,'first pass is line only');
-assert.equal(ink.pixels[far],0,'unvisited region stays empty');
-for(let i=0;i<30;i++)ink.stroke({x:.4,y:.5},{x:.46,y:.5});
-assert(ink.pixels[center+1]>0,'repeated local passes produce color');assert.equal(ink.pixels[far+1],0);
-const snapshot=ink.pixels.slice(),progress=ink.progress;
-for(let i=0;i<100;i++){void ink.progress;ink.hint();}
-assert.deepEqual(ink.pixels,snapshot);assert.equal(ink.progress,progress,'idle does not draw');
-ink.reset();assert.equal(ink.progress,0);assert(ink.pixels.every(x=>x===0));
-// Complete coverage through actual small local strokes, never a global reveal method.
-for(let pass=0;pass<14;pass++)for(let y=0;y<=h;y+=5)for(let x=0;x<w;x+=5){
-  ink.stroke({x:x/w,y:1-y/h},{x:(x+5)/w,y:1-y/h});
+const w=120,h=108;
+const a=new Uint8Array(w*h);
+for(let y=10;y<h-10;y++)for(let x=28;x<w-28;x++)a[y*w+x]=255;
+const s=createInkSurface(w,h,a,{radius:12});
+const p=(x,y)=>({x:x/w,y:1-y/h});
+assert.equal(s.phase,'outline');
+assert.equal(s.progress,0);
+assert.equal(s.stroke(p(34,24),p(34,24)),false);
+assert.equal(s.stroke(p(0,0),p(110,108)),false);
+assert.equal(s.stroke(p(34,24),p(53,24)),true);
+assert(s.line>0&&s.line<.4);
+assert.equal(s.color,0);
+assert.equal(s.pixels[(80*w+75)*4],0);
+const first=s.pixels.slice();s.hint();assert.deepEqual(s.pixels,first);
+function cover(phase){
+  for(let y=8;y<=h-8&&s.phase===phase;y+=8){
+    for(let x=20;x<100&&s.phase===phase;x+=16)
+      s.stroke(p(x,y),p(x+16,y));
+  }
 }
-assert(ink.progress>=.9995,`completion reachable with local strokes: ${ink.progress}`);
-console.log(JSON.stringify({ink:'PASS',completion:ink.progress,checks:['blank','local line before color','no long bridge','idle','hint','reset','reachable completion']}));
+cover('outline');
+assert.equal(s.phase,'color');assert.equal(s.line,1);assert.equal(s.color,0);
+for(let i=0;i<a.length;i++) if(a[i]){assert.equal(s.pixels[i*4],255);assert.equal(s.pixels[i*4+1],0);}
+s.stroke(p(34,24),p(53,24));assert(s.color>0&&s.color<.4);
+cover('color');
+assert.equal(s.phase,'ready');assert.equal(s.line,1);assert.equal(s.color,1);
+for(let i=0;i<a.length;i++) if(a[i])assert.equal(s.pixels[i*4+1],255);
+s.reset();assert.equal(s.phase,'outline');assert.equal(s.line,0);assert.equal(s.color,0);assert(s.pixels.every(p=>p===0));
+console.log('PASS: independent full outline; no color before boundary; local faster brush; exact alpha coverage; full color; reset');

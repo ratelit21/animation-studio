@@ -3,74 +3,53 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { canvasTexture } from './materials.js';
 import layout from './manga-layout.json';
 
-// Original stage dressing at fixed real-world scale. Art remains a physical pinboard
-// in the room and does not become an image composited over the viewport.
-export function addMangaDressing(room, scene, M) {
-  const block=(name,size,p,mat,bevel=.014)=>{
-    const g=new RoundedBoxGeometry(...size,2,Math.min(bevel,...size.map(x=>x*.24)));
-    const o=new THREE.Mesh(g,mat);o.name=name;o.position.set(...p);o.castShadow=o.receiveShadow=true;room.add(o);return o;
+// Peripheral objects stay subordinate to the single warm task light.
+export function addMangaDressing(room,scene,M){
+  const block=(name,size,p,mat=M.oak,bevel=.008)=>{
+    const o=new THREE.Mesh(new RoundedBoxGeometry(...size,2,Math.min(bevel,...size.map(x=>x*.22))),mat);
+    o.name=name;o.position.set(...p);o.castShadow=o.receiveShadow=true;room.add(o);return o;
   };
-  const emit=new THREE.MeshStandardMaterial({color:'#fff1d2',emissive:'#ffb96a',emissiveIntensity:2});
-  const brushed=new THREE.MeshStandardMaterial({color:'#574239',metalness:.67,roughness:.36});
-  const grid=new THREE.MeshStandardMaterial({color:'#363839',metalness:.1,roughness:.87});
-  const ash=new THREE.MeshStandardMaterial({color:'#877873',map:M.oak.map,roughness:.5});
-  const dark=new THREE.MeshStandardMaterial({color:'#151c21',roughness:.7,metalness:.25});
-  // One ribbed acoustic island gives the ceiling a studio function, as opposed
-  // to a naked white box. Light is recessed in its perimeter, not floating.
-  block('Ceiling acoustic island',[4.32,.095,3.54],[-.13,3.225,-1.23],grid,.024);
-  for(let i=0;i<15;i++)block('Slatted ceiling diffuser',[.062,.07,3.39],[-2.08+i*.278,3.141,-1.23],i%4===0?brushed:dark,.007);
-  for(const x of [-2.276,2.088]){
-    block('Dark cove lip',[.09,.075,3.55],[x,3.214,-1.23],dark,.012);
-    const strip=block('Recessed warm cove',[.017,.006,3.44],[x,3.176,-1.23],emit,.002);strip.castShadow=false;
+  const [width,height]=layout.size;
+  const dark=new THREE.MeshStandardMaterial({color:'#171919',roughness:.78,metalness:.1});
+  const warm=new THREE.MeshStandardMaterial({color:'#c6ab83',emissive:'#ffcd91',emissiveIntensity:.65,roughness:.7});
+  // Two 42 mm recessed apertures. No luminous ceiling island, strips or cove lights.
+  for(const z of [-.65,1.65]){
+    const ring=new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.008,24),dark);ring.name='Ceiling / recessed dark baffle';ring.position.set(-.85,height-.004,z);room.add(ring);
+    const aperture=new THREE.Mesh(new THREE.CircleGeometry(.021,24),warm);aperture.name='Ceiling / tiny recessed lens';aperture.rotation.x=Math.PI/2;aperture.position.set(-.85,height-.009,z);room.add(aperture);
+    const light=new THREE.SpotLight('#edc49a',1.25,3.3,.57,.95,2);light.name='Ceiling / restrained floor pool';light.position.set(-.85,height-.025,z);light.target.position.set(-.85,0,z);scene.add(light,light.target);
   }
-  const bounce=new THREE.PointLight('#ffd29b',15,3.7,2);bounce.position.set(-2.2,2.88,-1.25);scene.add(bounce);
-  const cove=new THREE.PointLight('#ffe3b5',15,4,2);cove.position.set(2.1,2.95,-1.28);scene.add(cove);
-  const deskBounce=new THREE.PointLight('#f0b978',11,2.6,2);deskBounce.position.set(2.15,1.56,-1.67);scene.add(deskBounce);
-
-  // The left wall is the foreground and contains a flush pinboard with actual
-  // paper art. The separate image supplied by the user stays in the tablet.
-  block('Framed reference rail',[.095,1.42,1.65],[-4.55,1.73,1.47],ash);
-  block('Cork inset',[.024,1.34,1.57],[-4.493,1.73,1.47],new THREE.MeshStandardMaterial({color:'#635144',roughness:1}));
-  const reference=new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/sketches.webp`);
-  reference.colorSpace=THREE.SRGBColorSpace;reference.anisotropy=4;
-  const board=new THREE.Mesh(new THREE.PlaneGeometry(1.47,1.21),
-    new THREE.MeshStandardMaterial({map:reference,color:'#c9b9a2',roughness:.97,emissive:'#362619',emissiveIntensity:.3}));
-  board.position.set(-4.478,1.73,1.47);board.rotation.y=Math.PI/2;room.add(board);
-  block('Pinboard picture light',[.16,.045,1.31],[-4.409,2.48,1.47],brushed);
-  block('Pinboard downlight diffuser',[.031,.006,1.25],[-4.365,2.453,1.47],emit,.001).castShadow=false;
-  const leftSplash=new THREE.PointLight('#ffc888',13,2.95,2);leftSplash.position.set(-4.11,2.35,1.47);scene.add(leftSplash);
-
-  // Soft small-scale contact occlusion is independent of the global key light.
-  const contactTexture = canvasTexture(64,64,c=>{
-    const g=c.createRadialGradient(32,32,1,32,32,32);
-    g.addColorStop(0,'rgba(9,8,7,.9)');g.addColorStop(.38,'rgba(9,8,7,.62)');g.addColorStop(1,'rgba(9,8,7,0)');
-    c.fillStyle=g;c.fillRect(0,0,64,64);
+  // Thin pinned manga layout studies, authored on paper rather than a backdrop.
+  const study=canvasTexture(384,512,(c,w,h)=>{
+    c.fillStyle='#b9ac92';c.fillRect(0,0,w,h);c.strokeStyle='#4b4c47';c.lineWidth=2;
+    for(let i=0;i<4;i++){const y=25+i*119;c.strokeRect(25,y,333,101);c.beginPath();c.moveTo(37,y+84);c.lineTo(115,y+28);c.lineTo(237,y+73);c.lineTo(345,y+42);c.stroke();c.beginPath();c.arc(194,y+44,14,0,Math.PI*2);c.stroke();}
   });
+  const sideX=-width/2+.035;
+  block('Left wall / narrow reference backing',[.026,.93,1.15],[sideX,1.62,-.52],M.black);
+  for(let i=0;i<3;i++){
+    const paper=new THREE.Mesh(new THREE.PlaneGeometry(.29,.41),new THREE.MeshStandardMaterial({map:study,color:i===1?'#c3b9a2':'#9a9484',roughness:1}));
+    paper.name='Pinned manga panel study';paper.rotation.y=Math.PI/2;paper.position.set(sideX+.017,1.63+(i%2)*.10,-.93+i*.39);room.add(paper);
+    block('Small brass paper clip',[.012,.025,.02],[sideX+.024,1.835+(i%2)*.10,-.93+i*.39],M.metal,.002);
+  }
+  // Open right-side shelves are shallow and cropped at the edge of the entry view.
+  for(const y of [1.12,1.79]){
+    block('Right wall / shallow open shelf',[.29,.032,1.35],[width/2-.155,y,-.55]);
+    for(const z of [-1.12,-.02])block('Shelf concealed bracket',[.17,.085,.018],[width/2-.1,y-.045,z],M.black);
+  }
+  for(let i=0;i<4;i++)block('Shelf / thin archive folio',[.19,.028,.29],[width/2-.15,1.15+i*.031,-.83],i%2?M.paper:M.black,.003);
+  block('Shelf / single archival box',[.22,.19,.31],[width/2-.15,1.90,-.35],new THREE.MeshStandardMaterial({color:'#565348',roughness:.98}));
+
+  const contactTexture=canvasTexture(64,64,c=>{const g=c.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(9,8,7,.85)');g.addColorStop(.4,'rgba(9,8,7,.5)');g.addColorStop(1,'rgba(9,8,7,0)');c.fillStyle=g;c.fillRect(0,0,64,64);});
   const contact=(x,z,w,h,power,y=.004)=>{
     const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:contactTexture,transparent:true,opacity:power,depthWrite:false,toneMapped:false}));
-    o.position.set(x,y,z);o.rotation.x=-Math.PI/2;o.userData.ignoreHit=true;room.add(o);
+    o.name='Soft contact occlusion';o.position.set(x,y,z);o.rotation.x=-Math.PI/2;o.userData.ignoreHit=true;room.add(o);
   };
-  contact(1.55,-1.85,3.4,1.65,.53);
-  contact(.72,.28,1.15,1.05,.65);
-  contact(-3.83,.40,1.3,1.36,.63);
-  contact(-1.7,-3.26,2.38,1.25,.36);
-  contact(-4.17,-1.66,1.19,3.38,.38);
-  contact(layout.tablet[0],-1.6,.88,.64,.59,.831);
-
-  // Large subtly woven felt mat and subtle gaps among access panels close to
-  // the station give the furniture a believable weight in the desktop pose.
-  const weave=canvasTexture(128,128,(c,w,h)=>{
-    c.fillStyle='#484a4b';c.fillRect(0,0,w,h);
-    for(let i=0;i<w;i+=4){c.fillStyle=i%8?'#4d5152':'#414445';c.fillRect(i,0,1,h);c.fillRect(0,i,w,1);}
-  });
+  contact(layout.desk[0],layout.desk[2],4.15,1.7,.45);
+  contact(layout.slots.chair.position[0],layout.slots.chair.position[2],.95,.94,.55);
+  contact(layout.tablet[0],-1.6,.88,.64,.48,.831);
+  const weave=canvasTexture(128,128,(c,w,h)=>{c.fillStyle='#2c2d2b';c.fillRect(0,0,w,h);for(let i=0;i<w;i+=4){c.fillStyle=i%8?'#30322f':'#292b28';c.fillRect(i,0,1,h);c.fillRect(0,i,w,1);}});
   weave.wrapS=weave.wrapT=THREE.RepeatWrapping;weave.repeat.set(4,3);
-  const mat=new THREE.MeshStandardMaterial({map:weave,roughness:.94});
-  block('Woven pen-display desk mat',[1.42,.006,1.04],[1.55,.832,-1.83],mat,.002);
-  block('Cable grommet',[.065,.017,.065],[2.22,.84,-2.36],dark,.008);
-  const cableCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(1.9,.914,-1.81),new THREE.Vector3(2.07,.845,-1.94),
-    new THREE.Vector3(2.29,.841,-2.19),new THREE.Vector3(2.22,.843,-2.36),
-  ]);
-  const cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,32,.004,6,false),dark);
-  cable.name='Pen display cable';cable.castShadow=true;room.add(cable);
+  block('Woven pen-display mat',[1.28,.004,1.08],[1.55,.832,-1.85],new THREE.MeshStandardMaterial({map:weave,roughness:.98}),.001);
+  block('Cable grommet',[.06,.013,.06],[2.12,.838,-2.41],dark,.006);
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(1.9,.914,-1.81),new THREE.Vector3(2.07,.845,-1.94),new THREE.Vector3(2.17,.838,-2.19),new THREE.Vector3(2.12,.839,-2.41)]);
+  const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.0035,6,false),dark);cable.name='Pen-display cable';cable.castShadow=true;room.add(cable);
 }
