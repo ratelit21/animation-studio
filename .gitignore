@@ -2,3 +2,12 @@ node_modules
 dist/
 .DS_Store
 *.local
+
+# Local-only diagnostics; keep the review documents, original images and reauthoring sources.
+.project/**/*.log
+.project/**/*.jsonl
+__pycache__/
+*.pyc
+
+studio/director/**/*.log
+studio/director/**/*.jsonl

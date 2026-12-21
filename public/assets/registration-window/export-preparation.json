@@ -1,0 +1,1451 @@
+{
+  "schema": 1,
+  "sourceObjectsByNode": {
+    "AR_ceiling_board_0": [
+      "AR_ceiling_board_0"
+    ],
+    "AR_ceiling_board_1": [
+      "AR_ceiling_board_1"
+    ],
+    "AR_ceiling_board_2": [
+      "AR_ceiling_board_2"
+    ],
+    "AR_ceiling_substrate": [
+      "AR_ceiling_substrate"
+    ],
+    "AR_entry_blind_wall": [
+      "AR_entry_blind_wall"
+    ],
+    "AR_floor_slab": [
+      "AR_floor_slab"
+    ],
+    "AR_floor_trowel_lift_0": [
+      "AR_floor_trowel_lift_0"
+    ],
+    "AR_floor_trowel_lift_1": [
+      "AR_floor_trowel_lift_1"
+    ],
+    "AR_floor_trowel_lift_2": [
+      "AR_floor_trowel_lift_2"
+    ],
+    "AR_floor_trowel_lift_3": [
+      "AR_floor_trowel_lift_3"
+    ],
+    "AR_form_tie_plug_0": [
+      "AR_form_tie_plug_0"
+    ],
+    "AR_form_tie_plug_1": [
+      "AR_form_tie_plug_1"
+    ],
+    "AR_form_tie_plug_2": [
+      "AR_form_tie_plug_2"
+    ],
+    "AR_form_tie_plug_3": [
+      "AR_form_tie_plug_3"
+    ],
+    "AR_lateral_tieplug_-1_0": [
+      "AR_lateral_tieplug_-1_0"
+    ],
+    "AR_lateral_tieplug_-1_1": [
+      "AR_lateral_tieplug_-1_1"
+    ],
+    "AR_lateral_tieplug_-1_2": [
+      "AR_lateral_tieplug_-1_2"
+    ],
+    "AR_lateral_tieplug_1_0": [
+      "AR_lateral_tieplug_1_0"
+    ],
+    "AR_lateral_tieplug_1_1": [
+      "AR_lateral_tieplug_1_1"
+    ],
+    "AR_lateral_tieplug_1_2": [
+      "AR_lateral_tieplug_1_2"
+    ],
+    "AR_left_board_0_0": [
+      "AR_left_board_0_0"
+    ],
+    "AR_left_board_0_1": [
+      "AR_left_board_0_1"
+    ],
+    "AR_left_board_1_0": [
+      "AR_left_board_1_0"
+    ],
+    "AR_left_board_1_1": [
+      "AR_left_board_1_1"
+    ],
+    "AR_left_board_2_0": [
+      "AR_left_board_2_0"
+    ],
+    "AR_left_board_2_1": [
+      "AR_left_board_2_1"
+    ],
+    "AR_left_board_3_0": [
+      "AR_left_board_3_0"
+    ],
+    "AR_left_board_3_1": [
+      "AR_left_board_3_1"
+    ],
+    "AR_left_solid_substrate": [
+      "AR_left_solid_substrate"
+    ],
+    "AR_portal_head_rail": [
+      "AR_portal_head_rail"
+    ],
+    "AR_portal_left_partition": [
+      "AR_portal_left_partition"
+    ],
+    "AR_portal_lintel_spandrel": [
+      "AR_portal_lintel_spandrel"
+    ],
+    "AR_portal_outer_left": [
+      "AR_portal_outer_left"
+    ],
+    "AR_portal_outer_right": [
+      "AR_portal_outer_right"
+    ],
+    "AR_portal_right_fixed_return": [
+      "AR_portal_right_fixed_return"
+    ],
+    "AR_portal_right_return_reveal": [
+      "AR_portal_right_return_reveal"
+    ],
+    "AR_portal_stop_on_return": [
+      "AR_portal_stop_on_return"
+    ],
+    "AR_portal_threshold_rail": [
+      "AR_portal_threshold_rail"
+    ],
+    "AR_right_board_0_0": [
+      "AR_right_board_0_0"
+    ],
+    "AR_right_board_0_1": [
+      "AR_right_board_0_1"
+    ],
+    "AR_right_board_1_0": [
+      "AR_right_board_1_0"
+    ],
+    "AR_right_board_1_1": [
+      "AR_right_board_1_1"
+    ],
+    "AR_right_board_2_0": [
+      "AR_right_board_2_0"
+    ],
+    "AR_right_board_2_1": [
+      "AR_right_board_2_1"
+    ],
+    "AR_right_board_3_0": [
+      "AR_right_board_3_0"
+    ],
+    "AR_right_board_3_1": [
+      "AR_right_board_3_1"
+    ],
+    "AR_right_solid_substrate": [
+      "AR_right_solid_substrate"
+    ],
+    "AR_sill_concrete_cut": [
+      "AR_sill_concrete_cut"
+    ],
+    "AR_slider_cold_fluted_glass": [
+      "AR_slider_cold_fluted_glass"
+    ],
+    "AR_slider_far_brushed_face": [
+      "AR_slider_far_brushed_face"
+    ],
+    "AR_slider_far_core": [
+      "AR_slider_far_core"
+    ],
+    "AR_slider_foot_section": [
+      "AR_slider_foot_section"
+    ],
+    "AR_slider_near_brushed_face": [
+      "AR_slider_near_brushed_face"
+    ],
+    "AR_slider_near_core": [
+      "AR_slider_near_core"
+    ],
+    "AR_slider_pull_spine": [
+      "AR_slider_pull_spine"
+    ],
+    "AR_slider_top_section": [
+      "AR_slider_top_section"
+    ],
+    "AR_window_glass_0": [
+      "AR_window_glass_0"
+    ],
+    "AR_window_glass_1": [
+      "AR_window_glass_1"
+    ],
+    "AR_window_glass_2": [
+      "AR_window_glass_2"
+    ],
+    "AR_window_left_bearing": [
+      "AR_window_left_bearing"
+    ],
+    "AR_window_lintel": [
+      "AR_window_lintel"
+    ],
+    "AR_window_parapet": [
+      "AR_window_parapet"
+    ],
+    "AR_window_right_bearing": [
+      "AR_window_right_bearing"
+    ],
+    "CHAIR_bent_return_and_yoke": [
+      "CHAIR_bent_return_and_yoke"
+    ],
+    "CHAIR_five_spoke_twin_casters": [
+      "CHAIR_five_spoke_twin_casters"
+    ],
+    "CHAIR_gas_lift_synchro_tilt": [
+      "CHAIR_gas_lift_synchro_tilt"
+    ],
+    "CHAIR_seat_pan_and_armpads": [
+      "CHAIR_seat_pan_and_armpads"
+    ],
+    "CHAIR_tensioned_open_knit": [
+      "CHAIR_tensioned_open_knit"
+    ],
+    "CHAIR_waterfall_upholstery": [
+      "CHAIR_waterfall_upholstery"
+    ],
+    "CITY_01_near_Anodized sash": [
+      "CITY_01_near_Anodized sash"
+    ],
+    "CITY_01_near_Apartment amber light": [
+      "CITY_01_near_Apartment amber light"
+    ],
+    "CITY_01_near_Apartment dark meranti sill": [
+      "CITY_01_near_Apartment dark meranti sill"
+    ],
+    "CITY_01_near_Apartment grey green enamel": [
+      "CITY_01_near_Apartment grey green enamel"
+    ],
+    "CITY_01_near_Ceramic return": [
+      "CITY_01_near_Ceramic return"
+    ],
+    "CITY_01_near_Charcoal painted steel": [
+      "CITY_01_near_Charcoal painted steel"
+    ],
+    "CITY_01_near_Dark blue glass": [
+      "CITY_01_near_Dark blue glass"
+    ],
+    "CITY_01_near_Dim warm living room": [
+      "CITY_01_near_Dim warm living room"
+    ],
+    "CITY_01_near_Glass blue veil": [
+      "CITY_01_near_Glass blue veil"
+    ],
+    "CITY_01_near_Glazed ceramic": [
+      "CITY_01_near_Glazed ceramic"
+    ],
+    "CITY_01_near_Incandescent parchment paper shade": [
+      "CITY_01_near_Incandescent parchment paper shade"
+    ],
+    "CITY_01_near_Lit apartment chalk plaster": [
+      "CITY_01_near_Lit apartment chalk plaster"
+    ],
+    "CITY_01_near_Off-white AC casing": [
+      "CITY_01_near_Off-white AC casing"
+    ],
+    "CITY_01_near_Old dark vinyl cable": [
+      "CITY_01_near_Old dark vinyl cable"
+    ],
+    "CITY_01_near_Old warm blinds": [
+      "CITY_01_near_Old warm blinds"
+    ],
+    "CITY_01_near_Potted foliage silhouetted": [
+      "CITY_01_near_Potted foliage silhouetted"
+    ],
+    "CITY_01_near_Recesses": [
+      "CITY_01_near_Recesses"
+    ],
+    "CITY_01_near_Rubber bead": [
+      "CITY_01_near_Rubber bead"
+    ],
+    "CITY_01_near_Streaked tin mounting plate": [
+      "CITY_01_near_Streaked tin mounting plate"
+    ],
+    "CITY_01_near_Warm grey screen linen": [
+      "CITY_01_near_Warm grey screen linen"
+    ],
+    "CITY_01_near_Weathered PVC": [
+      "CITY_01_near_Weathered PVC"
+    ],
+    "CITY_01_near_Weathered grouted concrete": [
+      "CITY_01_near_Weathered grouted concrete"
+    ],
+    "CITY_02_viaduct_Anodized sash": [
+      "CITY_02_viaduct_Anodized sash"
+    ],
+    "CITY_02_viaduct_Charcoal painted steel": [
+      "CITY_02_viaduct_Charcoal painted steel"
+    ],
+    "CITY_02_viaduct_Mid distance old warm floors": [
+      "CITY_02_viaduct_Mid distance old warm floors"
+    ],
+    "CITY_02_viaduct_Rail undercroft salt frost": [
+      "CITY_02_viaduct_Rail undercroft salt frost"
+    ],
+    "CITY_02_viaduct_Recesses": [
+      "CITY_02_viaduct_Recesses"
+    ],
+    "CITY_02_viaduct_Riveted girder flanges": [
+      "CITY_02_viaduct_Riveted girder flanges"
+    ],
+    "CITY_02_viaduct_Riveted inky viaduct steel": [
+      "CITY_02_viaduct_Riveted inky viaduct steel"
+    ],
+    "CITY_02_viaduct_Street lamp pearl": [
+      "CITY_02_viaduct_Street lamp pearl"
+    ],
+    "CITY_02_viaduct_Weathered grouted concrete": [
+      "CITY_02_viaduct_Weathered grouted concrete"
+    ],
+    "CITY_03_middle_Charcoal painted steel": [
+      "CITY_03_middle_Charcoal painted steel"
+    ],
+    "CITY_03_middle_Dark blue glass": [
+      "CITY_03_middle_Dark blue glass"
+    ],
+    "CITY_03_middle_Far apartment apricot": [
+      "CITY_03_middle_Far apartment apricot"
+    ],
+    "CITY_03_middle_Mid distance old warm floors": [
+      "CITY_03_middle_Mid distance old warm floors"
+    ],
+    "CITY_03_middle_Mid floor stairwell blue glass": [
+      "CITY_03_middle_Mid floor stairwell blue glass"
+    ],
+    "CITY_03_middle_Muted blue cladding": [
+      "CITY_03_middle_Muted blue cladding"
+    ],
+    "CITY_03_middle_Muted mid concrete": [
+      "CITY_03_middle_Muted mid concrete"
+    ],
+    "CITY_03_middle_Off-white AC casing": [
+      "CITY_03_middle_Off-white AC casing"
+    ],
+    "CITY_03_middle_Slate balcony return": [
+      "CITY_03_middle_Slate balcony return"
+    ],
+    "CITY_03_middle_Street lamp pearl": [
+      "CITY_03_middle_Street lamp pearl"
+    ],
+    "CITY_03_middle_Weathered grouted concrete": [
+      "CITY_03_middle_Weathered grouted concrete"
+    ],
+    "CITY_04_far_Far apartment apricot": [
+      "CITY_04_far_Far apartment apricot"
+    ],
+    "CITY_04_far_Far concrete trim": [
+      "CITY_04_far_Far concrete trim"
+    ],
+    "CITY_04_far_Far dark curtain glass": [
+      "CITY_04_far_Far dark curtain glass"
+    ],
+    "CITY_04_far_Far isolated inhabited bays": [
+      "CITY_04_far_Far isolated inhabited bays"
+    ],
+    "CITY_04_far_Far muted envelope": [
+      "CITY_04_far_Far muted envelope"
+    ],
+    "CITY_04_far_Far recess tint": [
+      "CITY_04_far_Far recess tint"
+    ],
+    "CITY_04_far_Mid distance old warm floors": [
+      "CITY_04_far_Mid distance old warm floors"
+    ],
+    "CITY_05_air_Remote photographic night atmosphere": [
+      "CITY_05_air_Remote photographic night atmosphere"
+    ],
+    "DESK_ply_01": [
+      "DESK_ply_01"
+    ],
+    "DESK_ply_02": [
+      "DESK_ply_02"
+    ],
+    "DESK_ply_03": [
+      "DESK_ply_03"
+    ],
+    "DESK_ply_04": [
+      "DESK_ply_04"
+    ],
+    "DESK_ply_05": [
+      "DESK_ply_05"
+    ],
+    "DESK_ply_06": [
+      "DESK_ply_06"
+    ],
+    "DESK_ply_07": [
+      "DESK_ply_07"
+    ],
+    "DESK_ply_08": [
+      "DESK_ply_08"
+    ],
+    "DESK_ply_09": [
+      "DESK_ply_09"
+    ],
+    "DESK_ply_10": [
+      "DESK_ply_10"
+    ],
+    "DESK_ply_11": [
+      "DESK_ply_11"
+    ],
+    "DESK_ply_12": [
+      "DESK_ply_12"
+    ],
+    "DESK_ply_13": [
+      "DESK_ply_13"
+    ],
+    "DESK_ply_14": [
+      "DESK_ply_14"
+    ],
+    "DESK_ply_15": [
+      "DESK_ply_15"
+    ],
+    "DESK_ply_16": [
+      "DESK_ply_16"
+    ],
+    "DESK_ply_17": [
+      "DESK_ply_17"
+    ],
+    "DESK_welded_end_frames_and_bracing": [
+      "DESK_welded_end_frames_and_bracing"
+    ],
+    "GFX_display": [
+      "GFX_display"
+    ],
+    "HIT_tablet": [
+      "HIT_tablet"
+    ],
+    "INDEX_olive_rolled_carcass": [
+      "INDEX_olive_rolled_carcass"
+    ],
+    "INDEX_slide_01": [
+      "INDEX_slide_01"
+    ],
+    "INDEX_slide_02": [
+      "INDEX_slide_02"
+    ],
+    "INDEX_slide_03": [
+      "INDEX_slide_03"
+    ],
+    "INDEX_slide_04": [
+      "INDEX_slide_04"
+    ],
+    "INDEX_slide_05": [
+      "INDEX_slide_05"
+    ],
+    "LAMP_anodized_panel": [
+      "LAMP_anodized_panel"
+    ],
+    "LAMP_balanced_parallel_links": [
+      "LAMP_balanced_parallel_links"
+    ],
+    "LAMP_full_length_opal": [
+      "LAMP_full_length_opal"
+    ],
+    "MONITOR_swivel_pedestal": [
+      "MONITOR_swivel_pedestal"
+    ],
+    "MONITOR_thin_standby_LCD": [
+      "MONITOR_thin_standby_LCD"
+    ],
+    "PEN_dual_A_support_tilt_lock": [
+      "PEN_dual_A_support_tilt_lock"
+    ],
+    "PROP_amber_triangle_real_cutout": [
+      "PROP_amber_triangle_real_cutout"
+    ],
+    "PROP_ceramic_cup_wall_and_rolled_lip": [
+      "PROP_ceramic_cup_wall_and_rolled_lip"
+    ],
+    "PROP_construction_sheet_below_window": [
+      "PROP_construction_sheet_below_window"
+    ],
+    "PROP_contacts_printed_face": [
+      "PROP_contacts_printed_face"
+    ],
+    "PROP_hand_pulled_handle": [
+      "PROP_hand_pulled_handle"
+    ],
+    "PROP_hex_pencil_0": [
+      "PROP_hex_pencil_0"
+    ],
+    "PROP_hex_pencil_1": [
+      "PROP_hex_pencil_1"
+    ],
+    "PROP_hex_pencil_2": [
+      "PROP_hex_pencil_2"
+    ],
+    "PROP_hex_pencil_3": [
+      "PROP_hex_pencil_3"
+    ],
+    "PROP_ink_bottle_dark_glass": [
+      "PROP_ink_bottle_dark_glass"
+    ],
+    "PROP_partial_cup_ring_0": [
+      "PROP_partial_cup_ring_0"
+    ],
+    "PROP_partial_cup_ring_1": [
+      "PROP_partial_cup_ring_1"
+    ],
+    "PROP_partial_cup_ring_2": [
+      "PROP_partial_cup_ring_2"
+    ],
+    "PROP_pinned_wall_expression": [
+      "PROP_pinned_wall_expression"
+    ],
+    "PROP_pinned_wall_motion": [
+      "PROP_pinned_wall_motion"
+    ],
+    "PROP_pinned_wall_sequence": [
+      "PROP_pinned_wall_sequence"
+    ],
+    "PROP_power_loom_0": [
+      "PROP_power_loom_0"
+    ],
+    "PROP_power_loom_1": [
+      "PROP_power_loom_1"
+    ],
+    "PROP_power_loom_2": [
+      "PROP_power_loom_2"
+    ],
+    "PROP_program_printed_face": [
+      "PROP_program_printed_face"
+    ],
+    "PROP_real_ink_spine_0": [
+      "PROP_real_ink_spine_0"
+    ],
+    "PROP_real_ink_spine_1": [
+      "PROP_real_ink_spine_1"
+    ],
+    "PROP_real_ink_spine_2": [
+      "PROP_real_ink_spine_2"
+    ],
+    "PROP_shallow_tea_dregs": [
+      "PROP_shallow_tea_dregs"
+    ],
+    "PROP_storyboard_leaf_2": [
+      "PROP_storyboard_leaf_2"
+    ],
+    "PROP_wall_outlet": [
+      "PROP_wall_outlet"
+    ],
+    "REMOTE_jog_wheel_and_key_bank": [
+      "REMOTE_jog_wheel_and_key_bank"
+    ],
+    "binder_notebook": [
+      "binder_notebook"
+    ],
+    "binder_notebook_closed": [
+      "binder_notebook_closed"
+    ],
+    "stationery_supplies_eraser": [
+      "stationery_supplies_eraser"
+    ],
+    "stationery_supplies_pen_blue": [
+      "stationery_supplies_pen_blue"
+    ],
+    "stationery_supplies_pen_fancy": [
+      "stationery_supplies_pen_fancy"
+    ],
+    "stationery_supplies_pen_red": [
+      "stationery_supplies_pen_red"
+    ],
+    "stationery_supplies_pencil_new_a": [
+      "stationery_supplies_pencil_new_a"
+    ],
+    "stationery_supplies_pencil_new_b": [
+      "stationery_supplies_pencil_new_b"
+    ],
+    "stationery_supplies_pencil_old": [
+      "stationery_supplies_pencil_old"
+    ],
+    "stationery_supplies_pencil_used": [
+      "stationery_supplies_pencil_used"
+    ],
+    "stationery_supplies_pencilcup": [
+      "stationery_supplies_pencilcup"
+    ],
+    "STATIC_architecture_AR Anodized warm aluminum \u00b7 satin.001": [
+      "AR_anchor_0",
+      "AR_anchor_1",
+      "AR_anchor_2",
+      "AR_anchor_3",
+      "AR_conduit_elbow_0_0",
+      "AR_conduit_elbow_0_1",
+      "AR_conduit_elbow_0_2",
+      "AR_conduit_elbow_0_3",
+      "AR_conduit_elbow_0_4",
+      "AR_conduit_elbow_0_5",
+      "AR_conduit_elbow_0_6",
+      "AR_conduit_elbow_0_7",
+      "AR_conduit_elbow_1_0",
+      "AR_conduit_elbow_1_1",
+      "AR_conduit_elbow_1_2",
+      "AR_conduit_elbow_1_3",
+      "AR_conduit_elbow_1_4",
+      "AR_conduit_elbow_1_5",
+      "AR_conduit_elbow_1_6",
+      "AR_conduit_elbow_1_7",
+      "AR_hvac_conduit_0",
+      "AR_hvac_conduit_1",
+      "AR_hvac_conduit_2",
+      "AR_hvac_jamb_-0.225",
+      "AR_hvac_jamb_0.215",
+      "AR_hvac_lip_-0.08",
+      "AR_hvac_lip_0.068",
+      "AR_latch_base",
+      "AR_mullion_facing_0",
+      "AR_mullion_facing_1",
+      "AR_portal_exposed_strip_left",
+      "AR_portal_exposed_strip_right",
+      "AR_portal_head_guide_1",
+      "AR_portal_head_guide_2",
+      "AR_portal_head_guide_3",
+      "AR_portal_head_rail_fixing_0",
+      "AR_portal_head_rail_fixing_1",
+      "AR_portal_head_rail_fixing_2",
+      "AR_portal_head_rail_fixing_3",
+      "AR_portal_head_rail_fixing_4",
+      "AR_portal_head_rail_fixing_5",
+      "AR_portal_threshold_guide_1",
+      "AR_portal_threshold_guide_2",
+      "AR_portal_threshold_guide_3",
+      "AR_portal_threshold_rail_fixing_0",
+      "AR_portal_threshold_rail_fixing_1",
+      "AR_portal_threshold_rail_fixing_2",
+      "AR_portal_threshold_rail_fixing_3",
+      "AR_portal_threshold_rail_fixing_4",
+      "AR_portal_threshold_rail_fixing_5",
+      "AR_sill_undercut_nose",
+      "AR_slider_far_inside_lip",
+      "AR_slider_foot_cover",
+      "AR_slider_near_inside_lip",
+      "AR_slider_pull_bottom_bead",
+      "AR_slider_pull_inner_bead",
+      "AR_slider_pull_outer_bead",
+      "AR_slider_pull_top_bead",
+      "AR_slider_top_cover",
+      "AR_window_bottom_cap",
+      "AR_window_head_cap",
+      "AR_window_left_facing",
+      "AR_window_right_facing"
+    ],
+    "STATIC_architecture_AR Dark grey powder-coated alloy.001": [
+      "AR_base_anodized_-1",
+      "AR_base_anodized_1",
+      "AR_hvac_louver_0",
+      "AR_hvac_louver_1",
+      "AR_hvac_louver_2",
+      "AR_hvac_louver_3",
+      "AR_hvac_louver_4",
+      "AR_hvac_louver_5",
+      "AR_hvac_louver_6",
+      "AR_mullion_core_0",
+      "AR_mullion_core_1",
+      "AR_old_lintel_anchor_plate",
+      "AR_pipe_saddle_back_0",
+      "AR_pipe_saddle_back_1",
+      "AR_pipe_saddle_back_2",
+      "AR_pipe_saddle_back_3",
+      "AR_pipe_saddle_clasp_0",
+      "AR_pipe_saddle_clasp_1",
+      "AR_pipe_saddle_clasp_2",
+      "AR_pipe_saddle_clasp_3",
+      "AR_sill_wall_skirt",
+      "AR_window_bottom_receiver",
+      "AR_window_head_receiver",
+      "AR_window_left_main_jamb",
+      "AR_window_right_main_jamb"
+    ],
+    "STATIC_architecture_AR EPDM and deep joints.001": [
+      "AR_base_shadow_-1",
+      "AR_base_shadow_1",
+      "AR_fluted_set_gasket_0.272",
+      "AR_fluted_set_gasket_0.7850000000000001",
+      "AR_form_tie_shadow_0",
+      "AR_form_tie_shadow_1",
+      "AR_form_tie_shadow_2",
+      "AR_form_tie_shadow_3",
+      "AR_hvac_shadowbox",
+      "AR_mullion_gasket_0",
+      "AR_mullion_gasket_1",
+      "AR_portal_return_shadowjoint",
+      "AR_portal_right_pocket_lining",
+      "AR_sill_weeper_0",
+      "AR_sill_weeper_1",
+      "AR_sill_weeper_2",
+      "AR_sill_weeper_3",
+      "AR_window_glass_end_seal_0_0",
+      "AR_window_glass_end_seal_0_1",
+      "AR_window_glass_end_seal_1_0",
+      "AR_window_glass_end_seal_1_1",
+      "AR_window_glass_end_seal_2_0",
+      "AR_window_glass_end_seal_2_1",
+      "AR_window_glass_side_seal_0_-0.561",
+      "AR_window_glass_side_seal_0_-1.455",
+      "AR_window_glass_side_seal_1_-0.518",
+      "AR_window_glass_side_seal_1_0.460",
+      "AR_window_glass_side_seal_2_0.504",
+      "AR_window_glass_side_seal_2_1.416"
+    ],
+    "STATIC_architecture_AR Brushed rail facet.001": [
+      "AR_hvac_corner_screw_-0.211",
+      "AR_hvac_corner_screw_0.211",
+      "AR_latch_handle",
+      "AR_mullion_pinstripe_0",
+      "AR_mullion_pinstripe_1",
+      "AR_portal_head_guide_0",
+      "AR_portal_head_guide_4",
+      "AR_portal_threshold_guide_0",
+      "AR_portal_threshold_guide_4",
+      "AR_pull_screw_0.817",
+      "AR_pull_screw_1.025",
+      "AR_slider_far_light_return",
+      "AR_slider_near_light_return"
+    ],
+    "STATIC_props_PROP | clip blackened steel.001": [
+      "PROP_binder_clip_jaw",
+      "PROP_binder_clip_jaw.001",
+      "PROP_binder_clip_jaw.002",
+      "PROP_binder_clip_jaw.003",
+      "PROP_binder_clip_jaw.004",
+      "PROP_binder_clip_jaw.005",
+      "PROP_cable_tray_housing",
+      "PROP_construction_sheet_retainer",
+      "PROP_construction_sheet_retainer.001",
+      "PROP_storyboard_clip"
+    ],
+    "STATIC_props_PROP | book cloth 0.001": [
+      "PROP_book_cover",
+      "PROP_book_cover.001"
+    ],
+    "STATIC_props_PROP | book cloth 1.001": [
+      "PROP_book_cover.002",
+      "PROP_book_cover.003"
+    ],
+    "STATIC_props_PROP | book cloth 2.001": [
+      "PROP_book_cover.004",
+      "PROP_book_cover.005"
+    ],
+    "STATIC_props_PROP | plain buff pages.001": [
+      "PROP_book_page_block",
+      "PROP_book_page_block.001",
+      "PROP_book_page_block.002",
+      "PROP_contacts_bound_page_edges",
+      "PROP_pencil_sharpened_cedar_0",
+      "PROP_pencil_sharpened_cedar_1",
+      "PROP_pencil_sharpened_cedar_2",
+      "PROP_pencil_sharpened_cedar_3",
+      "PROP_program_bound_page_edges",
+      "PROP_storyboard_leaf_0",
+      "PROP_storyboard_leaf_1"
+    ],
+    "STATIC_props_PROP | brushed rail nickel.001": [
+      "PROP_clip_wire_handle",
+      "PROP_clip_wire_handle.001",
+      "PROP_clip_wire_handle.002",
+      "PROP_clip_wire_handle.003",
+      "PROP_clip_wire_handle.004",
+      "PROP_clip_wire_handle.005",
+      "PROP_clip_wire_handle.006",
+      "PROP_clip_wire_handle.007",
+      "PROP_clip_wire_handle.008",
+      "PROP_clip_wire_handle.009",
+      "PROP_clip_wire_handle.010",
+      "PROP_clip_wire_handle.011",
+      "PROP_storyboard_clip_ear",
+      "PROP_study_clip_rail",
+      "PROP_study_clip_rail.001",
+      "PROP_study_clip_spacer",
+      "PROP_study_clip_spacer.001",
+      "PROP_study_clip_spacer.002",
+      "PROP_study_clip_spacer.003"
+    ],
+    "STATIC_props_PROP | insulated matte black cable.001": [
+      "PROP_ink_bottle_cap",
+      "PROP_pencil_graphite_0",
+      "PROP_pencil_graphite_1",
+      "PROP_pencil_graphite_2",
+      "PROP_pencil_graphite_3",
+      "PROP_power_adapter",
+      "PROP_power_adapter.001",
+      "PROP_power_adapter.002",
+      "PROP_power_plug",
+      "PROP_power_plug.001"
+    ],
+    "STATIC_props_PROP | painted green pencil case.001": [
+      "PROP_penal_base",
+      "PROP_penal_folded_end",
+      "PROP_penal_folded_end.001",
+      "PROP_penal_folded_side",
+      "PROP_penal_folded_side.001",
+      "PROP_penal_lid_offset"
+    ],
+    "STATIC_props_PROP | aluminium registration bar.001": [
+      "PROP_registration_boss",
+      "PROP_registration_boss.001",
+      "PROP_registration_boss.002",
+      "PROP_registration_pegbar"
+    ],
+    "STATIC_props_PROP | drafting scale enamel.001": [
+      "PROP_triangle_scale",
+      "PROP_triangle_scale.001",
+      "PROP_triangle_scale.002",
+      "PROP_triangle_scale.003",
+      "PROP_triangle_scale.004",
+      "PROP_triangle_scale.005",
+      "PROP_triangle_scale.006",
+      "PROP_triangle_scale.007",
+      "PROP_triangle_scale.008",
+      "PROP_triangle_scale.009",
+      "PROP_triangle_scale.010",
+      "PROP_triangle_scale.011",
+      "PROP_triangle_scale.012",
+      "PROP_triangle_scale.013",
+      "PROP_triangle_scale.014"
+    ]
+  },
+  "glbSelection": [
+    "AR_ceiling_board_0",
+    "AR_ceiling_board_1",
+    "AR_ceiling_board_2",
+    "AR_ceiling_substrate",
+    "AR_entry_blind_wall",
+    "AR_floor_slab",
+    "AR_floor_trowel_lift_0",
+    "AR_floor_trowel_lift_1",
+    "AR_floor_trowel_lift_2",
+    "AR_floor_trowel_lift_3",
+    "AR_form_tie_plug_0",
+    "AR_form_tie_plug_1",
+    "AR_form_tie_plug_2",
+    "AR_form_tie_plug_3",
+    "AR_lateral_tieplug_-1_0",
+    "AR_lateral_tieplug_-1_1",
+    "AR_lateral_tieplug_-1_2",
+    "AR_lateral_tieplug_1_0",
+    "AR_lateral_tieplug_1_1",
+    "AR_lateral_tieplug_1_2",
+    "AR_left_board_0_0",
+    "AR_left_board_0_1",
+    "AR_left_board_1_0",
+    "AR_left_board_1_1",
+    "AR_left_board_2_0",
+    "AR_left_board_2_1",
+    "AR_left_board_3_0",
+    "AR_left_board_3_1",
+    "AR_left_solid_substrate",
+    "AR_portal_head_rail",
+    "AR_portal_left_partition",
+    "AR_portal_lintel_spandrel",
+    "AR_portal_outer_left",
+    "AR_portal_outer_right",
+    "AR_portal_right_fixed_return",
+    "AR_portal_right_return_reveal",
+    "AR_portal_stop_on_return",
+    "AR_portal_threshold_rail",
+    "AR_right_board_0_0",
+    "AR_right_board_0_1",
+    "AR_right_board_1_0",
+    "AR_right_board_1_1",
+    "AR_right_board_2_0",
+    "AR_right_board_2_1",
+    "AR_right_board_3_0",
+    "AR_right_board_3_1",
+    "AR_right_solid_substrate",
+    "AR_sill_concrete_cut",
+    "AR_slider_cold_fluted_glass",
+    "AR_slider_far_brushed_face",
+    "AR_slider_far_core",
+    "AR_slider_foot_section",
+    "AR_slider_near_brushed_face",
+    "AR_slider_near_core",
+    "AR_slider_pull_spine",
+    "AR_slider_top_section",
+    "AR_window_glass_0",
+    "AR_window_glass_1",
+    "AR_window_glass_2",
+    "AR_window_left_bearing",
+    "AR_window_lintel",
+    "AR_window_parapet",
+    "AR_window_right_bearing",
+    "CAM_desk",
+    "CAM_entry",
+    "CAM_mid",
+    "CAM_tablet",
+    "CHAIR_bent_return_and_yoke",
+    "CHAIR_five_spoke_twin_casters",
+    "CHAIR_gas_lift_synchro_tilt",
+    "CHAIR_seat_pan_and_armpads",
+    "CHAIR_tensioned_open_knit",
+    "CHAIR_waterfall_upholstery",
+    "CITY_01_near_Anodized sash",
+    "CITY_01_near_Apartment amber light",
+    "CITY_01_near_Apartment dark meranti sill",
+    "CITY_01_near_Apartment grey green enamel",
+    "CITY_01_near_Ceramic return",
+    "CITY_01_near_Charcoal painted steel",
+    "CITY_01_near_Dark blue glass",
+    "CITY_01_near_Dim warm living room",
+    "CITY_01_near_Glass blue veil",
+    "CITY_01_near_Glazed ceramic",
+    "CITY_01_near_Incandescent parchment paper shade",
+    "CITY_01_near_Lit apartment chalk plaster",
+    "CITY_01_near_Off-white AC casing",
+    "CITY_01_near_Old dark vinyl cable",
+    "CITY_01_near_Old warm blinds",
+    "CITY_01_near_Potted foliage silhouetted",
+    "CITY_01_near_Recesses",
+    "CITY_01_near_Rubber bead",
+    "CITY_01_near_Streaked tin mounting plate",
+    "CITY_01_near_Warm grey screen linen",
+    "CITY_01_near_Weathered PVC",
+    "CITY_01_near_Weathered grouted concrete",
+    "CITY_02_viaduct_Anodized sash",
+    "CITY_02_viaduct_Charcoal painted steel",
+    "CITY_02_viaduct_Mid distance old warm floors",
+    "CITY_02_viaduct_Rail undercroft salt frost",
+    "CITY_02_viaduct_Recesses",
+    "CITY_02_viaduct_Riveted girder flanges",
+    "CITY_02_viaduct_Riveted inky viaduct steel",
+    "CITY_02_viaduct_Street lamp pearl",
+    "CITY_02_viaduct_Weathered grouted concrete",
+    "CITY_03_middle_Charcoal painted steel",
+    "CITY_03_middle_Dark blue glass",
+    "CITY_03_middle_Far apartment apricot",
+    "CITY_03_middle_Mid distance old warm floors",
+    "CITY_03_middle_Mid floor stairwell blue glass",
+    "CITY_03_middle_Muted blue cladding",
+    "CITY_03_middle_Muted mid concrete",
+    "CITY_03_middle_Off-white AC casing",
+    "CITY_03_middle_Slate balcony return",
+    "CITY_03_middle_Street lamp pearl",
+    "CITY_03_middle_Weathered grouted concrete",
+    "CITY_04_far_Far apartment apricot",
+    "CITY_04_far_Far concrete trim",
+    "CITY_04_far_Far dark curtain glass",
+    "CITY_04_far_Far isolated inhabited bays",
+    "CITY_04_far_Far muted envelope",
+    "CITY_04_far_Far recess tint",
+    "CITY_04_far_Mid distance old warm floors",
+    "CITY_05_air_Remote photographic night atmosphere",
+    "DESK_ply_01",
+    "DESK_ply_02",
+    "DESK_ply_03",
+    "DESK_ply_04",
+    "DESK_ply_05",
+    "DESK_ply_06",
+    "DESK_ply_07",
+    "DESK_ply_08",
+    "DESK_ply_09",
+    "DESK_ply_10",
+    "DESK_ply_11",
+    "DESK_ply_12",
+    "DESK_ply_13",
+    "DESK_ply_14",
+    "DESK_ply_15",
+    "DESK_ply_16",
+    "DESK_ply_17",
+    "DESK_welded_end_frames_and_bracing",
+    "GFX_display",
+    "HIT_contacts",
+    "HIT_program",
+    "HIT_tablet",
+    "INDEX_olive_rolled_carcass",
+    "INDEX_slide_01",
+    "INDEX_slide_02",
+    "INDEX_slide_03",
+    "INDEX_slide_04",
+    "INDEX_slide_05",
+    "LAMP_anodized_panel",
+    "LAMP_balanced_parallel_links",
+    "LAMP_full_length_opal",
+    "MONITOR_swivel_pedestal",
+    "MONITOR_thin_standby_LCD",
+    "PEN_dual_A_support_tilt_lock",
+    "PROP_CC0_binder",
+    "PROP_CC0_stationery",
+    "PROP_amber_triangle_real_cutout",
+    "PROP_ceramic_cup_wall_and_rolled_lip",
+    "PROP_construction_sheet_below_window",
+    "PROP_contacts_printed_face",
+    "PROP_hand_pulled_handle",
+    "PROP_hex_pencil_0",
+    "PROP_hex_pencil_1",
+    "PROP_hex_pencil_2",
+    "PROP_hex_pencil_3",
+    "PROP_ink_bottle_dark_glass",
+    "PROP_partial_cup_ring_0",
+    "PROP_partial_cup_ring_1",
+    "PROP_partial_cup_ring_2",
+    "PROP_pinned_wall_expression",
+    "PROP_pinned_wall_motion",
+    "PROP_pinned_wall_sequence",
+    "PROP_power_loom_0",
+    "PROP_power_loom_1",
+    "PROP_power_loom_2",
+    "PROP_program_printed_face",
+    "PROP_real_ink_spine_0",
+    "PROP_real_ink_spine_1",
+    "PROP_real_ink_spine_2",
+    "PROP_shallow_tea_dregs",
+    "PROP_storyboard_leaf_2",
+    "PROP_wall_outlet",
+    "REMOTE_jog_wheel_and_key_bank",
+    "STATIC_architecture_AR Anodized warm aluminum \u00b7 satin.001",
+    "STATIC_architecture_AR Brushed rail facet.001",
+    "STATIC_architecture_AR Dark grey powder-coated alloy.001",
+    "STATIC_architecture_AR EPDM and deep joints.001",
+    "STATIC_props_PROP | aluminium registration bar.001",
+    "STATIC_props_PROP | book cloth 0.001",
+    "STATIC_props_PROP | book cloth 1.001",
+    "STATIC_props_PROP | book cloth 2.001",
+    "STATIC_props_PROP | brushed rail nickel.001",
+    "STATIC_props_PROP | clip blackened steel.001",
+    "STATIC_props_PROP | drafting scale enamel.001",
+    "STATIC_props_PROP | insulated matte black cable.001",
+    "STATIC_props_PROP | painted green pencil case.001",
+    "STATIC_props_PROP | plain buff pages.001",
+    "binder_notebook",
+    "binder_notebook_closed",
+    "stationery_supplies_eraser",
+    "stationery_supplies_pen_blue",
+    "stationery_supplies_pen_fancy",
+    "stationery_supplies_pen_red",
+    "stationery_supplies_pencil_new_a",
+    "stationery_supplies_pencil_new_b",
+    "stationery_supplies_pencil_old",
+    "stationery_supplies_pencil_used",
+    "stationery_supplies_pencilcup"
+  ],
+  "atlases": [
+    {
+      "id": "shell",
+      "size": 1024,
+      "objects": [
+        "AR_floor_trowel_lift_0",
+        "AR_floor_trowel_lift_1",
+        "AR_floor_trowel_lift_2",
+        "AR_floor_trowel_lift_3",
+        "AR_left_board_2_0",
+        "AR_left_board_2_1",
+        "AR_left_board_3_0",
+        "AR_left_board_3_1",
+        "AR_window_lintel",
+        "AR_window_parapet"
+      ],
+      "uvValidation": {
+        "triangles": 1880,
+        "islands": 78,
+        "borderPx": 44.0,
+        "minRequiredIslandGapPx": 28,
+        "occupiedFraction": 0.1719
+      },
+      "gpuRGBA16FBytes": 8388608,
+      "gpuRGBA16FBytesWithMipsEstimate": 11184811
+    },
+    {
+      "id": "top",
+      "size": 1024,
+      "objects": [
+        "DESK_ply_17"
+      ],
+      "uvValidation": {
+        "triangles": 156,
+        "islands": 6,
+        "borderPx": 44.0,
+        "minRequiredIslandGapPx": 28,
+        "occupiedFraction": 0.6199
+      },
+      "gpuRGBA16FBytes": 8388608,
+      "gpuRGBA16FBytesWithMipsEstimate": 11184811
+    }
+  ],
+  "margin": 12,
+  "mipSafety": 4,
+  "evaluatedBeforeBatching": {
+    "meshObjects": 400,
+    "triangles": 179411,
+    "drawCallsEstimate": 479
+  },
+  "prepared": {
+    "meshObjects": 203,
+    "triangles": 179411,
+    "drawCallsEstimate": 282,
+    "pbrSourceImages": [
+      {
+        "name": "binder_notebook_diff",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "binder_notebook_metal-binder_notebook_rough",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "binder_notebook_nor_gl",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "birch_fibre.png",
+        "dimensions": [
+          1536,
+          576
+        ],
+        "rgba8MipBytesEstimate": 4718592
+      },
+      {
+        "name": "birch_sanded.png",
+        "dimensions": [
+          3072,
+          1152
+        ],
+        "rgba8MipBytesEstimate": 18874368
+      },
+      {
+        "name": "book_spine_0.jpg",
+        "dimensions": [
+          1040,
+          130
+        ],
+        "rgba8MipBytesEstimate": 721067
+      },
+      {
+        "name": "book_spine_1.jpg",
+        "dimensions": [
+          1040,
+          130
+        ],
+        "rgba8MipBytesEstimate": 721067
+      },
+      {
+        "name": "book_spine_2.jpg",
+        "dimensions": [
+          1040,
+          130
+        ],
+        "rgba8MipBytesEstimate": 721067
+      },
+      {
+        "name": "ceramic-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "ceramic-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "coarse-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "coarse-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "coarse-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "construction.jpg",
+        "dimensions": [
+          1400,
+          600
+        ],
+        "rgba8MipBytesEstimate": 4480000
+      },
+      {
+        "name": "contacts.jpg",
+        "dimensions": [
+          1320,
+          900
+        ],
+        "rgba8MipBytesEstimate": 6336000
+      },
+      {
+        "name": "evening-draft-cut07.jpg",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 8388608
+      },
+      {
+        "name": "floor-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "floor-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "floor-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "oxblood_relief.png",
+        "dimensions": [
+          384,
+          384
+        ],
+        "rgba8MipBytesEstimate": 786432
+      },
+      {
+        "name": "oxblood_suspension.png",
+        "dimensions": [
+          384,
+          384
+        ],
+        "rgba8MipBytesEstimate": 786432
+      },
+      {
+        "name": "program.jpg",
+        "dimensions": [
+          1320,
+          900
+        ],
+        "rgba8MipBytesEstimate": 6336000
+      },
+      {
+        "name": "registration_idle.png",
+        "dimensions": [
+          1440,
+          810
+        ],
+        "rgba8MipBytesEstimate": 6220800
+      },
+      {
+        "name": "repair-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "repair-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "repair-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "skim-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "skim-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "skim-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "stationery_supplies_diff",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "stationery_supplies_metal-stationery_supplies_rough",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "stationery_supplies_nor_gl",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "steel-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "steel-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "steel-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "tokyo-distant.jpg",
+        "dimensions": [
+          1080,
+          434
+        ],
+        "rgba8MipBytesEstimate": 2499840
+      },
+      {
+        "name": "wall_expression.jpg",
+        "dimensions": [
+          1000,
+          1270
+        ],
+        "rgba8MipBytesEstimate": 6773333
+      },
+      {
+        "name": "wall_motion.jpg",
+        "dimensions": [
+          1200,
+          820
+        ],
+        "rgba8MipBytesEstimate": 5248000
+      },
+      {
+        "name": "wall_sequence.jpg",
+        "dimensions": [
+          1200,
+          820
+        ],
+        "rgba8MipBytesEstimate": 5248000
+      }
+    ]
+  },
+  "shaderPortabilityReview": {
+    "AR Formed mineral \u00b7 lintel": [
+      "TEX_COORD"
+    ],
+    "AR Later repair strip": [
+      "TEX_COORD"
+    ],
+    "AR Trowelled mineral \u00b7 light panels": [
+      "TEX_COORD"
+    ],
+    "AR Resin floated floor": [
+      "TEX_COORD"
+    ],
+    "AR Sliding portal dark brushed steel": [
+      "TEX_COORD"
+    ],
+    "Furn \u2022 Open suspension weave": [
+      "TEX_COORD"
+    ],
+    "Furn \u2022 Honed birch": [
+      "TEX_COORD"
+    ],
+    "PROP | mottled blue-grey ash glaze": [
+      "TEX_NOISE"
+    ]
+  },
+  "inputSha256": "561b17664b6cce2d43eef7ae6b75949892224cc05c86b4ad3aedd17eff727a1f",
+  "exactReceiverPlan": [
+    {
+      "id": "shell",
+      "size": 1024,
+      "collections": [
+        "STUDIO_ARCHITECTURE"
+      ],
+      "include": [
+        "AR_floor_trowel_lift_0",
+        "AR_floor_trowel_lift_1",
+        "AR_floor_trowel_lift_2",
+        "AR_floor_trowel_lift_3",
+        "AR_window_lintel",
+        "AR_window_parapet",
+        "AR_left_board_2_0",
+        "AR_left_board_2_1",
+        "AR_left_board_3_0",
+        "AR_left_board_3_1"
+      ]
+    },
+    {
+      "id": "top",
+      "size": 1024,
+      "collections": [
+        "STUDIO_FURNITURE"
+      ],
+      "include": [
+        "DESK_ply_17"
+      ]
+    }
+  ]
+}

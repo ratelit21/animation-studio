@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "encoding": "linear-srgb-openexr",
+  "channel": 1,
+  "flipY": true,
+  "lightMapIntensity": 3.141592653589793,
+  "toneMappingExposure": 1,
+  "bakePass": [
+    "DIFFUSE",
+    "DIRECT",
+    "INDIRECT"
+  ],
+  "bakeSamples": 48,
+  "bakeMargin": 12,
+  "atlases": [
+    {
+      "id": "shell",
+      "file": "shell.exr",
+      "size": 1024,
+      "objects": [
+        "AR_floor_trowel_lift_0",
+        "AR_floor_trowel_lift_1",
+        "AR_floor_trowel_lift_2",
+        "AR_floor_trowel_lift_3",
+        "AR_left_board_2_0",
+        "AR_left_board_2_1",
+        "AR_left_board_3_0",
+        "AR_left_board_3_1",
+        "AR_window_lintel",
+        "AR_window_parapet"
+      ],
+      "seconds": 21.295
+    },
+    {
+      "id": "top",
+      "file": "top.exr",
+      "size": 1024,
+      "objects": [
+        "DESK_ply_17"
+      ],
+      "seconds": 68.693
+    }
+  ],
+  "refinement": "HDR OIDN with 12px chart border and per-chart DC correction"
+}

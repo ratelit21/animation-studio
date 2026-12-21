@@ -1,0 +1,13 @@
+# Registration Window · architectural source
+
+`../../architecture.py` is the assembly integration; call `build()` once. Alternatively append only the `AR_Architecture` collection from `registration-window-architecture.blend`, not both. The compressed Blender library contains authored editable meshes and its 15 packed textures. It has no production camera/light/furniture/props/city.
+
+The walls, fitting details and profiles are original project meshes. The mineral and brushed-steel albedo, tangent normal and roughness textures are 512×512 author-generated seamless maps, no reused textures or purchased assets. Generator `make_finishes.py` documents the original sources and palette. UV0 uses real-world projections on textured planes; wall panel offsets and seams vary physically. Architectural AO is left to scene illumination and the later lighting transfer, not painted indiscriminately into all albedo.
+
+The three main glazing sections and the 300-quad continuously corrugated slider are alpha-based PBR surface meshes. Marked by `architecture_glazing`; exclude as diffuse lightmap receivers but keep in the browser model. Confirm glass ordering/reflections visually in browser rather than assuming a match. Their softness and room bounce depend on the production lighting and final exposure.
+
+`smoke.py` built 174 meshes / 1,779 base polygons in Blender 4.5 on the Mac; checked UV presence, no invalid original polygons, actual window rays through all three openings, and at least 1.69 m of open passage between the entrance frames. Crude fixture lights only. `smoke-entry.png` and `smoke-detail.png` render just the architecture, not the assembled visual G2. Both were opened and reviewed. The fixed entry fixture camera comes from the original scene specification; with that position and field of view, it misses the right slider. Shift the production entry POV farther right or rotate slightly right before G2. Do not shift the physical opening to solve framing.
+
+## Production L3 portal
+
+The previous smoke captures above are archival (before the portal moved). Current jambs leave a nominal unobstructed width of 1.354 m (x = −1.12…+.234), at y = −.25. A stationary back return connects to the east wall, and the sliding leaf meets its pocket and two profiled guide rails. The glass remains a near-neutral physically corrugated surface, not illustrated stripes; cold reflection comes from the positive-x entry-side rim source. The raw Blender library was refreshed. `scouts/production-gate.py` reproduces the isolated update on the frozen R2 assembly, checks meshes, UV0 and world bounds, and renders 960×540 proof images at 4 and 14 W.
