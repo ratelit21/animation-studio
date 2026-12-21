@@ -297,8 +297,8 @@
     },
     "HIT_contacts": {
       "origin": [
-        0.8100000023841858,
-        0.9399999976158142,
+        0.5139999985694885,
+        0.925000011920929,
         0.7870000004768372
       ],
       "matrixBlenderRows": [
@@ -306,13 +306,13 @@
           0.9872272610664368,
           -0.159318208694458,
           0.0,
-          0.8100000023841858
+          0.5139999985694885
         ],
         [
           0.159318208694458,
           0.9872272610664368,
           0.0,
-          0.9399999976158142
+          0.925000011920929
         ],
         [
           0.0,
@@ -336,7 +336,7 @@
     1.22
   ],
   "hdrEncoding": "scene-linear OpenEXR RGB half; real full-sphere Cycles, +X at equirectangular center",
-  "acceptedMaster": "b10b381790c5d6c9e0063e91b282a54363800397b3f8d6f9fe09191d74f0992c",
+  "acceptedMaster": "d2038bcfa4c0b9de3d08a44787c240f8f371c9537f104659a13834b9af5e5d1c",
   "exposure": 1,
   "worldColorSrgb": "879fbe",
   "worldStrength": 0.21

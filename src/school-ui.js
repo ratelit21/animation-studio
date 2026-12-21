@@ -2,6 +2,7 @@ import "./school-ui.css";
 
 const VIEWS = new Set(["entry", "desk", "tablet"]);
 const DOCS = new Set(["program", "contacts"]);
+const SPATIAL_ACTIONS = new Set(["tablet", "program", "contacts"]);
 const STAGES = new Set(["outline", "color", "ready"]);
 const STAGE_LABEL = {
   outline: "01 Контур",
@@ -9,9 +10,9 @@ const STAGE_LABEL = {
   ready: "Готово",
 };
 const STAGE_HINT = {
-  outline: "Ведите по листу",
-  color: "Ведите по листу",
-  ready: "Рисунок готов",
+  outline: "Ведите стилус по экрану",
+  color: "Продолжайте вести стилус",
+  ready: "Рисунок ожил",
 };
 const CTA_MARK = `
   <svg class="school-ui__mark-svg" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true" focusable="false">
@@ -75,7 +76,7 @@ export function mountSchoolUI(handlers = {}) {
         <p class="school-ui__slate">
           <span class="school-ui__slate-no">КАДР 01</span>
           <span class="school-ui__slate-rule" aria-hidden="true"></span>
-          <span class="school-ui__slate-chapter">ПОРОГ</span>
+          <span class="school-ui__slate-chapter">МАСТЕРСКАЯ</span>
         </p>
         <h1 class="school-ui__wordmark">Линия</h1>
         <p class="school-ui__niche">Школа рисунка и анимации</p>
@@ -91,12 +92,12 @@ export function mountSchoolUI(handlers = {}) {
         <p class="school-ui__slate">
           <span class="school-ui__slate-no">КАДР 02</span>
           <span class="school-ui__slate-rule" aria-hidden="true"></span>
-          <span class="school-ui__slate-chapter">СТОЛ</span>
+          <span class="school-ui__slate-chapter">РАБОЧИЙ СТОЛ</span>
         </p>
         <p class="school-ui__mark">Линия</p>
       </div>
       <nav class="school-ui__nav" aria-label="Навигация мастерской">
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookDown" hidden>К планшету</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookDown" hidden>Рисовать</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookUp" hidden>К столу</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" hidden aria-expanded="false" aria-controls="school-ui-program">Программа</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" hidden aria-expanded="false" aria-controls="school-ui-contacts">Контакты</button>
@@ -119,43 +120,43 @@ export function mountSchoolUI(handlers = {}) {
           <li data-stage-mark="ready">Готово</li>
         </ol>
       </div>
-      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Ведите по листу</p>
+      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Ведите стилус по экрану</p>
       <div class="school-ui__tool-actions">
         <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="assist" aria-label="Подсказать следующую незакрашенную область">Подсказка</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing" aria-label="Очистить экран планшета">Сброс</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing" aria-label="Очистить рисунок">Очистить</button>
       </div>
       <p class="school-ui__status" id="school-ui-tablet-status" aria-live="polite"></p>
     </div>
     <div class="school-ui__shade" data-action="closeDoc"></div>
     <article class="school-ui__doc school-ui__doc--program" id="school-ui-program" hidden role="dialog" aria-modal="true" aria-labelledby="school-ui-program-title" tabindex="-1">
       <div class="school-ui__doc-body" id="school-ui-program-content" tabindex="0" role="region" aria-label="Содержание программы">
-      <p class="school-ui__doc-kicker"><span class="school-ui__doc-no">№ 01</span> Лист со стола · программа</p>
-      <h2 id="school-ui-program-title">Программа студии</h2>
+      <p class="school-ui__doc-kicker"><span class="school-ui__doc-no">01</span> На столе</p>
+      <h2 id="school-ui-program-title">Программа школы</h2>
       <p class="school-ui__doc-lead">От линии до короткой сцены.</p>
       <ol class="school-ui__steps">
         <li>
           <strong>Наблюдение и линия</strong>
-          <span>Смотрим на предмет дольше, чем рисуем. Давление карандаша, край, пауза в штрихе.</span>
+          <span>Наблюдаем форму. Меняем нажим, толщину и ритм штрихов.</span>
         </li>
         <li>
           <strong>Конструкция фигуры</strong>
-          <span>Простые объёмы, пропорции и опорные точки. Фигура собирается, а не обводится с картинки.</span>
+          <span>Собираем фигуру из простых объёмов, сверяем пропорции.</span>
         </li>
         <li>
           <strong>Поза и жест</strong>
-          <span>Вес, силуэт и направление взгляда. Поза должна читаться с нескольких шагов.</span>
+          <span>Передаём вес и характер через силуэт и направление взгляда.</span>
         </li>
         <li>
           <strong>Движение</strong>
-          <span>Ключевые кадры, промежутки и тайминг. Движение начинается с ясной позы, а не с суеты линий.</span>
+          <span>Намечаем ключевые позы, добавляем промежуточные кадры, настраиваем темп.</span>
         </li>
         <li>
           <strong>Раскадровка</strong>
-          <span>Сцена по кадрам: что видно зрителю, где пауза и куда ведёт взгляд.</span>
+          <span>Строим сцену по кадрам: что видит зритель и где нужна пауза.</span>
         </li>
         <li>
           <strong>Короткая сцена</strong>
-          <span>От эскиза до собранного фрагмента. Работа заканчивается просмотром за столом.</span>
+          <span>Соединяем рисунок и движение. Смотрим готовую сцену за столом.</span>
         </li>
       </ol>
       </div>
@@ -166,11 +167,13 @@ export function mountSchoolUI(handlers = {}) {
     </article>
     <article class="school-ui__doc school-ui__doc--contacts" id="school-ui-contacts" hidden role="dialog" aria-modal="true" aria-labelledby="school-ui-contacts-title" tabindex="-1">
       <div class="school-ui__doc-body">
-      <p class="school-ui__doc-kicker"><span class="school-ui__doc-no">№ 02</span> Лист со стола · контакты</p>
+      <p class="school-ui__doc-kicker"><span class="school-ui__doc-no">02</span> Карточка школы</p>
       <h2 id="school-ui-contacts-title">Контакты</h2>
       <p class="school-ui__note">Контакты школы пока не опубликованы.</p>
       </div>
-      <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
+      <footer class="school-ui__doc-footer">
+        <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
+      </footer>
     </article>
   `;
 
@@ -209,6 +212,8 @@ export function mountSchoolUI(handlers = {}) {
 
   let view = "entry";
   let documentKind = null;
+  let spatialVisible = new Set();
+  let focusReturnId = 0;
   let transitionTarget = null;
   let lastFocus = null;
   let stage = "outline";
@@ -255,6 +260,32 @@ export function mountSchoolUI(handlers = {}) {
       : "Потяните, чтобы осмотреться";
   }
 
+  function syncDeskActions(atDesk) {
+    for (const [kind, button] of [
+      ["tablet", buttons.lookDown], ["program", buttons.openProgram], ["contacts", buttons.openContacts],
+    ]) {
+      // Preserve current keyboard focus until blur rather than removing the
+      // focused fallback as a camera move brings its matching prop into view.
+      button.hidden = !atDesk || (spatialVisible.has(kind) && document.activeElement !== button);
+    }
+  }
+
+  function setSpatialActions(actions) {
+    // Surface integration contract: only actionable (including keyboard),
+    // actually visible spatial controls displace existing menu controls.
+    const next = new Set();
+    for (const action of actions ?? []) {
+      if (SPATIAL_ACTIONS.has(action)) next.add(action);
+    }
+    if (next.size === spatialVisible.size && [...next].every(action => spatialVisible.has(action))) return;
+    spatialVisible = next;
+    syncDeskActions(!transitionTarget && view === "desk");
+  }
+
+  nav.addEventListener("focusout", () => {
+    queueMicrotask(() => syncDeskActions(!transitionTarget && view === "desk"));
+  });
+
   function syncChrome() {
     const atEntry = !transitionTarget && view === "entry";
     const atDesk = !transitionTarget && view === "desk";
@@ -264,10 +295,8 @@ export function mountSchoolUI(handlers = {}) {
     entry.hidden = !atEntry;
     buttons.enter.hidden = !atEntry;
     chrome.hidden = !atDesk;
-    buttons.lookDown.hidden = !atDesk;
+    syncDeskActions(atDesk);
     placeLookUp();
-    buttons.openProgram.hidden = !atDesk;
-    buttons.openContacts.hidden = !atDesk;
     buttons.reset.hidden = !atDesk;
     tool.hidden = !atTablet || docOpen;
     roomHint.hidden = !atDesk || docOpen;
@@ -284,6 +313,7 @@ export function mountSchoolUI(handlers = {}) {
   function setTransition(next) {
     if (!VIEWS.has(next)) return;
     transitionTarget = next;
+    spatialVisible = new Set();
     root.dataset.transition = next;
     transitionText.textContent = {
       entry: "К порогу", desk: "К рабочему столу", tablet: "К планшету",
@@ -321,24 +351,37 @@ export function mountSchoolUI(handlers = {}) {
     syncDrawHint();
   }
 
-  function restoreFocus() {
+  function canRestoreFocus(target) {
+    return target instanceof HTMLElement &&
+      target !== document.body && target !== document.documentElement &&
+      target.isConnected && !target.matches(":disabled") &&
+      !target.closest("[hidden],[inert]") && target.getClientRects().length > 0;
+  }
+
+  function restoreFocus(kind) {
     const target = lastFocus;
     lastFocus = null;
-    const usable =
-      target &&
-      target !== document.body &&
-      target !== document.documentElement &&
-      typeof target.focus === "function" &&
-      document.contains(target) &&
-      !target.closest("[hidden]") &&
-      !target.closest("[inert]");
-    if (usable) {
+    const fallback = () => {
+      const byView = view === "entry" ? [buttons.enter] :
+        view === "tablet" ? [buttons.lookUp] :
+        [kind === "contacts" ? buttons.openContacts : buttons.openProgram,
+          atelierMain()?.querySelector("canvas[tabindex]"), buttons.reset];
+      return byView.find(canRestoreFocus);
+    };
+    if (canRestoreFocus(target)) {
       target.focus({ preventScroll: true });
       return;
     }
-    const fallback =
-      view === "entry" ? buttons.enter : view === "tablet" ? buttons.lookUp : buttons.openProgram;
-    if (fallback && !fallback.hidden) fallback.focus({ preventScroll: true });
+    // A renderer may reveal the original cue again in its next frame.
+    // Re-check once and don't steal focus from an intervening user action.
+    const requestId = ++focusReturnId;
+    fallback()?.focus({ preventScroll: true });
+    const interim = document.activeElement;
+    requestAnimationFrame(() => {
+      if (requestId !== focusReturnId || documentKind || transitionTarget ||
+          document.activeElement !== interim || !canRestoreFocus(target)) return;
+      target.focus({ preventScroll: true });
+    });
   }
 
   function focusableIn(doc) {
@@ -357,10 +400,11 @@ export function mountSchoolUI(handlers = {}) {
 
   programContent.addEventListener("scroll", syncProgramScroll, { passive: true });
 
-  function showDocument(kind) {
+  function showDocument(kind, { source } = {}) {
     const next = DOCS.has(kind) ? kind : null;
-    const wasOpen = Boolean(documentKind);
-    if (next && !wasOpen) lastFocus = document.activeElement;
+    const previous = documentKind;
+    focusReturnId++;
+    if (next && !previous) lastFocus = source ?? document.activeElement;
     documentKind = next;
     if (next) root.dataset.doc = next;
     else delete root.dataset.doc;
@@ -375,7 +419,7 @@ export function mountSchoolUI(handlers = {}) {
       docs[next].focus({ preventScroll: true });
       return;
     }
-    if (wasOpen) restoreFocus();
+    if (previous) restoreFocus(previous);
   }
 
   function requestAssist() {
@@ -462,5 +506,5 @@ export function mountSchoolUI(handlers = {}) {
   setProgress(0);
   showDocument(null);
 
-  return { setView, setTransition, setProgress, setStage, showDocument };
+  return { setView, setTransition, setProgress, setStage, showDocument, setSpatialActions };
 }

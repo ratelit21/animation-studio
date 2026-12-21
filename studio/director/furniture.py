@@ -223,7 +223,10 @@ def _materials():
         bs.inputs['Metallic'].default_value = metallic
         bs.inputs['Specular IOR Level'].default_value = specular
         return p
-    m.birch = mapped('Honed birch • satin burnish', 'birch', 'birch', .66, specular=.36)
+    finish = ASSETS/'g6'
+    m.birch = A.pbr('Furn • Honed birch • satin burnish', finish/'plywood-Diffuse.jpg',
+                   finish/'plywood-nor_gl.jpg', finish/'plywood-Rough.png', normal_strength=.31)
+    m.birch.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .36
     # Tinted face/body textures are authored in sRGB by make_g5_finishes.py,
     # matching the tested linear PBR tints. Use roughness constants to avoid
     # pulling narrow concentric UV routes into a copper/birch illusion.
@@ -247,8 +250,8 @@ def _materials():
     m.satin = A.mat('Furn • Satin nickel highlight', 'bbbcb9', .30, .84)
     m.pad.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .22
     def pressed(label, mapname):
-        return A.pbr('Furn • '+label, ASSETS/f'g5-ply-{mapname}.png',ASSETS/'g5-ply-normal.png',
-                     ASSETS/'g5-ply-rough.png',normal_strength=.36)
+        return A.pbr('Furn • '+label, finish/f'milled-edge-{mapname}.jpg',ASSETS/'g5-ply-normal.png',
+                     finish/'milled-edge-rough.png',normal_strength=.11)
     m.edge = pressed('Birch • long grain', 'long')
     m.cross = pressed('Birch • end grain', 'cross')
     m.net = A.pbr('Furn • Open suspension weave', ASSETS/'oxblood_suspension.png',
@@ -289,11 +292,16 @@ def _desk(m):
     for i in range(17):
         part = _Part()
         half = pitch/2
-        setback = .00135 if i in (0, 16) else .00013
-        profile = [(3.05-2*setback, 1.13-2*setback, .009-setback, -half),
-                   (3.05, 1.13, .009, -half+setback),
-                   (3.05, 1.13, .009, half-setback),
-                   (3.05-2*setback, 1.13-2*setback, .009-setback, half)]
+        # One post-lamination milling pass: only the outer top/bottom receive an edge-break.
+        # Internal veneers are flush (not seventeen glossy beads), with alternating wood pores.
+        edge = .00135
+        lo = -half + (edge if i == 0 else 0)
+        hi = half - (edge if i == 16 else 0)
+        profile = [(3.05, 1.13, .009, lo), (3.05, 1.13, .009, hi)]
+        if i == 0:
+            profile.insert(0,(3.05-2*edge, 1.13-2*edge, .009-edge, -half))
+        if i == 16:
+            profile.append((3.05-2*edge, 1.13-2*edge, .009-edge, half))
         part.mold(ZERO, profile, m.edge if i == 16 else tones[i % 8], steps=4)
         # One unbroken but non-identical edge pattern for each pressed leaf.
         # Keep a continuous surface; layer boundaries remain geometry, not an AO stripe texture.
