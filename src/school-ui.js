@@ -87,7 +87,7 @@ export function mountSchoolUI(handlers = {}) {
       </button>
     </div>
     <p class="school-ui__transition" role="status" hidden></p>
-    <header class="school-ui__chrome">
+    <header class="school-ui__chrome" hidden>
       <div class="school-ui__identity">
         <p class="school-ui__slate">
           <span class="school-ui__slate-no">КАДР 02</span>
@@ -97,11 +97,11 @@ export function mountSchoolUI(handlers = {}) {
         <p class="school-ui__mark">Линия</p>
       </div>
       <nav class="school-ui__nav" aria-label="Навигация мастерской">
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookDown" hidden>Рисовать</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookDown">Рисовать</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--path" data-action="lookUp" hidden>К столу</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" hidden aria-expanded="false" aria-controls="school-ui-program">Программа</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" hidden aria-expanded="false" aria-controls="school-ui-contacts">Контакты</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" hidden aria-label="Ко входу">Ко входу</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openProgram" aria-expanded="false" aria-controls="school-ui-program">Программа</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--doc" data-action="openContacts" aria-expanded="false" aria-controls="school-ui-contacts">Контакты</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--quiet" data-action="reset" aria-label="Ко входу">Ко входу</button>
       </nav>
     </header>
     <p class="school-ui__hint school-ui__hint--room" hidden>Потяните, чтобы осмотреться</p>
@@ -229,6 +229,7 @@ export function mountSchoolUI(handlers = {}) {
   let lastFocus = null;
   let stage = "outline";
   let progressFrac = 0;
+  let arrivedInWorkshop = false;
 
   function placeLookUp() {
     const atTablet = !transitionTarget && view === "tablet";
@@ -269,26 +270,25 @@ export function mountSchoolUI(handlers = {}) {
       : "Потяните, чтобы осмотреться";
   }
 
-  function deskMenuReady() {
-    return !transitionTarget && view === "desk" && !documentKind;
-  }
-
-  function syncDeskActions(atDesk) {
-    const showMenu = atDesk && !documentKind;
-    for (const [kind, button] of [
-      ["tablet", buttons.lookDown], ["program", buttons.openProgram], ["contacts", buttons.openContacts],
-    ]) {
-      // Preserve current keyboard focus until blur rather than removing the
-      // focused fallback as a camera move brings its matching prop into view.
-      button.hidden = !showMenu || (spatialVisible.has(kind) && document.activeElement !== button);
-    }
+  function syncTopNav() {
+    const atDesk = !transitionTarget && view === "desk";
+    const atTablet = !transitionTarget && view === "tablet";
+    const locked = Boolean(transitionTarget) || view === "entry" || Boolean(documentKind);
+    buttons.lookDown.hidden = false;
+    buttons.openProgram.hidden = false;
+    buttons.openContacts.hidden = false;
+    buttons.reset.hidden = false;
+    buttons.lookDown.disabled = locked || atTablet;
+    buttons.openProgram.disabled = locked;
+    buttons.openContacts.disabled = locked;
+    buttons.reset.disabled = locked;
+    buttons.reset.removeAttribute("title");
+    nav.toggleAttribute("inert", Boolean(documentKind));
   }
 
   function setSpatialActions(actions) {
-    // Surface integration contract: only actionable (including keyboard),
-    // actually visible spatial controls displace existing menu controls.
-    // While a document is open the scene reports [] because the modal made
-    // the desk inert; that is not beacon loss and must not rebuild fallbacks.
+    // Compatibility API for scene beacon reports. The top strip stays
+    // independent of spatial visibility and is not rebuilt from this list.
     if (documentKind) return;
     const next = new Set();
     for (const action of actions ?? []) {
@@ -296,12 +296,7 @@ export function mountSchoolUI(handlers = {}) {
     }
     if (next.size === spatialVisible.size && [...next].every(action => spatialVisible.has(action))) return;
     spatialVisible = next;
-    syncDeskActions(deskMenuReady());
   }
-
-  nav.addEventListener("focusout", () => {
-    queueMicrotask(() => syncDeskActions(deskMenuReady()));
-  });
 
   function syncChrome() {
     const atEntry = !transitionTarget && view === "entry";
@@ -311,11 +306,10 @@ export function mountSchoolUI(handlers = {}) {
     transitionText.hidden = !transitionTarget;
     entry.hidden = !atEntry;
     buttons.enter.hidden = !atEntry;
-    chrome.hidden = !atDesk;
-    nav.hidden = Boolean(documentKind);
-    syncDeskActions(atDesk);
+    chrome.hidden = !arrivedInWorkshop;
+    nav.hidden = false;
+    syncTopNav();
     placeLookUp();
-    buttons.reset.hidden = !atDesk || Boolean(documentKind);
     tool.hidden = !atTablet || docOpen;
     roomHint.hidden = !atDesk || docOpen;
     if (atDesk) syncRoomHint();
@@ -345,6 +339,8 @@ export function mountSchoolUI(handlers = {}) {
     delete root.dataset.transition;
     view = next;
     root.dataset.view = view;
+    if (next === "desk") arrivedInWorkshop = true;
+    else if (next === "entry") arrivedInWorkshop = false;
     syncChrome();
   }
 
@@ -454,7 +450,7 @@ export function mountSchoolUI(handlers = {}) {
         : "Подсказка ставит стилус к незакрашенной области. Само движение не рисует.";
   }
 
-  function onAction(action) {
+  function onAction(action, event) {
     if (action === "closeDoc") {
       showDocument(null);
       return;
@@ -467,12 +463,12 @@ export function mountSchoolUI(handlers = {}) {
       return;
     }
     if (transitionTarget) return;
-    if (action === "enter") call(handlers.enter);
-    if (action === "lookDown") call(handlers.lookDown);
+    if (action === "enter" && typeof handlers.enter === "function") handlers.enter(event?.isTrusted === true);
+    if (action === "lookDown" && view === "desk") call(handlers.lookDown);
     if (action === "lookUp") call(handlers.lookUp);
     if (action === "openProgram") call(handlers.openProgram);
     if (action === "openContacts") call(handlers.openContacts);
-    if (action === "reset") call(handlers.reset);
+    if (action === "reset" && (view === "desk" || view === "tablet")) call(handlers.reset);
     if (action === "resetDrawing") call(handlers.resetDrawing);
     if (action === "assist") requestAssist();
   }
@@ -480,7 +476,7 @@ export function mountSchoolUI(handlers = {}) {
   root.addEventListener("click", (event) => {
     const target = event.target.closest("[data-action]");
     if (!target || !root.contains(target)) return;
-    onAction(target.dataset.action);
+    onAction(target.dataset.action, event);
   });
 
   function onKey(event) {

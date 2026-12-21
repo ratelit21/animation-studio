@@ -8,8 +8,16 @@ const RAMP = 0.034;
 const MASTER_ON = 0.88;
 const STROKE_PARAM_DT = 1 / 30;
 const CITY_ASSET = '/assets/audio/atelier-night-traffic.mp3';
-const CITY_GAIN = 0.2;
+const CITY_GAIN = 0.25;
+const CITY_GAIN_CLOSED = 0.074;
+const CITY_LPF_OPEN = 2250;
+const CITY_LPF_CLOSED = 580;
+const CITY_LPF_Q = 0.55;
+const APERTURE_FADE_MIN = 0.08;
+const APERTURE_FADE_MAX = 1.5;
 const GESTURE_EVENTS = ['pointerdown', 'keydown', 'touchend'];
+const AUDIO_WAKE_BLOCK =
+  '[data-atelier-window-control], [data-beacon="window"], #atelier canvas';
 
 const ICON_MUTED = `
 <svg class="atelier-audio-toggle__icon atelier-audio-toggle__icon--muted" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
@@ -29,9 +37,9 @@ function audioCtor() {
 
 function readWanted() {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === '1';
+    return window.localStorage.getItem(STORAGE_KEY) !== '0';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -69,6 +77,110 @@ function ramp(param, value, ctx, tau = RAMP) {
     param.setTargetAtTime(value, now, tau);
   } catch {
     param.value = value;
+  }
+}
+
+function boundApertureDuration(seconds) {
+  const n = Number(seconds);
+  if (!Number.isFinite(n) || n <= 0) return APERTURE_FADE_MIN;
+  if (n < APERTURE_FADE_MIN) return APERTURE_FADE_MIN;
+  if (n > APERTURE_FADE_MAX) return APERTURE_FADE_MAX;
+  return n;
+}
+
+function makeParamHold(value) {
+  return { from: value, to: value, start: 0, duration: 0 };
+}
+
+function heldParamValue(hold, now) {
+  if (!(hold.duration > 0)) return hold.to;
+  const x = (now - hold.start) / hold.duration;
+  if (x <= 0) return hold.from;
+  if (x >= 1) return hold.to;
+  return hold.from + (hold.to - hold.from) * x;
+}
+
+function rampHeldParam(param, hold, target, ctx, duration) {
+  const now = ctx.currentTime;
+  const current = heldParamValue(hold, now);
+  let heldNative = false;
+  if (typeof param.cancelAndHoldAtTime === 'function') {
+    try {
+      param.cancelAndHoldAtTime(now);
+      heldNative = true;
+    } catch {
+      heldNative = false;
+    }
+  }
+  if (!heldNative) {
+    try {
+      param.cancelScheduledValues(now);
+    } catch {
+      /* automation already gone */
+    }
+  }
+  if (!(duration > 0)) {
+    try {
+      param.setValueAtTime(target, now);
+    } catch {
+      try {
+        param.setValueAtTime(target, now + 0.0001);
+      } catch {
+        /* context already closed */
+      }
+    }
+    hold.from = target;
+    hold.to = target;
+    hold.start = now;
+    hold.duration = 0;
+    return;
+  }
+  try {
+    param.setValueAtTime(current, now);
+  } catch {
+    /* cancelAndHoldAtTime already anchored this instant */
+  }
+  try {
+    param.linearRampToValueAtTime(target, now + duration);
+  } catch {
+    try {
+      param.setValueAtTime(current, now);
+      param.linearRampToValueAtTime(target, now + duration);
+    } catch {
+      /* context already closed */
+    }
+  }
+  hold.from = current;
+  hold.to = target;
+  hold.start = now;
+  hold.duration = duration;
+}
+
+function cityProfile(open) {
+  return open
+    ? { gain: CITY_GAIN, freq: CITY_LPF_OPEN }
+    : { gain: CITY_GAIN_CLOSED, freq: CITY_LPF_CLOSED };
+}
+
+function citySpaceFromProgress(progress) {
+  const x = clamp01(progress);
+  const eased = x * x * (3 - 2 * x);
+  return 1 - eased;
+}
+
+function userActivationAllows() {
+  const activation = navigator.userActivation;
+  if (!activation) return true;
+  return activation.isActive === true;
+}
+
+function blocksAudioWake(event) {
+  const node = event.target;
+  if (!(node instanceof Element)) return false;
+  try {
+    return Boolean(node.closest(AUDIO_WAKE_BLOCK));
+  } catch {
+    return false;
   }
 }
 
@@ -196,6 +308,11 @@ function noopApi() {
     setReady() {},
     setSuppressed() {},
     setView() {},
+    setWindowAperture() {},
+    beginTrustedEntry() {},
+    beginThresholdExit() {},
+    setThresholdExit() {},
+    arriveThreshold() {},
     step() {},
     cue() {},
     stroke() {},
@@ -226,6 +343,13 @@ export function createCinematicAudio({ mount = document.body } = {}) {
   let wanted = readWanted();
   let playing = false;
   let holdForGesture = wanted;
+  let deskEntered = false;
+  let audioActivated = false;
+  let apertureOpen = true;
+  let cityGainHold = makeParamHold(CITY_GAIN);
+  let cityLpfHold = makeParamHold(CITY_LPF_OPEN);
+  let citySpaceHold = makeParamHold(1);
+  let thresholdExit = false;
   let view = 'entry';
   let epoch = 0;
   let ctx = null;
@@ -252,6 +376,7 @@ export function createCinematicAudio({ mount = document.body } = {}) {
     return Boolean(
       !destroyed &&
         ready &&
+        deskEntered &&
         wanted &&
         !holdForGesture &&
         !document.hidden &&
@@ -260,17 +385,60 @@ export function createCinematicAudio({ mount = document.body } = {}) {
     );
   }
 
+  function buttonCopy(state) {
+    if (state === 'off') return 'Звук выключен';
+    if (state === 'on') return 'Звук включён';
+    if (!deskEntered) return 'Звук включён, начнётся после входа в мастерскую';
+    return 'Звук выбран, нажмите кнопку, чтобы включить';
+  }
+
   function applyButton() {
     if (destroyed) return;
     const hidden = !ready || suppressed;
     button.hidden = hidden;
     const state = buttonState();
+    const copy = buttonCopy(state);
     button.dataset.state = state;
     button.dataset.view = view;
     button.setAttribute(
       'aria-pressed',
       state === 'on' ? 'true' : state === 'pending' ? 'mixed' : 'false',
     );
+    button.setAttribute('aria-label', 'Звук');
+    button.setAttribute('aria-description', copy);
+    button.title = copy;
+  }
+
+  function applyApertureProfile(duration) {
+    if (!graph || !ctx) return;
+    const profile = cityProfile(apertureOpen);
+    rampHeldParam(graph.cityGain.gain, cityGainHold, profile.gain, ctx, duration);
+    rampHeldParam(graph.cityFilter.frequency, cityLpfHold, profile.freq, ctx, duration);
+  }
+
+  function initApertureProfile() {
+    if (!graph || !ctx) return;
+    const profile = cityProfile(apertureOpen);
+    graph.cityGain.gain.value = profile.gain;
+    graph.cityFilter.frequency.value = profile.freq;
+    cityGainHold = makeParamHold(profile.gain);
+    cityLpfHold = makeParamHold(profile.freq);
+  }
+
+  function writeCitySpace(value, duration) {
+    if (!graph || !ctx) return;
+    const next = clamp01(value);
+    if (!(duration > 0)) {
+      try {
+        graph.citySpace.gain.cancelScheduledValues(ctx.currentTime);
+        graph.citySpace.gain.setValueAtTime(next, ctx.currentTime);
+      } catch {
+        graph.citySpace.gain.value = next;
+      }
+      citySpaceHold = makeParamHold(next);
+      return;
+    }
+    rampHeldParam(graph.citySpace.gain, citySpaceHold, next, ctx, duration);
   }
 
   function fadeMaster(on) {
@@ -435,13 +603,16 @@ export function createCinematicAudio({ mount = document.body } = {}) {
     cityHighpass.Q.value = 0.54;
     const ambienceFilter = ctx.createBiquadFilter();
     ambienceFilter.type = 'lowpass';
-    ambienceFilter.frequency.value = 2250;
-    ambienceFilter.Q.value = 0.55;
+    ambienceFilter.frequency.value = CITY_LPF_OPEN;
+    ambienceFilter.Q.value = CITY_LPF_Q;
     const ambienceGain = ctx.createGain();
     ambienceGain.gain.value = CITY_GAIN;
     cityHighpass.connect(ambienceFilter);
     ambienceFilter.connect(ambienceGain);
-    ambienceGain.connect(master);
+    const citySpace = ctx.createGain();
+    citySpace.gain.value = 1;
+    ambienceGain.connect(citySpace);
+    citySpace.connect(master);
 
     const sfx = ctx.createGain();
     sfx.gain.value = 0.9;
@@ -469,21 +640,30 @@ export function createCinematicAudio({ mount = document.body } = {}) {
       master,
       sfx,
       cityInput: cityHighpass,
+      cityFilter: ambienceFilter,
+      cityGain: ambienceGain,
+      citySpace,
       strokeFilter,
       strokeGain,
       steps: Array.from({ length: 6 }, (_, i) => makeStepBuffer(ctx, i)),
       papers: Array.from({ length: 4 }, (_, i) => makePaperBuffer(ctx, i)),
       click: makeClickBuffer(ctx),
-      nodes: [strokeSrc, cityHighpass, ambienceFilter, ambienceGain, sfx, master, compressor],
+      nodes: [strokeSrc, cityHighpass, ambienceFilter, ambienceGain, citySpace, sfx, master, compressor],
     };
+    citySpaceHold = makeParamHold(1);
+    initApertureProfile();
   }
 
   async function armFromGesture(retryCity = false) {
-    if (destroyed || !wanted || !ready || document.hidden) return;
+    if (destroyed || !deskEntered || !wanted || !ready || document.hidden) return;
     const token = epoch;
+    let resumed = false;
     try {
       if (!ctx) buildGraph();
-      if (ctx.state !== 'running') await ctx.resume();
+      if (ctx.state !== 'running') {
+        await ctx.resume();
+        resumed = true;
+      }
     } catch {
       holdForGesture = true;
       playing = false;
@@ -496,14 +676,85 @@ export function createCinematicAudio({ mount = document.body } = {}) {
       applyButton();
       return;
     }
+    if (resumed) applyApertureProfile(0);
     holdForGesture = false;
+    audioActivated = true;
     applyAudibility();
     if (canHear()) requestCityBed(retryCity);
+  }
+
+  function beginTrustedEntry(trusted) {
+    if (destroyed || trusted !== true || !userActivationAllows()) return;
+    thresholdExit = false;
+    deskEntered = true;
+    writeCitySpace(1, 0);
+    if (canHear()) {
+      applyButton();
+      return;
+    }
+    if (!wanted || !ready || document.hidden) {
+      applyButton();
+      return;
+    }
+    holdForGesture = true;
+    playing = false;
+    applyButton();
+    armFromGesture(true);
+  }
+
+  function beginThresholdExit() {
+    if (destroyed || !deskEntered) return;
+    thresholdExit = true;
+  }
+
+  function setThresholdExit(progress) {
+    if (destroyed || !thresholdExit || !deskEntered) return;
+    writeCitySpace(citySpaceFromProgress(progress), RAMP);
+  }
+
+  function arriveThreshold() {
+    if (destroyed) return;
+    epoch += 1;
+    thresholdExit = false;
+    deskEntered = false;
+    holdForGesture = wanted;
+    playing = false;
+    writeCitySpace(0, 0);
+    if (graph && ctx) {
+      try {
+        graph.master.gain.cancelScheduledValues(ctx.currentTime);
+        graph.master.gain.setValueAtTime(0, ctx.currentTime);
+      } catch {
+        graph.master.gain.value = 0;
+      }
+      hushStroke(true);
+    }
+    applyButton();
+  }
+
+  function setWindowAperture(info) {
+    if (destroyed) return;
+    const payload = info && typeof info === 'object' ? info : {};
+    const openness = Number(payload.openness);
+    if (openness === 0) apertureOpen = false;
+    else if (openness === 1) apertureOpen = true;
+    else return;
+    if (!graph || !ctx) return;
+    applyApertureProfile(canHear() ? boundApertureDuration(payload.duration) : 0);
   }
 
   function onButtonClick(event) {
     if (destroyed || !event.isTrusted) return;
     event.stopPropagation();
+    if (!deskEntered) {
+      wanted = !wanted;
+      writeWanted(wanted);
+      epoch += 1;
+      holdForGesture = wanted;
+      playing = false;
+      applyButton();
+      return;
+    }
     // Saved or background-pending: the button click is the activation gesture.
     if (wanted && holdForGesture) {
       applyButton();
@@ -535,6 +786,8 @@ export function createCinematicAudio({ mount = document.body } = {}) {
   function onTrustedGesture(event) {
     if (destroyed || !event.isTrusted || !ready || document.hidden) return;
     if (event.target instanceof Node && button.contains(event.target)) return;
+    if (!deskEntered || !audioActivated) return;
+    if (blocksAudioWake(event)) return;
     if (!wanted || (!holdForGesture && ctx && ctx.state === 'running')) return;
     armFromGesture();
   }
@@ -578,6 +831,11 @@ export function createCinematicAudio({ mount = document.body } = {}) {
       view = next;
       applyButton();
     },
+    setWindowAperture,
+    beginTrustedEntry,
+    beginThresholdExit,
+    setThresholdExit,
+    arriveThreshold,
     step(index, direction) {
       if (!canHear() || !graph) return;
       const i = Number.isFinite(Number(index)) ? Math.abs(Math.trunc(Number(index))) : 0;

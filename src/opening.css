@@ -190,9 +190,122 @@
 .opening-rim,
 .opening-core { opacity: 1; }
 
+@property --opening-mask-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+body:has(#loading.opening) {
+  --opening-wipe-duration: 500ms;
+  --opening-lamp-x: 46%;
+  --opening-lamp-y: 27%;
+  --opening-mask-clear: 45%;
+  --opening-mask-mid: 71%;
+}
+
+body:has(#loading.opening:not([hidden]):not(.is-leaving)) > .school-ui,
+body:has(#loading.opening:not([hidden]):not(.is-leaving)) > .atelier-audio-toggle {
+  opacity: 0;
+  visibility: hidden;
+}
+
+body:has(#loading.opening.is-leaving:not([hidden])) > .school-ui,
+body:has(#loading.opening.is-leaving:not([hidden])) > .atelier-audio-toggle {
+  opacity: 1;
+  visibility: visible;
+  z-index: 41;
+}
+
+body:has(#loading.opening.is-leaving:not([hidden])) > .school-ui .school-ui__cta {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#loading.opening.is-leaving:not([hidden])) > .school-ui .school-ui__credit {
+    animation: opening-entry-in 140ms ease-out both;
+  }
+
+  body:has(#loading.opening.is-leaving:not([hidden])) > .atelier-audio-toggle .atelier-audio-toggle__icon {
+    --opening-entry-start: .55;
+    animation: opening-entry-in 140ms ease-out both;
+  }
+
+  body:has(#loading.opening.is-leaving:not([hidden])) > .school-ui:focus-within .school-ui__credit,
+  body:has(#loading.opening.is-leaving:not([hidden])) > .atelier-audio-toggle:focus-within .atelier-audio-toggle__icon,
+  body:has(#loading.opening.is-leaving:not([hidden])) > .atelier-audio-toggle:focus-visible .atelier-audio-toggle__icon {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 #loading.opening.is-leaving {
   pointer-events: none;
-  animation: opening-wipe 320ms ease-out forwards;
+  opacity: 1;
+  animation: opening-wipe var(--opening-wipe-duration, 500ms) linear forwards;
+}
+
+#loading.opening.is-leaving .opening__caption,
+#loading.opening.is-leaving .opening__rail {
+  visibility: hidden;
+}
+
+@keyframes opening-wipe {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes opening-entry-in {
+  from { opacity: var(--opening-entry-start, 0); }
+  to { opacity: 1; }
+}
+
+@supports (
+  (mask-image: radial-gradient(ellipse 8% 5% at 46% 27%, transparent, #000))
+  and (transition-behavior: allow-discrete)
+) {
+  #loading.opening.is-leaving {
+    --opening-mask-radius: 4vmax;
+    opacity: 1;
+    animation: opening-wipe var(--opening-wipe-duration, 500ms) linear forwards;
+    -webkit-mask-image: radial-gradient(
+      ellipse calc(var(--opening-mask-radius) * 1.85) var(--opening-mask-radius)
+        at var(--opening-lamp-x) var(--opening-lamp-y),
+      transparent 0%,
+      transparent var(--opening-mask-clear),
+      rgb(0 0 0 / 42%) var(--opening-mask-mid),
+      #000 100%
+    );
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+    mask-image: radial-gradient(
+      ellipse calc(var(--opening-mask-radius) * 1.85) var(--opening-mask-radius)
+        at var(--opening-lamp-x) var(--opening-lamp-y),
+      transparent 0%,
+      transparent var(--opening-mask-clear),
+      rgb(0 0 0 / 42%) var(--opening-mask-mid),
+      #000 100%
+    );
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+    mask-mode: alpha;
+  }
+
+  @keyframes opening-wipe {
+    from { --opening-mask-radius: 4vmax; }
+    19% { --opening-mask-radius: 13vmax; }
+    to { --opening-mask-radius: 280vmax; }
+  }
+
+  @media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+    #loading.opening.is-leaving .opening-handoff-tablet {
+      animation: opening-tablet-handoff 90ms ease-out forwards;
+    }
+  }
+
+  @keyframes opening-tablet-handoff {
+    to { opacity: 0; }
+  }
 }
 
 @keyframes opening-draw {
@@ -206,14 +319,6 @@
 @keyframes opening-scan {
   0% { transform: translateX(-120%); }
   100% { transform: translateX(380%); }
-}
-
-@keyframes opening-wipe {
-  to { opacity: 0; }
-}
-
-@keyframes opening-art-hide {
-  to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -260,9 +365,17 @@
     right: max(16px, env(safe-area-inset-right));
   }
 
-  #loading.opening.is-leaving .opening__art-frame,
-  #loading.opening.is-leaving .opening__caption {
-    animation: opening-art-hide 80ms ease-out forwards;
+  body:has(#loading.opening) {
+    --opening-wipe-duration: 520ms;
+  }
+}
+
+@media (max-width: 720px) {
+  body:has(#loading.opening) {
+    --opening-lamp-x: 20%;
+    --opening-lamp-y: 30%;
+    --opening-mask-clear: 68%;
+    --opening-mask-mid: 84%;
   }
 }
 
@@ -295,10 +408,23 @@
   #loading.opening.is-leaving {
     animation: none;
     opacity: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  #loading.opening.is-leaving .opening__art-frame,
-  #loading.opening.is-leaving .opening__caption {
+  #loading.opening.is-leaving .opening__caption,
+  #loading.opening.is-leaving .opening__rail {
     animation: none;
+    visibility: hidden;
+  }
+
+  body:has(#loading.opening.is-leaving) > .school-ui,
+  body:has(#loading.opening.is-leaving) > .atelier-audio-toggle,
+  body:has(#loading.opening.is-leaving) > .school-ui .school-ui__credit,
+  body:has(#loading.opening.is-leaving) > .school-ui .school-ui__cta,
+  body:has(#loading.opening.is-leaving) > .atelier-audio-toggle .atelier-audio-toggle__icon {
+    animation: none;
+    opacity: 1;
+    visibility: visible;
   }
 }

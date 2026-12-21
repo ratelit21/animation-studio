@@ -94,6 +94,18 @@ function frameTablet(shot, art, device, width, height) {
     // art fits the handset and the upper/lower bezel still establish depth.
     artHeight = Math.min(width * .80 / ratio, height - top - bottom);
     centerY = Math.min(height * .455, height - bottom - artHeight / 2);
+    // 768-class chrome is a 16+44+1 row; 390 keeps identity above the same
+    // 44px strip. Only raise the LCD when that persistent top row collides.
+    const navBottom = width <= 720 ? 96 : 61;
+    const inset = navBottom + 8;
+    if (centerY - artHeight / 2 < inset) {
+      artHeight = Math.min(width * .80 / ratio, height - inset - bottom);
+      centerY = THREE.MathUtils.clamp(
+        Math.min(height * .455, height - bottom - artHeight / 2),
+        inset + artHeight / 2,
+        height - bottom - artHeight / 2
+      );
+    }
   } else {
     // Fit the REAL 3D case, not only the art: perspective-correct the
     // silhouette for each authored vertex's depth relative to the LCD.

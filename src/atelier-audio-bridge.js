@@ -8,6 +8,7 @@ export function createAtelierAudioBridge() {
   try { engine = createCinematicAudio(); }
   catch (error) { console.warn('Atelier: sound unavailable', error); }
   let walk = null;
+  let exiting = false;
   let cueUntil = 0;
   let documentKind = null;
   let documentObserver;
@@ -42,14 +43,26 @@ export function createAtelierAudioBridge() {
         break;
       case 'arrive':
         walk = null;
+        if (info.view === 'entry') send('arriveThreshold');
+        exiting = false;
         send('setView', info.view);
         break;
       case 'route':
         walk = info.portal ? { marker: 0, direction: info.to === 'entry' ? -1 : 1 } : null;
+        exiting = info.to === 'entry' && info.portal === true;
+        if (exiting) send('beginThresholdExit');
         send('stopStroke');
         send('cue', 'interact');
+        if (info.to === 'desk' && info.portal) send('beginTrustedEntry', info.trustedEntry === true);
+        break;
+      case 'window-aperture':
+        send('setWindowAperture', {
+          openness: info.openness,
+          duration: info.duration,
+        });
         break;
       case 'route-progress': {
+        if (exiting) send('setThresholdExit', info.progress);
         if (!walk || info.reduced || info.elapsed > .30) break;
         const soundStep = walk.marker;
         while (walk.marker < WALK_MARKS.length && info.progress >= WALK_MARKS[walk.marker]) walk.marker++;

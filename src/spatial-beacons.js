@@ -51,7 +51,7 @@ function bindSurface(meshes, u, v) {
   };
 }
 
-export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focusCanvas }) {
+export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focusCanvas, windowControl }) {
   const layer = document.createElement('div');
   layer.className = 'spatial-beacons';
   canvas.after(layer);
@@ -89,11 +89,43 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
   add('program', 'PROP_program_printed_face', .84, .57, 'Программа', 'Программа на столе');
   add('contacts', 'PROP_contacts_printed_face', .28, .6, 'Контакты', 'Контакты на столе');
   add('notebook', 'binder_notebook_closed', .5, .5, 'Записная книжка', 'Записная книжка на столе');
+  const windowButton = document.createElement('button');
+  windowButton.type = 'button';
+  windowButton.hidden = true;
+  windowButton.className = 'spatial-beacon';
+  windowButton.dataset.beacon = 'window';
+  windowButton.dataset.side = 'left';
+  const windowCaption = document.createElement('span');
+  windowCaption.className = 'spatial-beacon__label';
+  windowButton.append(windowCaption);
+  layer.append(windowButton);
+  const windowCue = new THREE.Mesh(disc, gold);
+  windowCue.visible = false;
+  world.scene.add(windowCue);
+  markers.set(windowButton, { button: windowButton, cue: windowCue, kind: 'window', view: 'desk' });
+
 
   const eye = new THREE.Vector3(), towardEye = new THREE.Vector3(), normal = new THREE.Vector3();
   const normalMatrix = new THREE.Matrix3(), screen = new THREE.Vector3(), size = new THREE.Vector2();
   const facing = new THREE.Vector3();
   function locate(mark, rect, fresh = false) {
+    if (mark.kind === 'window') {
+      const point = windowControl.center();
+      const depth = -screen.copy(point).applyMatrix4(camera.matrixWorldInverse).z;
+      if (depth < camera.near || depth > camera.far) return null;
+      screen.applyMatrix4(camera.projectionMatrix);
+      const x = (1 + screen.x) * rect.width / 2, y = (1 - screen.y) * rect.height / 2;
+      if (Math.min(x, y, rect.width - x, rect.height - y) < 22) return null;
+      const px = rect.left + x, py = rect.top + y;
+      if (document.elementsFromPoint(px, py).find(node => !layer.contains(node)) !== canvas) return null;
+      const hit = cast(px, py, rect);
+      if (hit && hit.point.distanceToSquared(eye) < point.distanceToSquared(eye) - .0001) return null;
+      mark.cue.position.copy(point);
+      mark.cue.lookAt(eye);
+      const radius = 3.5 * camera.getViewSize(depth, size).y / rect.height;
+      mark.cue.scale.set(radius, radius, 1);
+      return { x, y };
+    }
     const { mesh, local, cue } = mark;
     const point = cue.position.copy(local).applyMatrix4(mesh.matrixWorld);
     normal.copy(mark.normal).applyNormalMatrix(normalMatrix.getNormalMatrix(mesh.matrixWorld));
@@ -138,6 +170,10 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
   function sync(view) {
     // The existing dialog makes #atelier inert and restores focus synchronously
     // on close. Let inert hide the buttons without losing its saved opener.
+    const aperture = windowControl.inspect();
+    const text = aperture.target ? 'Закрыть окно' : 'Открыть окно';
+    windowButton.setAttribute('aria-label', text);
+    windowCaption.textContent = text;
     const panel = layer.parentElement.inert;
     const active = !panel && (view === 'entry' || view === 'desk');
     const rect = active && canvas.getBoundingClientRect();
@@ -145,9 +181,19 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
     for (const mark of markers.values()) {
       mark.position = active && mark.view === view ? locate(mark, rect) : null;
     }
-    for (const { button, cue, position } of markers.values()) {
+    for (const { button, cue, position, kind } of markers.values()) {
       cue.visible = Boolean(position);
       if (panel) continue;
+      if (kind === 'window') {
+        // The narrow free stile may pass behind its casing mid-swing. Do
+        // not steal native keyboard focus during that transient occlusion;
+        // the unseen control must not accept pointer hits.
+        const holdFocus = view === 'desk' && !position && aperture.phase !== 'settled' &&
+          !button.hidden && document.activeElement === button;
+        button.style.opacity = holdFocus ? '0' : '';
+        button.style.pointerEvents = holdFocus ? 'none' : '';
+        if (holdFocus) continue;
+      }
       if (!position && document.activeElement === button) focusCanvas();
       if (!position) {
         button.hidden = true;
@@ -168,9 +214,14 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
     }
   }
 
-  function action(button, view) {
+  function action(button, view, keyboardActivation = false) {
     const mark = markers.get(button);
-    if (!mark?.position || mark.view !== view || button.hidden || layer.parentElement.inert) return;
+    if (!mark || mark.view !== view || button.hidden || layer.parentElement.inert) return;
+    if (!mark.position) {
+      if (mark.kind === 'window' && keyboardActivation && document.activeElement === button &&
+          windowControl.inspect().phase !== 'settled') return 'window';
+      return;
+    }
     eye.setFromMatrixPosition(camera.matrixWorld);
     const point = locate(mark, canvas.getBoundingClientRect(), true);
     if (point && Math.hypot(point.x - mark.position.x, point.y - mark.position.y) < 1) return mark.kind;

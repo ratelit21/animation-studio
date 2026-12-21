@@ -17,7 +17,7 @@ try {
     },
   });
   const ui = mountSchoolUI({
-    enter: () => scene.enter(),
+    enter: (trustedEntry) => scene.enter(trustedEntry),
     lookDown: () => scene.lookDown(),
     lookUp: () => scene.lookUp(),
     openProgram: () => scene.openDocument('program'),

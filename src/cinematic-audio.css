@@ -102,6 +102,8 @@
   .atelier-audio-toggle[data-view="tablet"] {
     top: max(14px, env(safe-area-inset-top));
     bottom: auto;
+    left: max(14px, env(safe-area-inset-left));
+    right: auto;
   }
 }
 

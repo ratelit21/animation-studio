@@ -1,3 +1,4 @@
+import { openWindow } from './open-window.js';
 import * as THREE from 'three';
 import {
   loadDirectorWorld, tuneRegistrationWorld, REGISTRATION_G5_TUNING, configureDirectorRenderer,
@@ -110,6 +111,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   });
   tuneRegistrationWorld(world, REGISTRATION_G5_TUNING);
   const cinematic = applyCinematicRender(world);
+  const windowControl = openWindow(world);
   configureDirectorRenderer(renderer, world);
   world.scene.updateMatrixWorld(true);
   const tablet = await buildTablet(world);
@@ -130,7 +132,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   const keyPen = new THREE.Vector2(.5, .5);
   let ui, view = 'entry', transition = null, previousTime = 0, dirty = true;
   let gesture = null, suppressClick = false, lastSample = null, keyDrawing = false;
-  let lastProgress = -1, lastPhase = '', firstFrame = false;
+  let lastProgress = -1, lastPhase = '', firstFrame = false, pendingFirstFrame = false;
 
   const isDocumentOpen = () => Boolean(document.querySelector('.school-ui[data-doc]'));
   const announce = message => { status.textContent = message; };
@@ -140,7 +142,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       ? '2px solid #e8bb84' : 'none';
   }
   const focusCanvas = () => { canvas.focus({ preventScroll: true }); paintFocus(); };
-  const beacons = createSpatialBeacons({ world, tablet, camera, canvas, cast: picker.cast, focusCanvas });
+  const beacons = createSpatialBeacons({ world, tablet, camera, canvas, cast: picker.cast, focusCanvas, windowControl });
   function invalidateBeacons() {
     beacons.invalidate();
     dirty = true;
@@ -200,7 +202,21 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
 
   function arrive(next) {
     const from = view;
+    const after = transition?.after ?? null;
     transition = null;
+    if (next === 'desk' && after === 'entry') {
+      releaseInput();
+      gaze.yaw = gaze.pitch = gaze.targetYaw = gaze.targetPitch = 0;
+      view = next;
+      rig.show(view, gaze);
+      invalidateBeacons();
+      tablet.setActive(false);
+      canvas.dataset.view = view;
+      onExperience('arrive', { view });
+      canvas.style.cursor = 'default';
+      go('entry');
+      return;
+    }
     root.removeAttribute('aria-busy');
     releaseInput();
     gaze.yaw = gaze.pitch = gaze.targetYaw = gaze.targetPitch = 0;
@@ -224,12 +240,12 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     }
   }
 
-  function go(next) {
+  function go(next, trustedEntry = false, after = null) {
     if (transition || view === next || isDocumentOpen()) return;
     releaseInput();
     const portal = (view === 'entry' && next === 'desk') || (view === 'desk' && next === 'entry');
-    transition = { next, progress: 0, duration: portal ? 2.85 : 1.2 };
-    onExperience('route', { to: next, portal });
+    transition = { next, progress: 0, duration: portal ? 2.85 : 1.2, after };
+    onExperience('route', { to: next, portal, trustedEntry: view === 'entry' && next === 'desk' && trustedEntry === true });
     syncBeacons(null);
     ui.setTransition?.(next);
     root.setAttribute('aria-busy', 'true');
@@ -238,7 +254,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     if (next === 'entry') announce('Возвращаемся ко входу.');
   }
 
-  function enter() { if (view === 'entry') go('desk'); }
+  function enter(trustedEntry = false) { if (view === 'entry') go('desk', trustedEntry); }
   function lookDown() { if (view === 'desk') go('tablet'); }
   function lookUp() { if (view === 'tablet') go('desk'); }
   function openDocument(kind, source = document.activeElement) {
@@ -275,8 +291,13 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   }
 
   function reset() {
+    if (transition || isDocumentOpen()) return;
     ui.showDocument(null);
     if (view === 'entry') return;
+    if (view === 'tablet') {
+      go('desk', false, 'entry');
+      return;
+    }
     go('entry');
   }
 
@@ -382,11 +403,15 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     if (event.currentTarget === canvas) {
       action = actionFor(picker.pick(event.clientX, event.clientY)?.id, view);
     } else {
-      action = beacons.action(event.currentTarget, view);
+      action = beacons.action(event.currentTarget, view, event.isTrusted && event.detail === 0);
       if (!action) invalidateBeacons();
     }
-    if (action === 'enter') enter();
+    if (action === 'enter') enter(event.isTrusted);
     else if (action === 'tablet') lookDown();
+    else if (action === 'window') {
+      onExperience('window-aperture', windowControl.toggle(reduced.matches));
+      invalidateBeacons();
+    }
     else if (action) openDocument(action, event.currentTarget);
   }
 
@@ -421,7 +446,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       }
     } else if (view === 'tablet' && key.toLowerCase() === 'h') assist();
     else if (view === 'tablet' && key.toLowerCase() === 'r') resetDrawing();
-    else if (view === 'entry' && (key === 'Enter' || key === ' ')) enter();
+    else if (view === 'entry' && (key === 'Enter' || key === ' ')) enter(event.isTrusted);
     else if (view === 'desk' && key === 'Enter') lookDown();
     else if (view === 'tablet' && key === 'Escape') lookUp();
     else return;
@@ -449,6 +474,9 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       rig.show(view, gaze);
       dirty = true;
     }
+    if (windowControl.update(elapsed, reducedMotion)) {
+      invalidateBeacons();
+    }
     const cinematicEligible = !reducedMotion && document.hasFocus() && !isDocumentOpen() &&
       (view === 'desk' || (view === 'entry' && transition?.next === 'desk'));
     if (cinematic.update(time, cinematicEligible,
@@ -457,20 +485,30 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       if (tablet.update(dt, reducedMotion)) dirty = true;
       syncProgress();
     }
+    const gl = renderer.getContext();
+    if (pendingFirstFrame && !firstFrame && !dirty && gl && !gl.isContextLost()) {
+      pendingFirstFrame = false;
+      firstFrame = true;
+      onLoad?.({ phase: 'first-frame' });
+      dirty = true;
+      return;
+    }
     if (dirty) {
       dirty = false;
       if (!transition && view !== 'tablet') syncBeacons(view);
       try {
         renderer.render(world.scene, camera);
         if (!firstFrame) {
-          const gl = renderer.getContext();
-          if (gl && !gl.isContextLost() && renderer.info.render.calls > 0) {
-            firstFrame = true;
-            onLoad?.({ phase: 'first-frame' });
+          const drawn = renderer.getContext();
+          if (drawn && !drawn.isContextLost() && renderer.info.render.calls > 0) {
+            pendingFirstFrame = true;
+          } else {
+            pendingFirstFrame = false;
             dirty = true;
-          } else dirty = true;
+          }
         }
       } catch (error) {
+        pendingFirstFrame = false;
         onLoad?.({
           phase: 'error',
           message: firstFrame
@@ -506,6 +544,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
+    pendingFirstFrame = false;
     renderer.setAnimationLoop(null);
     syncBeacons(null);
     releaseInput();
@@ -529,6 +568,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       view, transition: transition?.next ?? null, art: { ...readArt() }, tip: tablet.inspectTip(),
       camera: camera.position.toArray(), cameraAngle: camera.quaternion.toArray(), fov: camera.fov,
       artCorners: artQuad ? [artQuad[0], artQuad[2]] : null, artQuad,
+      window: { ...windowControl.inspect(), projected: picker.project(windowControl.center()) },
       gaze: { ...gaze }, assets: assets.map(name => ({ name, status: 'loaded' })),
       renderer: { antialias, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles },
       targets: transition || isDocumentOpen() ? [] : picker.targets(view),
