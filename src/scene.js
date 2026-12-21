@@ -194,6 +194,7 @@ export async function createAtelier(root) {
   }
 
   function arrive(next) {
+    const from = view;
     transition = null;
     root.removeAttribute('aria-busy');
     releaseInput();
@@ -205,21 +206,29 @@ export async function createAtelier(root) {
     ui.setView(view);
     canvas.dataset.view = view;
     canvas.style.cursor = view === 'desk' ? 'grab' : 'default';
-    if (view !== 'entry') focusCanvas();
-    if (view === 'entry') announce('Вы у входа в мастерскую.');
-    if (view === 'desk') announce('Вы за столом. Перетащите фон или нажимайте стрелки, чтобы осмотреть комнату. Нажмите на планшет или откройте документы на столе.');
-    if (view === 'tablet') announce('Ведите стилусом по рисунку. Стрелки перемещают стилус, пробел включает рисование. H — подсказка, R — очистить, Escape — вернуться к столу.');
+    if (view === 'entry') {
+      announce('Вы у входа в мастерскую.');
+      if (from !== 'entry') {
+        document.querySelector('.school-ui [data-action="enter"]')?.focus({ preventScroll: true });
+      }
+    } else {
+      focusCanvas();
+      if (view === 'desk') announce('Вы за столом. Перетащите фон или нажимайте стрелки, чтобы осмотреть комнату. Нажмите на планшет или откройте документы на столе.');
+      if (view === 'tablet') announce('Ведите стилусом по рисунку. Стрелки перемещают стилус, пробел включает рисование. H — подсказка, R — очистить, Escape — вернуться к столу.');
+    }
   }
 
   function go(next) {
     if (transition || view === next || isDocumentOpen()) return;
     releaseInput();
-    transition = { next, progress: 0, duration: view === 'entry' ? 2.85 : 1.2 };
+    const portal = (view === 'entry' && next === 'desk') || (view === 'desk' && next === 'entry');
+    transition = { next, progress: 0, duration: portal ? 2.85 : 1.2 };
     syncBeacons(null);
     ui.setTransition?.(next);
     root.setAttribute('aria-busy', 'true');
     canvas.style.cursor = 'default';
     if (view === 'entry') announce('Подходим к рабочему столу.');
+    if (next === 'entry') announce('Возвращаемся ко входу.');
   }
 
   function enter() { if (view === 'entry') go('desk'); }
@@ -259,9 +268,8 @@ export async function createAtelier(root) {
 
   function reset() {
     ui.showDocument(null);
-    resetDrawing();
-    arrive('entry');
-    focusCanvas();
+    if (view === 'entry') return;
+    go('entry');
   }
 
   function aim(yaw, pitch) {

@@ -1,0 +1,25 @@
+{
+  "sourceSHA256": "df1540e22da513d9947b1c085cb9a2838f10ac8c0e7d1493863481cd7bfee99e",
+  "artifactSHA256": "6639714a1c83281dfd941399d36fbc7a90794e4bcc24973a1695fef28e67fdf2",
+  "B_before": [
+    18.5,
+    49.0,
+    -39.17610168457031
+  ],
+  "B_after": [
+    28.0,
+    49.0,
+    -44.97610092163086
+  ],
+  "far_reset_x": 0,
+  "edge_from": [
+    -48.0,
+    22.0
+  ],
+  "edge_to": [
+    -80,
+    42
+  ],
+  "mapping": "same affine from original far UV, EXTEND only sky carrier",
+  "bytes": 57764285
+}

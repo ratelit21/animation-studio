@@ -76,11 +76,9 @@
 }
 
 .spatial-beacon[data-side="left"] .spatial-beacon__label::before { right: auto; left: 100%; }
-.spatial-beacon[data-beacon="enter"]::before,
-.spatial-beacon[data-beacon="tablet"]::before { inset: 12px; }
+.spatial-beacon[data-beacon="enter"]::before { inset: 12px; }
 
 .spatial-beacon[data-beacon="enter"] .spatial-beacon__label,
-.spatial-beacon[data-beacon="tablet"] .spatial-beacon__label,
 .spatial-beacon:focus-visible .spatial-beacon__label {
   opacity: 1;
   pointer-events: auto;

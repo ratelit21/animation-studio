@@ -192,6 +192,22 @@ export function createDirectorRig(world, tablet) {
       if (t <= path.mid) compose(shots.entry, shots.mid, smoothstep(t, 0, path.mid));
       else compose(shots.mid, shots.desk, smoothstep(t, path.mid, 1));
       path.sample(t, camera.position);
+    } else if (view === 'desk' && next === 'entry') {
+      // Exact reverse of the entry→desk portal: same path, FOV and shift blends.
+      const reverseT = 1 - t;
+      let deskShot = shots.desk;
+      if (gaze.yaw || gaze.pitch) {
+        const amount = 1 - t;
+        looking.copy(shots.desk, false);
+        looking.shiftX = shots.desk.shiftX;
+        looking.shiftY = shots.desk.shiftY;
+        looking.rotateOnWorldAxis(up, -gaze.yaw * amount);
+        looking.rotateX(gaze.pitch * amount);
+        deskShot = looking;
+      }
+      if (reverseT <= path.mid) compose(shots.entry, shots.mid, smoothstep(reverseT, 0, path.mid));
+      else compose(shots.mid, deskShot, smoothstep(reverseT, path.mid, 1));
+      path.sample(reverseT, camera.position);
     } else {
       let start = shots[view];
       if (view === 'desk' && (gaze.yaw || gaze.pitch)) {
