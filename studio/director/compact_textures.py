@@ -96,7 +96,10 @@ def main():
     parser.add_argument('source',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--magick',default='magick')
+    parser.add_argument('--profile',choices=('director','g5'),default='director',
+                        help='g5 protects all new hero and paper materials; only inherited stationery/maps shrink')
     a=parser.parse_args()
+    target=TARGET if a.profile=='director' else {k:v for k,v in TARGET.items() if not k.startswith('birch_')}
     raw=a.source.read_bytes()
     source,binary=load(raw)
     doc=copy.deepcopy(source)
@@ -109,16 +112,16 @@ def main():
         before=blob(binary,doc['bufferViews'][bv])
         w,h,opaque=old=dims(a.magick,before)
         name=image['name']
-        if name in TARGET:
-            out,mime,d=resize(a.magick,before,old,*TARGET[name],slots.get(i,[]))
+        if name in target:
+            out,mime,d=resize(a.magick,before,old,*target[name],slots.get(i,[]))
             assert dims(a.magick,out)[:2]==d
             image['mimeType']=mime
         else:
             out,d=before,(w,h)
         image_bv[bv]=out
         rows.append({'name':name,'dimensions':[w,h],'stagedDimensions':d,'inputBytes':len(before),
-                     'stagedBytes':len(out),'slotUses':slots.get(i,[]),'kind':TARGET.get(name,(0,'unchanged'))[1]})
-    assert set(TARGET)=={r['name'] for r in rows if r['kind']!='unchanged'}
+                     'stagedBytes':len(out),'slotUses':slots.get(i,[]),'kind':target.get(name,(0,'unchanged'))[1]})
+    assert set(target)=={r['name'] for r in rows if r['kind']!='unchanged'}
     payload=bytearray()
     for i,bv in enumerate(doc['bufferViews']):
         out=image_bv[i] if i in image_bv else blob(binary,source['bufferViews'][i])
@@ -141,7 +144,7 @@ def main():
         if i not in image_bv:
             assert blob(binary,v)==blob(fb,final['bufferViews'][i]),i
     for i,image in enumerate(source['images']):
-        if image['name'] not in TARGET:
+        if image['name'] not in target:
             assert blob(binary,source['bufferViews'][image['bufferView']])==blob(fb,final['bufferViews'][image['bufferView']])
     def mip(key):
         return round(sum(math.prod(r[key])*4*4/3 for r in rows))

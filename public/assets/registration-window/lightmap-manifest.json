@@ -10,7 +10,7 @@
     "DIRECT",
     "INDIRECT"
   ],
-  "bakeSamples": 48,
+  "bakeSamples": 64,
   "bakeMargin": 12,
   "atlases": [
     {
@@ -29,7 +29,7 @@
         "AR_window_lintel",
         "AR_window_parapet"
       ],
-      "seconds": 21.295
+      "seconds": 15.631
     },
     {
       "id": "top",
@@ -38,8 +38,22 @@
       "objects": [
         "DESK_ply_17"
       ],
-      "seconds": 68.693
+      "seconds": 53.149
     }
   ],
-  "refinement": "HDR OIDN with 12px chart border and per-chart DC correction"
+  "refinement": "HDR OIDN, separate UV1 charts, 12px local padding, bounded chart energy retention",
+  "receiverRefinement": [
+    {
+      "node": "AR_window_lintel",
+      "samples": 512,
+      "sigma": 1.15,
+      "neutralBakeNormal": true
+    },
+    {
+      "node": "AR_window_parapet",
+      "samples": 256,
+      "sigma": 0.9,
+      "neutralBakeNormal": false
+    }
+  ]
 }

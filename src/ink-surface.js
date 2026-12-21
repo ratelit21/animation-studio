@@ -4,12 +4,15 @@ export function createInkSurface(width, height, artworkAlpha, { radius = 37 } = 
   const pixels = new Uint8ClampedArray(width * height * 4);
   const total = artworkAlpha.reduce((sum, a) => sum + a / 255, 0) || 1;
   let outline = 0, color = 0, phase = 'outline';
+  const inside = p => p && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
   function stroke(from, to) {
-    if (phase === 'ready') return false;
+    if (phase === 'ready' || !inside(from) || !inside(to)) return false;
     const ax = from.x * width, ay = (1 - from.y) * height;
     const bx = to.x * width, by = (1 - to.y) * height;
     const dx = bx - ax, dy = by - ay, d2 = dx * dx + dy * dy;
-    if (!Number.isFinite(d2) || d2 < .01 || d2 > (width * .31) ** 2) return false;
+    // The pointer path establishes continuity. Rasterize even a fast sweep
+    // as one capsule in the channel selected at the start of this segment.
+    if (!Number.isFinite(d2) || d2 < .01) return false;
     const channel = phase === 'outline' ? 0 : 1;
     const left = Math.max(0, Math.floor(Math.min(ax,bx) - radius));
     const right = Math.min(width - 1, Math.ceil(Math.max(ax,bx) + radius));

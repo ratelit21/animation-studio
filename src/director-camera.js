@@ -7,9 +7,12 @@ const up = new THREE.Vector3(0, 1, 0);
 // Cubic Hermite segments, parameterized by distance. Limit each component's
 // slope to the smaller adjacent secant, with zero slope at a change of sign.
 // Thus every segment stays inside its anchor box, including at the doorway.
-function portalPath(entry, mid, desk) {
+function portalPath(entry, mid, desk, handset) {
   const points = [
-    entry, blenderPoint([-.22, -.37, 1.415]), blenderPoint([-.145, -.16, 1.44]), mid, desk,
+    entry, blenderPoint([-.22, -.37, 1.415]),
+    // A tall viewport settles at a slightly farther eye. Keep the final
+    // doorway anchor ahead of the threshold approach, not past the desk view.
+    blenderPoint([-.145, lerp(-.16, -.274, handset), 1.44]), mid, desk,
   ];
   const distances = [0];
   for (let i = 1; i < points.length; i++) {
@@ -127,6 +130,7 @@ export function createDirectorRig(world, tablet) {
     height = h;
     const aspect = width / height;
     const portrait = 1 - smoothstep(aspect, .60, 1.15);
+    const handset = 1 - smoothstep(aspect, .54, .85);
     for (const id of ['entry', 'mid', 'desk', 'tablet']) {
       const shot = shots[id] = world.getCamera(id, aspect);
       shot.shiftX = shot.shiftY = 0;
@@ -146,8 +150,25 @@ export function createDirectorRig(world, tablet) {
         shot.quaternion.slerp(authored, 1 - portrait);
       }
       shot.fov = Math.min(id === 'entry' ? 70 : 73, shot.fov);
+      if (handset) {
+        // Vertical composition is authored independently of the desktop
+        // crop. A modest horizontal field of view (about 56° at 390×844
+        // seated) keeps perspective natural; the farther eye fits both
+        // instruments without moving any objects or touching the drawing lens.
+        const position = id === 'desk' ? [.115, -.182, 1.40]
+          : id === 'mid' ? [-.115, -.217, 1.46] : null;
+        const aim = id === 'entry' ? [.22, 1.30, 1.02]
+          : id === 'mid' ? [.02, 1.25, 1.04] : [.128, 1.30, 1.055];
+        const authored = shot.quaternion.clone();
+        if (position) shot.position.lerp(blenderPoint(position), handset);
+        shot.lookAt(blenderPoint(aim));
+        shot.quaternion.slerp(authored, 1 - handset);
+        shot.fov = lerp(shot.fov, id === 'entry' ? 73 : id === 'mid' ? 83 : 98, handset);
+        shot.shiftX = lerp(shot.shiftX, 0, handset);
+        shot.shiftY = id === 'entry' ? .082 * handset : 0;
+      }
     }
-    path = portalPath(shots.entry.position, shots.mid.position, shots.desk.position);
+    path = portalPath(shots.entry.position, shots.mid.position, shots.desk.position, handset);
   }
 
   function compose(from, to, t) {

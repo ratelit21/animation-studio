@@ -167,23 +167,31 @@ export async function buildTablet(world) {
     paper, logicalUV, pointWorld,
     setActive(x){
       active=Boolean(x);uniforms.tabletOpen.value=active?1:0;
-      if(!active){penAnchor.visible=false;penPoint=null;uniforms.tabletMotion.value=0;}
+      if(!active){penAnchor.visible=false;penPoint=null;pause=0;uniforms.tabletMotion.value=0;}
     },
     movePen(p){penPoint=active&&p?p:null;penAnchor.visible=Boolean(penPoint);if(penPoint)penAnchor.position.copy(pointLocal(p.x,p.y));},
     stroke(from,to){
-      if(!active||!from||!to||pause>0)return;
+      if(!active||!from||!to||pause>0)return false;
       const before=surface.phase;
       if(surface.stroke(from,to))dirty=true;
       if(before==='outline'&&surface.phase==='color')pause=.36;
+      return before!==surface.phase;
     },
     hint:()=>surface.hint(),
     update(dt,reduced=false){
-      uniforms.tabletEditor.value=currentEditor();
+      const editor=currentEditor();
+      const animate=active&&surface.phase==='ready'&&!reduced;
+      if(animate)age+=dt;
+      const motion=animate?Math.min(age/1.5,1):0;
+      // A change to zero still needs one render to replace the distorted frame.
+      const needsRender=dirty||editor!==uniforms.tabletEditor.value||
+        age!==uniforms.tabletAge.value||motion!==uniforms.tabletMotion.value;
+      uniforms.tabletEditor.value=editor;
       if(dirty)flush();
       pause=Math.max(0,pause-dt);
-      if(active&&surface.phase==='ready'&&!reduced)age+=dt;
       uniforms.tabletAge.value=age;
-      uniforms.tabletMotion.value=active&&surface.phase==='ready'&&!reduced?Math.min(age/1.5,1):0;
+      uniforms.tabletMotion.value=motion;
+      return needsRender;
     },
     reset(){surface.reset();age=pause=0;uniforms.tabletAge.value=uniforms.tabletMotion.value=0;flush();penAnchor.visible=false;penPoint=null;},
     inspectTip(){

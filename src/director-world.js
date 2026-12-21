@@ -354,6 +354,9 @@ export const REGISTRATION_PARITY_TUNING=Object.freeze({
   cheapAcrylic:true, singlePassGlass:true, monitorRoughness:.58, monitorReflection:.32,
   bezelReflection:.70, cityReflection:.20, environmentScale:.55, analyticLightScale:.72, skyTail:true
 });
+// G5 authors the physical far carrier and photographic continuation in Blender.
+// Do not run the legacy G4 shader's exact geometry/UV patch on that authored asset.
+export const REGISTRATION_G5_TUNING=Object.freeze({...REGISTRATION_PARITY_TUNING,skyTail:false});
 
 /** Explicit room-specific G3 material accommodations; never modify authored GLB bytes.
  * Each option is independent so visual evidence can isolate its effect.

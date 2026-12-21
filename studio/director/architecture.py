@@ -219,16 +219,24 @@ def build():
     def mineral(name,key,scale,strength):
         return pbr(name,ASSETS/f'{key}-color.png',ASSETS/f'{key}-normal.png',
                    ASSETS/f'{key}-rough.png',scale=scale,normal_strength=strength)
-    coarse=mineral("AR Formed mineral · lintel","coarse",.72,.41)
-    skim=mineral("AR Trowelled mineral · light panels","skim",.83,.33)
+    coarse=mineral("AR Formed mineral · lintel","coarse",.72,.24)
+    skim=mineral("AR Trowelled mineral · light panels","skim",.83,.25)
     high=mineral("AR Later repair strip","repair",.80,.36)
     floor=mineral("AR Resin floated floor","floor",.95,.31)
-    alu=mat("AR Anodized warm aluminum · satin","737574",.29,.68)
+    # Same physically authored industrial-finish atlas family used by the furniture.
+    family=ASSETS.parent/"furniture"
+    def alloy(label, key, metallic, scale):
+        m=pbr(label,family/f"g5-{key}-color.png",family/"g5-metal-normal.png",
+              family/f"g5-{key}-rough.png",normal_strength=.29,scale=scale)
+        bs=m.node_tree.nodes.get('Principled BSDF')
+        bs.inputs['Metallic'].default_value=metallic
+        return m
+    alu=alloy("AR Anodized warm aluminum · satin", "window", .79, 1.15)
     bright=mat("AR Brushed rail facet","A1A9AB",.25,.84)
-    oxide=mat("AR Dark grey powder-coated alloy","505251",.38,.50)
+    oxide=alloy("AR Dark grey powder-coated alloy","oxide",.47,1.9)
     rubber=mat("AR EPDM and deep joints","27292A",.78,.0)
-    glazing=glass("AR Glazing · near-clear alpha", "8D9CA9",.11,.072)
-    fluted=glass("AR Glazing · neutral cool satin vertical fluting", "768994",.175,.54)
+    glazing=glass("AR Glazing · near-clear alpha", "A2ADBA",.12,.063)
+    fluted=glass("AR Glazing · neutral cool satin vertical fluting", "7F97AE",.117,.43)
     portal_steel=mineral("AR Sliding portal dark brushed steel","steel",2.4,.21)
     portal_steel.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.69
     par=assembly("AR_Architecture",bpy.context.collection)
