@@ -13,3 +13,6 @@ Production in-progress set: Poly Haven Stationery Supplies (Mateusz Sadek, CC0) 
 ### G5 · дополнения
 - Авторские модульные карты стола/корпуса/LCD, афиши и CUT07: `studio/director/assets/furniture/G5-MATERIALS.md`, `desk-story/README.md`. Mipmap/compact не уменьшают иллюстрацию пользователя и hero-детали.
 - CC0 фасадные материалы Poly Haven и изменение цвета/структуры своих городских материалов: `studio/director/assets/city/PROVENANCE.md`, выбранная оптика в `g5-r3-polish/README.md`. Дальний CC0-кадр города, исходный персонаж и учебные рабочие листы — три отдельных источника, не смешивать лицензии.
+
+### G5 · центральный городской модуль R5
+[Исходники, CPU-авторинг Blender и материалы](../studio/director/assets/city/g5-r4-mid-rental/README.md): 33 физических mesh вместо одной существующей соседней жилой секции, на прежней глубине с настоящими оконными откосами, балконным ограждением, штукатуркой, керамикой и разным комнатным светом. Дальнее фото Walkerssk и PBR правого дома R4 неизменны. Стоимость ассетов: 0 ₽.
