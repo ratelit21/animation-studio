@@ -1,0 +1,19 @@
+Atelier · G7, city sources / источники городского окружения
+
+Near:
+Chiryu Danchi, photograph by Evelyn-rose.
+https://commons.wikimedia.org/wiki/File:Chiryu-Danchi-1.jpg
+CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Adaptation: selected upper facade crop, projected onto the existing physical balcony/wall geometry; night toning.
+Photographed in Japan outside Tokyo; this is a fictional composite viewpoint.
+
+Middle:
+渋谷駅周辺750m四方 3Dデータ、©PASCO CORPORATION、表示4.0 国際ライセンス https://creativecommons.org/licenses/by/4.0/ を改変して作成
+https://3dcel.com/opendata/ and https://3dcel.com/terms/
+Adaptation: selected small section of 011_017_L22, poster suppressed using adjacent facade texels from the same licensed scan, night toning, local UV atlas and placement.
+
+Distant:
+“Illuminated buildings and Tokyo Tower at night” by Walkerssk, 2017, CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Illuminated_buildings_and_Tokyo_Tower_at_night_-_Cityscape_in_Minato-ku,_Tokyo_(2017-03_by_Walkerssk_@Pixabay_2138168).jpg
+The previously graded photo bytes are unchanged in G7; only outer bounds and the sampler of its dedicated geometry changed.
+Existing physical set add-on: Monsta3D / Poly Haven exterior_aircon_unit, CC0, https://polyhaven.com/a/exterior_aircon_unit
