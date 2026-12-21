@@ -75,15 +75,9 @@ def dress_stationery(kit):
 
 def cup(loc):
     x,y,z=loc
-    m=mat('PROP | mottled blue-grey ash glaze','b7b3a5',.29)
-    nt=m.node_tree; p=nt.nodes.get('Principled BSDF')
-    tex=nt.nodes.new('ShaderNodeTexNoise');tex.inputs['Scale'].default_value=38;tex.inputs['Detail'].default_value=3.1
-    ramp=nt.nodes.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.16;ramp.color_ramp.elements[0].color=(.27,.30,.29,1)
-    ramp.color_ramp.elements[1].position=.82;ramp.color_ramp.elements[1].color=(.65,.59,.46,1)
-    nt.links.new(tex.outputs['Fac'],ramp.inputs[0]);nt.links.new(ramp.outputs[0],p.inputs['Base Color'])
-    fine=nt.nodes.new('ShaderNodeTexNoise');fine.inputs['Scale'].default_value=92
-    bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.16;bump.inputs['Distance'].default_value=.0007
-    nt.links.new(fine.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],p.inputs['Normal'])
+    glaze=D.parent/'desk-story'
+    m=pbr('PROP | satin ash glaze with throwing lines',glaze/'cup-glaze.png',
+        glaze/'cup-normal.png',glaze/'cup-rough.png',normal_strength=.58)
     foot=mat('PROP | bare stoneware biscuit','948477',.73);tea=mat('PROP | leftover tea','472a1f',.17)
     lip=mat('PROP | trace of iron on rolled lip','807568',.38)
     rings=[(.002,.000),(.027,.000),(.032,.002),(.032,.005),(.029,.008),(.032,.010),(.035,.018),(.039,.042),(.042,.069),(.043,.079),(.042,.082),(.039,.082),(.037,.079),(.037,.069),(.034,.044),(.029,.019),(.024,.014),(.002,.014)]
@@ -174,23 +168,24 @@ def build():
         thickness=loc[2]-.775-.00055
         base=(loc[0],loc[1],.775+thickness/2)
         cube('PROP_'+file+'_bound_page_edges',base,(w,h,thickness),kraft,.0012,rot=(0,0,ang))
-        plane('PROP_'+file+'_printed_face',loc,w,h,image_mat('PROP | '+file+' artwork',D/(file+'.jpg'),rough=.72),ang,curl=.0008)
+        file_texture=D.parent/'desk-story'/'program-edition.png' if file=='program' else D/(file+'.jpg')
+        plane('PROP_'+file+'_printed_face',loc,w,h,image_mat('PROP | '+file+' artwork',file_texture,rough=.72),ang,curl=.0008)
     # A paper storyboard, separate from the two affordances and lit by the long luminaire.
-    storyboard_art=D.parent/'production-art'/'evening-draft-cut07.jpg'
+    storyboard_art=D.parent/'desk-story'/'annotated-dailies.png'
     for i,ang in enumerate((-.16,-.145,-.169)):
         top=i==2
         # The lower rough leaves remain wider; v=1 is the far edge of the tabletop.
         sw=.333 if top else .351
         media=image_mat('PROP | Evening Draft / CUT 07',storyboard_art,rough=.73) if top else kraft
         leaf=plane('PROP_storyboard_leaf_'+str(i),(-.444+i*.005,.930-i*.006,.776+i*.001),sw,.222,
-                   media,ang,curl=.003)
-        if top: leaf['print_asset']='production-art/evening-draft-cut07.jpg'
+                   media,ang,curl=.009 if top else .003)
+        if top: leaf['print_asset']='desk-story/annotated-dailies.png'
     cube('PROP_storyboard_clip',(-.56,1.027,.786),(.035,.016,.012),spring,.0021,rot=(0,0,-.17))
     tube('PROP_storyboard_clip_ear',[(-.573,1.027,.794),(-.577,1.013,.807),(-.548,1.008,.807),(-.548,1.024,.792)],.00125,steel)
     kit=load_kit('stationery_supplies','2k',(-1.29,1.459,.775),.263,.08,'PROP_CC0_stationery')
     dress_stationery(kit)
     load_kit('binder_notebook','2k',(.554,1.63,.775),.294,.10,'PROP_CC0_binder')
-    cup((.70,1.28,.775))
+    cup((.50,1.405,.775))
     drafting_triangle()
     # Shallow enamel pencil case, lid offset, working tools in and around it.
     x,y=-1.173,.852
@@ -207,13 +202,24 @@ def build():
     ink_x,ink_y=-1.05,1.42  # Right of the imported stationery; set back behind the keypad.
     cube('PROP_ink_bottle_dark_glass',(ink_x,ink_y,.797),(.060,.050,.044),mat('PROP | ink stained glass','37342d',.29),.006)
     cylinder('PROP_ink_bottle_cap',(ink_x,ink_y,.815),(ink_x,ink_y,.839),.015,black,22,.002)
-    # Stack of three worn physical manuals; cover and bound page block are distinct.
-    for i,(l,w,c) in enumerate(((.168,.215,'475352'),(.155,.197,'77534d'),(.143,.186,'80715c'))):
-        loc=(1.34+.006*i,1.63-.01*i,.784+.027*i)
-        m=mat('PROP | book cloth '+str(i),c,.67);a=(0,0,.07+i*.028)
+    # Different page calipers, staggered sizes and a legible original cover.
+    for i,(l,w,c) in enumerate(((.168,.215,'475352'),(.155,.197,'77534d'),(.143,.186,'52665d'))):
+        loc=(1.295+.006*i,1.578-.014*i,.785+.024*i)
+        m=mat('PROP | book cloth '+str(i),c,.72);yaw=.06+i*.036;a=(0,0,yaw)
         cube('PROP_book_page_block',loc,(l-.006,w-.004,.018),kraft,.002,rot=a)
         for z in (-.010,.010):cube('PROP_book_cover',(loc[0],loc[1],loc[2]+z),(l,w,.0032),m,.0014,rot=a)
-        book_spine(i,loc,l,w,a[2])
+        book_spine(i,loc,l,w,yaw)
+        if i==2:
+            plane('PROP_field_guide_debossed_cover',(loc[0],loc[1],loc[2]+.01205),l-.006,w-.007,
+                image_mat('PROP | original field guide lithograph',D.parent/'desk-story'/'field-guide.png',rough=.79),yaw,curl=.00004)
+            # Tiny deckle and color variation along the exposed side.
+            from furniture import _Part
+            op=_Part()
+            darkleaf=mat('PROP | browned deckle-edge ends','baab91',.74)
+            for j in range(1,8):
+                op.box((l*.5-.0028,0,-.008+j*.00195),(.00042,w-.009,.00025),
+                       darkleaf,.00009,.000041,steps=1)
+            op.make('PROP_guide_visible_deckle',loc,a)
     # Cables along the real stand to underside, nothing across the user passage.
     for i,(x,dy) in enumerate(((.95,0),(.90,.024),(-.44,0))):
         tube('PROP_power_loom_'+str(i),[(x,1.66+dy,.822),(x+.026,1.735+dy,.791),(x+.085,1.79+dy,.778),
@@ -224,3 +230,7 @@ def build():
         cube('PROP_power_adapter',(.851+.068*i,1.78,.746),(.037,.042,.017),black,.002)
     cube('PROP_wall_outlet',(.73,2.205,.39),(.101,.023,.047),mat('PROP | soft grey outlet plastic','aea89a',.6),.003)
     for x in (.71,.75):cube('PROP_power_plug',(x,2.184,.39),(.023,.026,.018),black,.002)
+
+    # Cut 07 is also visible on the real monitor and threaded through a useful desk.
+    from desk_story import build as build_desk_story
+    build_desk_story(plane)

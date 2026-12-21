@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  loadDirectorWorld, tuneRegistrationWorld, REGISTRATION_PARITY_TUNING, configureDirectorRenderer,
+  loadDirectorWorld, tuneRegistrationWorld, REGISTRATION_G5_TUNING, configureDirectorRenderer,
 } from './director-world.js';
 import { createDirectorRig } from './director-camera.js';
 import { buildTablet } from './tablet.js';
@@ -130,7 +130,7 @@ export async function createAtelier(root) {
     assetBase: '/assets/registration-window/', layout: 'rig.json',
     preparation: 'export-preparation.json', mipLightmaps: true, model,
   });
-  tuneRegistrationWorld(world, REGISTRATION_PARITY_TUNING);
+  tuneRegistrationWorld(world, REGISTRATION_G5_TUNING);
   configureDirectorRenderer(renderer, world);
   world.scene.updateMatrixWorld(true);
   const tablet = await buildTablet(world);
@@ -149,7 +149,7 @@ export async function createAtelier(root) {
   const gaze = { yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 };
   const keyPen = new THREE.Vector2(.5, .5);
   let ui, view = 'entry', transition = null, previousTime = 0, dirty = true;
-  let gesture = null, suppressClick = false, lastPoint = null, keyDrawing = false;
+  let gesture = null, suppressClick = false, lastSample = null, keyDrawing = false;
   let lastProgress = -1, lastPhase = '';
 
   const isDocumentOpen = () => Boolean(document.querySelector('.school-ui[data-doc]'));
@@ -170,11 +170,14 @@ export async function createAtelier(root) {
   }, { capture: true });
   window.addEventListener('pointerdown', () => { keyboardFocus = false; paintFocus(); }, { capture: true });
   canvas.addEventListener('focus', paintFocus);
-  canvas.addEventListener('blur', paintFocus);
+  canvas.addEventListener('blur', () => {
+    paintFocus();
+    if (view === 'tablet') releaseInput();
+  });
 
   function movePen(point) {
     tablet.movePen(point);
-    lastPoint = null;
+    lastSample = null;
     dirty = true;
   }
 
@@ -216,6 +219,7 @@ export async function createAtelier(root) {
     if (transition || view === next || isDocumentOpen()) return;
     releaseInput();
     transition = { next, progress: 0, duration: view === 'entry' ? 2.85 : 1.2 };
+    ui.setTransition?.(next);
     root.setAttribute('aria-busy', 'true');
     canvas.style.cursor = 'default';
     if (view === 'entry') announce('Подходим к рабочему столу.');
@@ -244,7 +248,6 @@ export async function createAtelier(root) {
       lastProgress = percent;
       ui.setProgress(draw);
     }
-    return phase;
   }
 
   function resetDrawing() {
@@ -269,6 +272,19 @@ export async function createAtelier(root) {
     gaze.targetPitch = THREE.MathUtils.clamp(pitch, -.32, .36);
   }
 
+  function drawSample({ pointerId, clientX: x, clientY: y }, rect) {
+    // Capture routes moves to the canvas even while a control covers it.
+    const point = document.elementFromPoint(x, y) === canvas
+      ? picker.pick(x, y, rect, true)?.point : null;
+    const from = lastSample?.id === pointerId ? lastSample.point : null;
+    movePen(point);
+    if (!point) return;
+    keyPen.copy(point);
+    const changedPhase = from && tablet.stroke(from, point);
+    if (!changedPhase) lastSample = { id: pointerId, point };
+    return point;
+  }
+
   function onMove(event) {
     if (transition || !event.isPrimary || isDocumentOpen()) return;
     if (gesture && gesture.id !== event.pointerId) return;
@@ -282,19 +298,21 @@ export async function createAtelier(root) {
       if (gesture.dragged) return;
     }
     if (event.pointerType === 'touch' && !gesture) return;
-    const hit = picker.pick(event.clientX, event.clientY, undefined, view === 'tablet');
     if (view !== 'tablet') {
+      const hit = picker.pick(event.clientX, event.clientY);
       canvas.style.cursor = actionFor(hit?.id, view) ? 'pointer' : view === 'desk' ? 'grab' : 'default';
       return;
     }
-    const point = hit?.point;
-    canvas.style.cursor = point ? 'crosshair' : 'default';
-    if (!point) { movePen(null); return; }
-    const from = lastPoint;
-    movePen(point);
-    if (from) tablet.stroke(from, point);
-    lastPoint = point;
-    keyPen.copy(point);
+    const rect = canvas.getBoundingClientRect();
+    // Only the dispatched event establishes primary/hover and capture state.
+    // Keep intermediate exits, and consume the actual endpoint exactly once.
+    const samples = event.type === 'pointermove' ? event.getCoalescedEvents?.() : null;
+    for (const sample of samples ?? []) {
+      if (sample.pointerId !== event.pointerId || sample.pointerType !== event.pointerType) continue;
+      if (sample === samples.at(-1) && sample.clientX === event.clientX && sample.clientY === event.clientY) continue;
+      drawSample(sample, rect);
+    }
+    canvas.style.cursor = drawSample(event, rect) ? 'crosshair' : 'default';
   }
 
   function onDown(event) {
@@ -305,16 +323,19 @@ export async function createAtelier(root) {
     focusCanvas();
     if (view === 'tablet') {
       keyDrawing = false;
-      lastPoint = null;
+      lastSample = null;
       onMove(event);
     }
   }
 
   function onUp(event) {
-    if (gesture?.id !== event.pointerId) return;
+    if (gesture?.id !== event.pointerId) {
+      if (lastSample?.id === event.pointerId) movePen(null);
+      return;
+    }
     suppressClick = Boolean(gesture.dragged) || event.type !== 'pointerup';
     gesture = null;
-    lastPoint = null;
+    lastSample = null;
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     if (view === 'desk') canvas.style.cursor = 'grab';
     if (event.pointerType === 'touch' || event.type !== 'pointerup') movePen(null);
@@ -387,8 +408,8 @@ export async function createAtelier(root) {
       dirty = true;
     }
     if (view === 'tablet' && !isDocumentOpen()) {
-      tablet.update(dt, reducedMotion);
-      if (syncProgress() === 'ready' && !reducedMotion) dirty = true;
+      if (tablet.update(dt, reducedMotion)) dirty = true;
+      syncProgress();
     }
     if (dirty) {
       renderer.render(world.scene, camera);
@@ -401,12 +422,14 @@ export async function createAtelier(root) {
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
   canvas.addEventListener('lostpointercapture', onUp);
-  canvas.addEventListener('pointerleave', () => { if (!gesture) movePen(null); });
+  canvas.addEventListener('pointerleave', event => {
+    const id = gesture?.id ?? lastSample?.id;
+    if (id == null || id === event.pointerId) movePen(null);
+  });
   canvas.addEventListener('click', onClick);
   canvas.addEventListener('keydown', onKey);
   window.addEventListener('resize', resize);
   window.addEventListener('blur', releaseInput);
-  reduced.addEventListener('change', () => { dirty = true; });
   document.addEventListener('visibilitychange', () => { previousTime = 0; releaseInput(); });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();

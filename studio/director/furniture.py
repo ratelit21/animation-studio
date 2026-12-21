@@ -214,10 +214,43 @@ def _materials():
         pad=finish('Armrest integral skin', '3b3735', .64),
         seat=finish('Brick wool', '923a31', .78),
     )
-    m.glass.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .18
-    m.pen_seam.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .24
-    m.birch = A.pbr('Furn • Honed birch', ASSETS/'birch_sanded.png',
-                    ASSETS/'birch_fibre.png', normal_strength=.34)
+    # Reproducible UV0 maps are separate from baked incident light on UV1.
+    def mapped(label, stem, rough, strength, metallic=0., specular=.5, scale=1.):
+        p = A.pbr('Furn • '+label, ASSETS/f'g5-{stem}-color.png',
+                  ASSETS/f'g5-{rough}-normal.png', ASSETS/f'g5-{stem}-rough.png',
+                  scale=scale, normal_strength=strength)
+        bs = p.node_tree.nodes.get('Principled BSDF')
+        bs.inputs['Metallic'].default_value = metallic
+        bs.inputs['Specular IOR Level'].default_value = specular
+        return p
+    m.birch = mapped('Honed birch • satin burnish', 'birch', 'birch', .66, specular=.36)
+    # Tinted face/body textures are authored in sRGB by make_g5_finishes.py,
+    # matching the tested linear PBR tints. Use roughness constants to avoid
+    # pulling narrow concentric UV routes into a copper/birch illusion.
+    def graphite(label,stem,normal_strength,metallic,rough,specular,scale=1.):
+        p=A.pbr('Furn • '+label,ASSETS/f'g5-{stem}-color.png',
+                ASSETS/'g5-tablet-normal.png',normal_strength=normal_strength,scale=scale)
+        bs=p.node_tree.nodes.get('Principled BSDF')
+        bs.inputs['Metallic'].default_value=metallic
+        bs.inputs['Roughness'].default_value=rough
+        bs.inputs['Specular IOR Level'].default_value=specular
+        return p
+    m.glass=graphite('Black micro-shot PC bezel • graphite ceramic','graphite-face',.09,.015,.66,.115,scale=1.6)
+    m.chassis=graphite('Graphite • PC-ABS rear panel','graphite-body',.10,.022,.64,.12)
+    seam=m.pen_seam.node_tree.nodes.get('Principled BSDF')
+    seam.inputs['Base Color'].default_value=(.014,.019,.027,1)
+    seam.inputs['Metallic'].default_value=.12
+    seam.inputs['Roughness'].default_value=.57
+    seam.inputs['Specular IOR Level'].default_value=.15
+    m.alloy = mapped('Anodized aluminum • directional brushing', 'alloy', 'metal', .31, metallic=.81)
+    m.steel = mapped('Blue-black powder coat • folded steel', 'oxide', 'metal', .17, metallic=.36)
+    m.satin = A.mat('Furn • Satin nickel highlight', 'bbbcb9', .30, .84)
+    m.pad.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .22
+    def pressed(label, mapname):
+        return A.pbr('Furn • '+label, ASSETS/f'g5-ply-{mapname}.png',ASSETS/'g5-ply-normal.png',
+                     ASSETS/'g5-ply-rough.png',normal_strength=.36)
+    m.edge = pressed('Birch • long grain', 'long')
+    m.cross = pressed('Birch • end grain', 'cross')
     m.net = A.pbr('Furn • Open suspension weave', ASSETS/'oxblood_suspension.png',
                   ASSETS/'oxblood_relief.png', normal_strength=.52)
     # The cutout is a single continuous cloth surface. Use the same yarn on the
@@ -226,7 +259,8 @@ def _materials():
         nt = textile.node_tree
         bs = nt.nodes.get('Principled BSDF')
         bs.inputs['Roughness'].default_value = .73
-        bs.inputs['Sheen Weight'].default_value = .19
+        bs.inputs['Sheen Weight'].default_value = .26
+        bs.inputs['Specular IOR Level'].default_value = .26
         if textile == m.net:
             color = bs.inputs['Base Color'].links[0].from_node
             # Blender glTF's explicit Math/ROUND recognizer emits MASK 0.5.
@@ -251,7 +285,7 @@ def _desk(m):
     depth = .051
     pitch = depth/17
     soffit = TOP-depth
-    tones = (m.maple, m.cross, m.edge, m.cross, m.maple, m.cross, m.edge, m.cross)
+    tones = (m.edge, m.cross, m.edge, m.cross, m.edge, m.cross, m.edge, m.cross)
     for i in range(17):
         part = _Part()
         half = pitch/2
@@ -260,7 +294,11 @@ def _desk(m):
                    (3.05, 1.13, .009, -half+setback),
                    (3.05, 1.13, .009, half-setback),
                    (3.05-2*setback, 1.13-2*setback, .009-setback, half)]
-        part.mold(ZERO, profile, m.maple if i == 16 else tones[i % 8], steps=4)
+        part.mold(ZERO, profile, m.edge if i == 16 else tones[i % 8], steps=4)
+        # One unbroken but non-identical edge pattern for each pressed leaf.
+        # Keep a continuous surface; layer boundaries remain geometry, not an AO stripe texture.
+        phase=(i*.081113+.024)%1
+        part.uv[:-2] = [[(u*1.72+phase, v) for u, v in face] for face in part.uv[:-2]]
         if i == 16:
             part.slots.append(m.birch)
             part.indices[-1] = len(part.slots)-1
@@ -584,8 +622,14 @@ def _lamp(m):
         shade.box((s*.536, 0, .0003), (.0015, .229, .029), m.zinc, .0006, 0)
         shade.box((0, s*.061, .0197), (.967, .008, .0028), m.alloy, .002, .0008)
     shade.make('LAMP_anodized_panel', head, head_rot)
-    # A visible opal face only. The director owns the actual area source below.
-    opal = A.mat('Furn • Lit opal', 'ffe4b9', .58, emission=1.65)
+    # The tilted analytic key crosses this cover plane. A reflective BRDF makes
+    # its two sides of the plane visibly different in WebGL. Use emitted radiance
+    # only on the visible opal; the actual area light stays exactly where it is.
+    opal = A.mat('Furn • Lit opal', '000000', .58)
+    bs = opal.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Specular IOR Level'].default_value = 0.
+    bs.inputs['Emission Color'].default_value = (*A.rgb('ffe4b9'),1)
+    bs.inputs['Emission Strength'].default_value = 1.34
     panel = _Part()
     panel.box((0, 0, -.0195), (1.058, .198, .003), opal, .006, .001, steps=4)
     diffuser = panel.make('LAMP_full_length_opal', head, head_rot)

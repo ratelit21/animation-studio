@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { blenderPoint, configureDirectorRenderer, loadDirectorWorld, tuneRegistrationWorld, REGISTRATION_PARITY_TUNING } from '/src/director-world.js';
+import { blenderPoint, configureDirectorRenderer, loadDirectorWorld, tuneRegistrationWorld, REGISTRATION_PARITY_TUNING, REGISTRATION_G5_TUNING } from '/src/director-world.js';
 const qs=new URLSearchParams(location.search);
 const type=qs.get('fixture')??'export';
 const root='/.project/evidence/';
@@ -24,7 +24,7 @@ try{
   assert(['export','transfer'].includes(type),'unknown explicit fixture type');
   const mipLightmaps=qs.get('mips')==='1';
   const w=await loadDirectorWorld({mipLightmaps,lightmaps:qs.get('lightmaps')??'lightmap-manifest.json',assetBase,model:qs.get('model')??defaultModel,layout,preparation:qs.get('preparation')??(type==='export'&&!qs.has('assets')?'export-preparation.json':null)});
-  if(qs.has('tuning')) tuneRegistrationWorld(w,qs.get('tuning')==='registration'?REGISTRATION_PARITY_TUNING:JSON.parse(qs.get('tuning')));
+  if(qs.has('tuning')) tuneRegistrationWorld(w,qs.get('tuning')==='registration'?REGISTRATION_PARITY_TUNING:qs.get('tuning')==='registration-g5'?REGISTRATION_G5_TUNING:JSON.parse(qs.get('tuning')));
   const r=new THREE.WebGLRenderer({antialias:type!=='transfer'&&qs.get('aa')!=='0',preserveDrawingBuffer:true});
   r.setPixelRatio(1);
   r.setSize(width,height);
