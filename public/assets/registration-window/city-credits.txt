@@ -1,0 +1,22 @@
+Atelier G7B - locally composed night city (not a single captured location)
+
+Near architecture: Tokyo Five-Storey Apartment Facade Kit,
+Free Game 3D Assets, CC0 1.0.
+https://3d.freegameui.net/models/tokyo-midrise-apartment-kit
+https://3d.freegameui.net/en/terms
+Adapted volumes/position, materials, UV projections and regional exterior lighting.
+
+Genuine near facade image: Chiryu-Danchi-1.jpg, Evelyn-rose, CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Chiryu-Danchi-1.jpg
+Cropped and perspective-adjusted onto selected opaque surfaces.
+
+Middle residence: Japanese Apartment Building, Mint, CC0;
+Ready model; scaled, rotated and relit.
+https://mint.gg/free-3d-models/japanese-apartment-building
+
+Far-layer original night photograph: Illuminated buildings and Tokyo Tower at night,
+Walkerssk / Pixabay 2138168, CC0 1.0; retained from G7 and shown on a distant surface.
+https://commons.wikimedia.org/wiki/File:Illuminated_buildings_and_Tokyo_Tower_at_night_-_Cityscape_in_Minato-ku,_Tokyo_(2017-03_by_Walkerssk_@Pixabay_2138168).jpg
+
+CC0 1.0 terms: https://creativecommons.org/publicdomain/zero/1.0/
+No PASCO or PLATEAU geometry is included in this G7B browser city.

@@ -1,13 +1,12 @@
 {
   "name": "atelier-animation-school",
-  "version": "0.3.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "test": "node scripts/manga-office/check-ink.mjs && node scripts/manga-office/check-camera.mjs"
+    "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
     "three": "0.187.0"

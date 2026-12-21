@@ -1,20 +1,18 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { buildWeather } from './weather.js';
 import { canvasTexture } from './materials.js';
 import { officeMaterials } from './manga-materials.js';
 import layout from './manga-layout.json';
 import { addMangaDressing } from './manga-dressing.js';
-import { fitOfficeProp } from './manga-props.js';
 
+// Metres, Y up. Architecture and Blender export read the same explicit shell pieces.
 export async function buildRoom(scene,renderer){
   let manifest={};
   try{const response=await fetch(`${import.meta.env.BASE_URL}assets/manga-office/office-manifest.json`);if(response.ok&&response.headers.get('content-type')?.includes('json'))manifest=await response.json();}catch{}
-  const M=officeMaterials(manifest.materials), room=new THREE.Group(), targets=[], assets=[];
+  const M=officeMaterials(manifest.materials),room=new THREE.Group(),targets=[],assets=[];
   room.name='MangaOffice';scene.add(room);
   const geometries=new Map();
   function box(name,size,pos,mat=M.oak,parent=room,bevel=.012){
@@ -24,12 +22,8 @@ export async function buildRoom(scene,renderer){
       if(mat===M.oak){
         const uv=geometry.attributes.uv,p=geometry.attributes.position,n=geometry.attributes.normal;
         for(let i=0;i<uv.count;i++){
-          const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));
-          const face=nx>ny&&nx>nz?'x':ny>nz?'y':'z';
-          // Project in metres rather than stretching one image across every object.
-          const u=face==='x'?p.getZ(i):p.getX(i);
-          const v=face==='y'?p.getZ(i):p.getY(i);
-          uv.setXY(i,u/.9+.5,v/1.35+.5);
+          const top=Math.abs(n.getY(i))>.5,along=p.getX(i)/1.8,across=(top?p.getZ(i):p.getY(i))/.65;
+          uv.setXY(i,M.grainVertical?across:along,M.grainVertical?along:across);
         }
       }
       geometries.set(key,geometry);
@@ -37,141 +31,134 @@ export async function buildRoom(scene,renderer){
     const mesh=new THREE.Mesh(geometries.get(key),mat);mesh.name=name;mesh.position.set(...pos);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh;
   }
   function cylinder(name,r1,r2,h,pos,mat=M.black,parent=room){
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,20),mat);m.name=name;m.position.set(...pos);m.castShadow=m.receiveShadow=true;parent.add(m);return m;
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),mat);m.name=name;m.position.set(...pos);m.castShadow=m.receiveShadow=true;parent.add(m);return m;
   }
-  function beam(name,a,b,r=.012,mat=M.metal,parent=room){
+  function beam(name,a,b,r=.012,mat=M.metal,parent=room,r2=r){
     const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),delta=bv.clone().sub(av);
-    const m=cylinder(name,r,r,delta.length(),av.add(bv).multiplyScalar(.5).toArray(),mat,parent);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return m;
+    const m=cylinder(name,r2,r,delta.length(),av.add(bv).multiplyScalar(.5).toArray(),mat,parent);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return m;
   }
   function plane(name,w,h,pos,mat,parent=room){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.name=name;m.position.set(...pos);parent.add(m);return m;}
   function action(object,kind){object.traverse(m=>{if(m.isMesh){m.userData.action=kind;if(kind==='enter'&&object.name==='slot_chair')m.userData.chair=true;targets.push(m);}});}
-  // A single, compact architectural envelope. All surfaces use metres and the same palette.
-  const architecture=new THREE.Group();architecture.name='AfterHoursArchitecture';room.add(architecture);
-  const ceiling=new THREE.MeshStandardMaterial({color:'#c3b9a8',roughness:.88});
-  const graphite=new THREE.MeshStandardMaterial({color:'#252a2b',roughness:.82});
-  const veneer=M.oak.clone();veneer.color.set('#a99a85');
-  const floor=box('Continuous honed concrete',[6.8,.16,6.0],[0,-.08,-.4],M.floor,architecture);
-  const uv=floor.geometry.attributes.uv,p=floor.geometry.attributes.position;
-  for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/6.8+.5,p.getZ(i)/6+.5);
-  box('Left limewash wall',[.16,2.78,6],[-3.4,1.39,-.4],M.wall,architecture);
-  box('Right limewash wall',[.16,2.78,6],[3.4,1.39,-.4],M.wall,architecture);
-  box('Ceiling',[6.8,.12,6],[0,2.84,-.4],ceiling,architecture);
-  // One continuous window, not a photograph wrapped around a corner.
-  box('Window base',[6.8,.48,.20],[0,.24,-3.4],graphite,architecture);
-  box('Window header',[6.8,.22,.24],[0,2.67,-3.4],graphite,architecture);
-  box('Oak window sill',[6.8,.05,.31],[0,.48,-3.33],M.oak,architecture);
-  for(const x of [-3.34,-1.7,0,1.7,3.34])box('Anodized window mullion',[.045,2.1,.08],[x,1.54,-3.39],M.black,architecture,.004);
-  for(const y of [.51,2.56])box('Window horizontal frame',[6.8,.045,.085],[0,y,-3.39],M.black,architecture,.004);
-  for(const x of [-3.31,3.31])box('Shadow-gap skirting',[.045,.075,6],[x,.049,-.4],graphite,architecture);
-  // Material continuity: dark oak wall lining with quiet, narrow shadow joints.
-  for(let i=0;i<9;i++){
-    const z=-3.07+i*.63;
-    box('Right lower veneer panel',[.06,.87,.618],[3.29,.49,z],veneer,architecture,.003);
-  }
-  box('Right panel cap',[.095,.035,5.75],[3.28,.94,-.4],M.oak,architecture,.004);
-  // Door behind the fixed entrance camera. A complete room rather than an open stage.
-  box('Front left return',[.48,2.78,.16],[-3.16,1.39,2.60],M.wall,architecture);
-  box('Front right return',[4.96,2.78,.16],[.92,1.39,2.60],M.wall,architecture);
-  box('Front door header',[1.36,.40,.16],[-2.24,2.58,2.60],M.wall,architecture);
-  for(const x of [-2.94,-1.54])box('Dark entry jamb',[.075,2.38,.22],[x,1.19,2.58],M.black,architecture,.003);
-  box('Dark entry head',[1.45,.07,.22],[-2.24,2.37,2.58],M.black,architecture,.003);
-  box('Floor threshold',[1.38,.012,.22],[-2.24,.006,2.6],M.metal,architecture,.001);
 
-  // Built-in shelf: three curated book groups, open negative spaces, recessed backs.
-  box('Shelf back',[.07,2.5,2.65],[-3.17,1.31,-1.65],M.oak);
-  for(const z of [-3,-.3])box('Shelf cheek',[.56,2.65,.055],[-2.91,1.29,z]);
-  for(const y of [.13,.72,1.36,2.02,2.55])box('Shelf',[.59,.055,2.75],[-2.9,y,-1.65]);
-  const shelfGlow=new THREE.MeshStandardMaterial({color:'#f9e3bf',emissive:'#ffbc74',emissiveIntensity:1.9});
-  for(const y of [1.32,1.98,2.51])box('Recessed shelf light',[.012,.01,2.49],[-2.64,y,-1.65],shelfGlow,room,.002).castShadow=false;
-  const colors=['#c7c1af','#566976','#ad6653','#293c44','#c5a77f','#59665b'];
-  function book(name,size,pos,color,rotation=0){
-    const g=new THREE.Group();g.name=name;g.position.set(...pos);g.rotation.y=rotation;room.add(g);
-    const cover=new THREE.MeshStandardMaterial({color,roughness:.87});
-    box('Pages',size,[0,0,0],M.paper,g,.002);
-    for(const dy of [-size[1]/2,size[1]/2])box('Cloth cover',[size[0]+.012,.006,size[2]+.012],[0,dy,0],cover,g,.001);
-    box('Spine',[.012,size[1],size[2]],[-size[0]/2,0,0],cover,g,.001);return g;
-  }
-  for(let group=0;group<3;group++)for(let i=0;i<7;i++){
-    const height=.28+(i%3)*.035,z=-2.83+i*.115;
-    const spine=canvasTexture(64,256,c=>{c.fillStyle=colors[(i+group)%6];c.fillRect(0,0,64,256);c.fillStyle='#e6dfcc';c.font='15px sans-serif';c.fillText(String(group+1).padStart(2,'0'),10,32);c.save();c.translate(40,64);c.rotate(Math.PI/2);c.fillText(['LAYOUT','ANIMATION','INK / VOL.'][group],0,0);c.restore();});
-    box('Artbook',[.35,height,.083],[-2.76,.75+group*.65+height/2,z],new THREE.MeshStandardMaterial({map:spine,roughness:.9}));
-  }
-  for(let i=0;i<3;i++)book('Oversize folio',[.35,.045,.53],[-2.76,2.1+i*.054,-.74],colors[i],.02*i);
-  // Cabinet stays against the same built-in wall, not against the glazing.
-  box('Low cabinet',[.50,.64,1.32],[-3.0,.34,.50]);
-  for(const z of [.19,.81]){box('Cabinet front',[.025,.52,.59],[-2.735,.36,z],M.oak);box('Inset pull',[.025,.015,.15],[-2.71,.52,z],M.black);}
-
-  // Main oak desk: real edge radii and a deep pedestal instead of scaled template furniture.
-  const desk=box('Desk top',[2.85,.075,1.15],[1.55,.7925,-1.85],M.desktop);action(desk,'enter');
-  for(const x of [.28,2.82])box('Desk leg',[.055,.75,.9],[x,.375,-1.85],M.metal);
-  box('Desk pedestal',[.54,.66,.85],[2.43,.34,-1.91]);
-  for(let i=0;i<3;i++){box('Drawer',[.49,.195,.026],[2.43,.15+i*.207,-1.467]);box('Pull',[.16,.012,.018],[2.43,.21+i*.207,-1.448],M.black);}
-  box('Tablet stand',[.49,.035,.3],[1.55,.852,-1.57],M.black);
-  beam('Tablet support',[1.55,.86,-1.64],[1.55,1.05,-1.71],.022);
-  // Two real displays: a foreground editing monitor and a small workstation in depth.
-  function monitor(x,y,z,scale=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);room.add(g);box('Monitor foot',[.35,.025,.22],[0,.012,0],M.black,g);box('Monitor arm',[.038,.3,.04],[0,.15,-.04],M.metal,g);box('Monitor bezel',[.84,.5,.035],[0,.49,-.04],M.black,g);plane('Sequence monitor',.79,.445,[0,.49,-.019],M.screen,g);}
-  monitor(.68,.835,-2.12);
-  // The secondary workstation has been removed. The pen display is the hero.
-  const keyboard=box('Keyboard',[.58,.018,.17],[.68,.845,-1.65],M.black);
-  for(let i=0;i<12;i++)for(let j=0;j<4;j++)box('Keycap',[.034,.009,.027],[.43+i*.043,.859,-1.71+j*.035],M.metal);
-  // Original process print: abstract thumbnails, never the tablet illustration.
-  const storyboard=canvasTexture(512,320,(c,w,h)=>{c.fillStyle='#d9d4c6';c.fillRect(0,0,w,h);c.fillStyle='#37454e';c.font='14px sans-serif';c.fillText('SEQUENCE 04 / TIMING STUDY',24,28);for(let i=0;i<6;i++){const x=24+(i%3)*161,y=50+Math.floor(i/3)*130;c.strokeStyle='#68757a';c.strokeRect(x,y,145,95);c.beginPath();c.moveTo(x+10,y+75);c.lineTo(x+70,y+20+i*3);c.lineTo(x+132,y+74);c.stroke();}});
-  const print=plane('Printed storyboard',.48,.3,[2.42,.84,-1.61],new THREE.MeshStandardMaterial({map:storyboard,roughness:1}));print.rotation.x=-Math.PI/2;print.rotation.z=.13;
-  for(let i=0;i<3;i++)book('Desk artbook',[.33,.025,.44],[.35,.858+i*.033,-1.77],colors[i],-.08+i*.04);
-  const cup=cylinder('Pen cup',.045,.039,.1,[2.75,.89,-1.62],M.pot);
-  for(let i=0;i<5;i++)beam('Drawing pen',[2.73+i*.01,.87,-1.62],[2.72+i*.015,1.065+(i%2)*.025,-1.62],.0035,i%2?M.black:M.oak);
-  cylinder('Ceramic coffee',.05,.045,.085,[.31,.88,-1.37],M.pot);
-  cylinder('Coffee surface',.044,.044,.002,[.31,.925,-1.37],new THREE.MeshStandardMaterial({color:'#30261e',roughness:.28}));
-  for(const [kind,x,z,w,h] of [['program',.7,-1.4,.25,.34],['contacts',2.45,-1.35,.22,.16]]){
-    const tex=canvasTexture(256,320,(c,ww,hh)=>{c.fillStyle=kind==='program'?'#bcc8c3':'#d7cdb5';c.fillRect(0,0,ww,hh);c.fillStyle='#25383f';c.font='21px sans-serif';c.fillText(kind==='program'?'ПРОГРАММА':'КОНТАКТЫ',16,46);for(let i=0;i<5;i++)c.fillRect(16,87+i*32,ww-48-i*15,3);});
-    const doc=plane(kind,w,h,[x,.841,z],new THREE.MeshStandardMaterial({map:tex,roughness:.9}));doc.rotation.x=-Math.PI/2;action(doc,kind);
-  }
-  // Named prop slots use metres, Y-up, feet on the floor/base. Fallbacks remain until a valid GLB arrives.
-  const slots={};
-  for(const [name,spec] of Object.entries(layout.slots)){const g=new THREE.Group();g.name='slot_'+name;g.position.set(...spec.position);g.rotation.y=spec.yaw;room.add(g);slots[name]=g;}
-  const chair=slots.chair;
-  cylinder('Gas lift',.03,.04,.42,[0,.25,0],M.metal,chair);
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;beam('Star base',[0,.12,0],[Math.cos(a)*.34,.08,Math.sin(a)*.34],.022,M.metal,chair);cylinder('Caster',.044,.044,.045,[Math.cos(a)*.34,.055,Math.sin(a)*.34],M.black,chair).rotation.z=Math.PI/2;}
-  box('Seat',[.52,.085,.5],[0,.49,0],M.cloth,chair,.04);
-  const back=box('Ergonomic back',[.48,.57,.065],[0,.84,.225],M.cloth,chair,.04);back.rotation.x=-.12;
-  for(const x of [-.3,.3]){beam('Arm upright',[x,.47,.1],[x,.69,.08],.015,M.black,chair);box('Arm pad',[.065,.035,.3],[x,.7,0],M.black,chair);}
-  const lamp=slots.lamp;cylinder('Lamp base',.105,.12,.028,[0,.014,0],M.black,lamp);
-  beam('Lamp link A',[0,.025,0],[.1,.38,-.1],.012,M.black,lamp);beam('Lamp link B',[.1,.38,-.1],[-.27,.64,.04],.012,M.black,lamp);
-  cylinder('Lamp shade',.055,.13,.115,[-.27,.6,.04],M.black,lamp);
-  const emitter=new THREE.MeshStandardMaterial({color:'#fff1d2',emissive:'#ffcd8b',emissiveIntensity:2});cylinder('Lamp diffuser',.118,.118,.004,[-.27,.54,.04],emitter,lamp);
-  const plant=slots.plant;cylinder('Planter',.24,.19,.43,[0,.215,0],M.pot,plant);
-  const leafGeo=new THREE.SphereGeometry(1,12,8);
-  for(let i=0;i<19;i++){const a=i*2.3999,h=.72+(i%7)*.18,r=.23+(i%4)*.12,tip=[Math.cos(a)*r,h,Math.sin(a)*r];beam('Plant stem',[0,.38,0],tip,.007,M.leaf,plant);const leaf=new THREE.Mesh(leafGeo,M.leaf);leaf.position.set(...tip);leaf.scale.set(.12,.29,.026);leaf.rotation.set(.3,a,.45*Math.sin(a));leaf.castShadow=true;plant.add(leaf);}
-  action(chair,'enter');
-  // Manifest opt-in avoids 404s and ambiguous unlicensed files; optional shell and props load independently.
-  try{
-    if(manifest.schema){
-      const loader=new GLTFLoader();
-      const ktx2=new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}assets/manga-office/basis/`).detectSupport(renderer);
-      loader.setKTX2Loader(ktx2);loader.setMeshoptDecoder(MeshoptDecoder);
-      for(const name of ['chair','lamp','plant']){
-        const spec=manifest[name];if(!spec?.file)continue;
-        if(name!=='shell'&&(!spec.license||!spec.source)){assets.push({name,status:'skipped: license/source missing'});continue;}
-        try{
-          const gltf=await loader.loadAsync(`${import.meta.env.BASE_URL}assets/manga-office/${spec.file}`);
-          const model=gltf.scene;model.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true;});
-          // Original CC0 props are fitted to their named, physical slots.
-          if(!spec.normalized){
-            const normalized=fitOfficeProp(model,layout.slots[name]);
-            const slot=slots[name],pot=name==='plant'?slot.getObjectByName('Planter'):null;
-            slot.clear();slot.add(normalized);if(pot)slot.add(pot);if(name==='chair')action(slot,'enter');
-          }else{const slot=slots[name];slot.clear();slot.add(model);if(name==='chair')action(slot,'enter');}
-          assets.push({name,status:'loaded',...spec});
-        }catch(error){assets.push({name,status:'fallback',reason:String(error)});}
-      }
-      ktx2.dispose();
+  const architecture=new THREE.Group();architecture.name='SoloCompactFallback';room.add(architecture);
+  for(const piece of layout.shell){
+    const mesh=box(piece.name,piece.size,piece.position,M[piece.material],architecture,piece.bevel);
+    if(piece.material==='floor'){
+      const uv=mesh.geometry.attributes.uv,p=mesh.geometry.attributes.position;
+      for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/piece.size[0]+.5,p.getZ(i)/piece.size[2]+.5);
     }
-  }catch(error){assets.push({name:'manifest',status:'procedural fallback'});}
+  }
+  // Fixed filename deliberately bypasses the legacy manifest shell/lamp/plant.
+  // Replacement is atomic: fallback stays visible unless geometry AND layout match.
+  try{
+    const gltf=await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/manga-office/solo-shell.glb`);
+    const root=gltf.scene.getObjectByName('SoloCompactShell');
+    const authored=JSON.parse(root?.userData.layout??'null');
+    gltf.scene.updateMatrixWorld(true);
+    const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<.00001);
+    if(!root||root.userData.soloShellRevision!==layout.shellRevision||!authored||!same(authored.size,layout.size)||!same(Object.values(authored.window),Object.values(layout.window))||!same(Object.values(authored.door),Object.values(layout.door))||authored.shell.length!==layout.shell.length)throw Error('Compact shell metadata does not match layout');
+    for(const piece of layout.shell){
+      const actual=authored.shell.find(p=>p.name===piece.name);
+      // GLTFLoader sanitizes node names; original author names survive in extras.
+      let mesh;root.traverse(node=>{if(node.isMesh&&(node.userData.name===piece.name||node.name===piece.name))mesh=node;});
+      if(!actual||!mesh?.isMesh||!same(actual.size,piece.size)||!same(actual.position,piece.position)||actual.material!==piece.material)throw Error(`Compact shell mismatch: ${piece.name}`);
+      const bounds=new THREE.Box3().setFromObject(mesh);
+      if(!same(bounds.getSize(new THREE.Vector3()).toArray(),piece.size)||!same(bounds.getCenter(new THREE.Vector3()).toArray(),piece.position))throw Error(`Compact shell geometry differs: ${piece.name}`);
+      // Share the runtime PBR palette; the GLB also embeds its standalone PBR maps.
+      mesh.material=M[piece.material];mesh.castShadow=mesh.receiveShadow=true;
+    }
+    room.add(gltf.scene);architecture.visible=false;
+    assets.push({name:'shell',file:'solo-shell.glb',status:'loaded',revision:layout.shellRevision});
+  }catch(error){assets.push({name:'shell',file:'solo-shell.glb',status:'procedural fallback',reason:String(error)});}
+
+  const [dx,,dz]=layout.desk;
+  const desk=box('Single dark oak worktop',layout.deskSize,[dx,.7925,dz],M.desktop);action(desk,'enter');
+  for(const x of [-.9,2.59]){
+    box('Desk end frame',[.045,.75,1.08],[x,.375,dz],M.black);
+    box('Desk foot',[.18,.025,1.12],[x,.015,dz],M.black);
+  }
+  box('Desk rear stretcher',[3.5,.075,.05],[dx,.57,dz-.48],M.black);
+  box('Desk pedestal',[.48,.65,.78],[2.43,.335,-2.03]);
+  for(let i=0;i<3;i++){box('Drawer',[.44,.19,.023],[2.43,.15+i*.205,-1.628]);box('Recessed drawer pull',[.15,.009,.012],[2.43,.2+i*.205,-1.611],M.black);}
+  box('Tablet stand',[.49,.035,.3],[layout.tablet[0],.852,-1.57],M.black);
+  beam('Tablet support',[1.55,.86,-1.64],[1.55,1.05,-1.71],.022);
+
+  // One low auxiliary monitor. The pen display remains the main, larger silhouette.
+  const monitor=new THREE.Group();monitor.name='Single auxiliary monitor';monitor.position.set(.35,.835,-2.16);room.add(monitor);
+  box('Monitor foot',[.30,.022,.20],[0,.011,0],M.black,monitor);
+  box('Monitor arm',[.035,.16,.035],[0,.08,-.04],M.metal,monitor);
+  box('Monitor bezel',[.72,.405,.035],[0,.337,-.04],M.black,monitor);
+  plane('Sequence monitor',.675,.36,[0,.337,-.021],M.screen,monitor);
+  box('Keyboard',[.56,.017,.155],[.35,.845,-1.76],M.black);
+  for(let i=0;i<11;i++)for(let j=0;j<4;j++)box('Keycap',[.033,.007,.024],[.115+i*.045,.856,-1.813+j*.033],M.metal,room,.002);
+
+  const colors=['#8b7760','#413e38','#666c62','#9a8b73','#46525a'];
+  for(let i=0;i<5;i++){
+    const h=.29+(i%3)*.035,x=-.87+i*.09;
+    const spine=canvasTexture(64,256,c=>{c.fillStyle=colors[i];c.fillRect(0,0,64,256);c.fillStyle='#cec2a7';c.font='15px sans-serif';c.fillText(String(i+1).padStart(2,'0'),12,35);c.save();c.translate(41,63);c.rotate(Math.PI/2);c.fillText(['LAYOUT','INK','SEQUENCE','DRAWING','TOKYO'][i],0,0);c.restore();});
+    const cover=new THREE.MeshStandardMaterial({color:colors[i],roughness:.89});
+    box('Five books / pages',[.065,h,.24],[x,.835+h/2,-2.13],M.paper);
+    for(const side of [-1,1])box('Five books / cloth cover',[.005,h+.01,.25],[x+side*.035,.835+h/2,-2.13],cover);
+    box('Five books / printed spine',[.072,h,.006],[x,.835+h/2,-2.004],new THREE.MeshStandardMaterial({map:spine,roughness:.9}));
+  }
+  const artbookTexture=canvasTexture(768,512,(c,w,h)=>{
+    c.fillStyle='#c9beaa';c.fillRect(0,0,w,h);c.strokeStyle='#514b42';c.lineWidth=2;
+    for(let page=0;page<2;page++)for(let i=0;i<3;i++){
+      const x=28+page*384,y=32+i*151;c.strokeRect(x,y,325,132);c.beginPath();c.moveTo(x+8,y+108);c.lineTo(x+107,y+30);c.lineTo(x+215,y+91);c.lineTo(x+310,y+66);c.stroke();
+      c.beginPath();c.arc(x+160,y+61,19,0,Math.PI*2);c.moveTo(x+160,y+80);c.lineTo(x+145,y+119);c.stroke();
+    }
+    c.fillStyle='#6f6250';c.fillRect(382,0,4,h);
+  });
+  box('Open artbook / dark cloth cover',[.65,.018,.43],[-.18,.845,-1.55],M.black);
+  for(const side of [-1,1]){
+    const page=plane('Open artbook / manga studies',.316,.414,[-.18+side*.16,.86,-1.55],new THREE.MeshStandardMaterial({map:artbookTexture.clone(),roughness:1}));
+    page.material.map.repeat.set(.5,1);page.material.map.offset.x=side<0?0:.5;page.material.map.needsUpdate=true;
+    page.rotation.x=-Math.PI/2;page.rotation.y=side*.035;
+  }
+  cylinder('Ceramic coffee',.048,.043,.085,[.31,.88,-1.37],M.pot);
+  cylinder('Coffee surface',.042,.042,.002,[.31,.925,-1.37],new THREE.MeshStandardMaterial({color:'#30261e',roughness:.28}));
+  cylinder('Pen cup',.038,.033,.09,[2.60,.88,-1.73],M.black);
+  for(let i=0;i<4;i++)beam('Drawing pen',[2.58+i*.009,.87,-1.73],[2.565+i*.018,1.035+(i%2)*.025,-1.73],.003,i%2?M.black:M.oak);
+  for(const [kind,spec] of Object.entries(layout.documents)){
+    const tex=canvasTexture(256,320,(c,w,h)=>{c.fillStyle=kind==='program'?'#bcc8c3':'#d7cdb5';c.fillRect(0,0,w,h);c.fillStyle='#25383f';c.font='21px sans-serif';c.fillText(kind==='program'?'ПРОГРАММА':'КОНТАКТЫ',16,46);for(let i=0;i<5;i++)c.fillRect(16,87+i*32,w-48-i*15,3);});
+    const doc=plane(kind,...spec.size,spec.position,new THREE.MeshStandardMaterial({map:tex,roughness:.9}));doc.rotation.x=-Math.PI/2;action(doc,kind);
+  }
+
+  const chair=new THREE.Group();chair.name='slot_chair';chair.position.set(...layout.slots.chair.position);chair.rotation.y=layout.slots.chair.yaw;room.add(chair);
+  cylinder('Chair gas lift',.026,.035,.39,[0,.25,0],M.metal,chair);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;beam('Chair star base',[0,.12,0],[Math.cos(a)*.3,.07,Math.sin(a)*.3],.019,M.black,chair);cylinder('Chair caster',.033,.033,.04,[Math.cos(a)*.3,.04,Math.sin(a)*.3],M.black,chair).rotation.z=Math.PI/2;}
+  box('Chair upholstered seat',[.48,.075,.45],[0,.47,0],M.cloth,chair,.035);
+  beam('Chair back support',[0,.43,.15],[0,.80,.23],.022,M.black,chair);
+  const back=box('Chair low upholstered back',[.45,.40,.065],[0,.84,.225],M.cloth,chair,.035);back.rotation.x=-.1;
+  action(chair,'enter');
+
+  // Original charcoal/brass task lamp. Two tapered links and an open spun shade.
+  const lamp=new THREE.Group();lamp.name='Original articulated task lamp';lamp.position.set(...layout.slots.lamp.position);room.add(lamp);
+  const brass=new THREE.MeshStandardMaterial({color:'#8c7147',roughness:.39,metalness:.78});
+  cylinder('Lamp / weighted cast base',.108,.12,.038,[0,.019,0],M.black,lamp);
+  cylinder('Lamp / brass base collar',.032,.04,.018,[0,.047,0],brass,lamp);
+  const elbow=layout.lamp.elbow,head=layout.lamp.head;
+  beam('Lamp / tapered lower link',[0,.05,0],elbow,.019,M.black,lamp,.013);
+  beam('Lamp / tapered upper link',elbow,head,.016,M.black,lamp,.011);
+  for(const p of [[0,.057,0],elbow,head]){const joint=cylinder('Lamp / brass hinge',.026,.026,.043,p,brass,lamp);joint.rotation.z=Math.PI/2;}
+  const shade=new THREE.Group();shade.name='Lamp / open spun metal shade';shade.position.set(...head);
+  const direction=new THREE.Vector3(...layout.lamp.direction).normalize();shade.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),direction);lamp.add(shade);
+  const profile=[[.052,.075],[.061,.061],[.079,.02],[.113,-.055],[.13,-.08],[.127,-.085],[.109,-.055],[.074,.02],[.049,.061]].map(p=>new THREE.Vector2(...p));
+  const shadeMaterial=M.black.clone();shadeMaterial.side=THREE.DoubleSide;
+  const metalShade=new THREE.Mesh(new THREE.LatheGeometry(profile,48),shadeMaterial);metalShade.name='Lamp / hollow conical shell, 4mm rolled lip';metalShade.castShadow=metalShade.receiveShadow=true;shade.add(metalShade);
+  const linerMaterial=new THREE.MeshStandardMaterial({color:'#c7b995',roughness:.55,metalness:.25,side:THREE.DoubleSide});
+  const liner=new THREE.Mesh(new THREE.LatheGeometry([[.048,.059],[.073,.018],[.108,-.055],[.125,-.080]].map(p=>new THREE.Vector2(...p)),48),linerMaterial);liner.name='Lamp / warm reflector interior';shade.add(liner);
+  const emitter=new THREE.Mesh(new THREE.SphereGeometry(.027,20,12),new THREE.MeshStandardMaterial({color:'#fff1d2',emissive:'#ffce8b',emissiveIntensity:3}));
+  emitter.name='Lamp / luminous bulb INSIDE mouth';emitter.position.set(...layout.lamp.sourceLocal);shade.add(emitter);
+  room.updateMatrixWorld(true);
+  const source=shade.localToWorld(new THREE.Vector3(...layout.lamp.sourceLocal));
+  const lampLight=new THREE.SpotLight('#ffd29a',13,3.2,.64,.78,2);lampLight.name='Task lamp / source inside reflector';lampLight.position.copy(source);
+  // Optical axis and physical shade use the same direction. No detached light point.
+  lampLight.target.position.copy(source).add(direction);lampLight.castShadow=true;lampLight.shadow.mapSize.set(1024,1024);lampLight.shadow.camera.near=.04;lampLight.shadow.normalBias=.003;lampLight.shadow.bias=-.00015;lampLight.shadow.radius=3;scene.add(lampLight,lampLight.target);
+  assets.push({name:'lamp',status:'original procedural',source:source.toArray(),direction:direction.toArray()});
   RectAreaLightUniformsLib.init();
-  // Cool window fill and warm, directional task lighting. No second false window.
-  const softbox=new THREE.RectAreaLight('#92b8ec',.95,6.2,1.9);softbox.position.set(0,1.64,-3.22);softbox.lookAt(.8,.85,.7);scene.add(softbox);
-  const lampLight=new THREE.SpotLight('#ffc38b',23,3.4,.74,.85,2);lampLight.position.set(2.4,1.36,-2.09);lampLight.target.position.set(1.7,.78,-1.45);lampLight.castShadow=true;lampLight.shadow.mapSize.set(1024,1024);lampLight.shadow.normalBias=.009;lampLight.shadow.bias=-.00015;scene.add(lampLight,lampLight.target);
+  const softbox=new THREE.RectAreaLight('#9badc5',.68,layout.window.width,layout.window.top-layout.window.bottom);softbox.name='Single window / cool soft fill';softbox.position.set(layout.window.centerX,1.67,layout.window.z+.06);softbox.lookAt(.5,1,1);scene.add(softbox);
   addMangaDressing(room,scene,M);
   const weather=buildWeather(room);
-  return {materials:M,targets:targets.filter(object=>{for(let p=object;p;p=p.parent)if(p===room)return true;return false;}),chair,lampLight,assets,update:weather.update};
+  return {materials:M,targets,chair,lampLight,assets,update:weather.update};
 }

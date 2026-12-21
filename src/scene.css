@@ -1,13 +1,11 @@
-:root { color-scheme: dark; font-family: Georgia, 'Times New Roman', serif; background: #17110e; color: #f3e6d0; }
+:root { color-scheme: dark; font-family: Georgia, 'Times New Roman', serif; background: #15181c; color: #f3e6d0; }
 * { box-sizing: border-box; }
-body { margin: 0; overflow: hidden; }
+body { margin: 0; overflow: hidden; background: #15181c; }
 #atelier { position: fixed; inset: 0; overflow: hidden; }
-#atelier canvas { display: block; width: 100%; height: 100%; touch-action: none; outline-offset: -5px; }
-#atelier::after { content: ''; pointer-events: none; position: absolute; inset: 0; box-shadow: inset 0 0 16vw rgba(11,7,5,.36); }
-#loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 30; background: #21170f; font-size: 20px; font-style: italic; transition: opacity .4s; }
-#loading[hidden] { display: none; }
+#atelier canvas { display: block; width: 100%; height: 100%; touch-action: none; outline-offset: -4px; }
+#atelier canvas:focus { outline: none; }
+#atelier canvas:focus-visible { outline: 2px solid #e8bb84; }
 #drawing-caption { position: absolute; left: 3%; top: 16%; margin: 0; color: #f1d7ae; font-size: clamp(16px,2.1vw,30px); font-style: italic; text-shadow: 0 2px 12px #160e08; pointer-events: none; }
 .scene-error { position: relative; z-index: 40; max-width: 34em; margin: 18vh auto; padding: 28px; background: #2b2017; line-height: 1.6; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (max-width:640px) { #drawing-caption { top: 24%; left: 5%; font-size: 18px; } }
-@media (prefers-reduced-motion: reduce) { #loading { transition: none; } }

@@ -1,0 +1,82 @@
+{
+  "G8_print_colour": [
+    "G8_print_colour"
+  ],
+  "G8_washi_colour": [
+    "G8_washi_colour",
+    "G8_washi_colour.001"
+  ],
+  "G8_print_face": [
+    "G8_print_face"
+  ],
+  "G8_washi_face": [
+    "G8_washi_face",
+    "G8_washi_face.001",
+    "G8_washi_arcs",
+    "G8_washi_arcs.001"
+  ],
+  "G8_print_room": [
+    "G8_print_room",
+    "G8_bound_dailies"
+  ],
+  "G8_washi_room": [
+    "G8_washi_room",
+    "G8_washi_room.001"
+  ],
+  "G8_print_arcs": [
+    "G8_print_arcs"
+  ],
+  "G8_print_keys": [
+    "G8_print_keys"
+  ],
+  "G8_washi_keys": [
+    "G8_washi_keys",
+    "G8_washi_keys.001"
+  ],
+  "G8_Haworthia_ground": [
+    "G8_Haworthia_ground",
+    "G8_Haworthia_dirt",
+    "G8_Haworthia_plant",
+    "G8_Haworthia_pot"
+  ],
+  "G8_folio_pages": [
+    "G8_folio_pages",
+    "G8_folio_pages.001",
+    "G8_folio_pages.002"
+  ],
+  "G8_cloth_3": [
+    "G8_cloth_3",
+    "G8_cloth_9",
+    "G8_cloth_10"
+  ],
+  "G8_graphite_cup_0": [
+    "G8_graphite_cup_0",
+    "G8_graphite_cup_1",
+    "G8_graphite_cup_2",
+    "G8_graphite_cup_3",
+    "G8_lead_pencil_used"
+  ],
+  "G8_Haven_yellow_pad": [
+    "G8_Haven_yellow_pad",
+    "G8_Haven_changes",
+    "G8_Haven_a4_stack"
+  ],
+  "G8_loose_cel": [
+    "G8_loose_cel"
+  ],
+  "G8_Key_12": [
+    "G8_Key_12"
+  ],
+  "G8_retake": [
+    "G8_retake"
+  ],
+  "G8_coaster": [
+    "G8_coaster"
+  ],
+  "G8_stitched_cloth": [
+    "G8_stitched_cloth"
+  ],
+  "G8_location_strip": [
+    "G8_location_strip"
+  ]
+}

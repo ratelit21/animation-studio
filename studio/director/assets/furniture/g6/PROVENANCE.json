@@ -1,0 +1,44 @@
+{
+  "white_plaster_02": {
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/white_plaster_02",
+    "officialFiles": {
+      "Diffuse": {
+        "size": 6464656,
+        "md5": "831d55aa039776cc77b41a8305d37520",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/white_plaster_02/white_plaster_02_diff_1k.png"
+      },
+      "Rough": {
+        "size": 2185125,
+        "md5": "1569e94584ed319ac49e57c23a86c59b",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/white_plaster_02/white_plaster_02_rough_1k.png"
+      },
+      "nor_gl": {
+        "size": 6075625,
+        "md5": "576d036eb85d0887c7613f8d3f5e13df",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/white_plaster_02/white_plaster_02_nor_gl_1k.png"
+      }
+    }
+  },
+  "plywood": {
+    "license": "CC0 1.0",
+    "source": "https://polyhaven.com/a/plywood",
+    "officialFiles": {
+      "Diffuse": {
+        "size": 2040784,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/plywood/plywood_diff_1k.png",
+        "md5": "5e6b57ebd464aaa17fc3c9d733cc14b5"
+      },
+      "Rough": {
+        "size": 719914,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/plywood/plywood_rough_1k.png",
+        "md5": "2795dbfd10ecd2377f8fcc091996ebfd"
+      },
+      "nor_gl": {
+        "size": 1549450,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/plywood/plywood_nor_gl_1k.png",
+        "md5": "6d3ed6894e61733de595a40f68dd1044"
+      }
+    }
+  }
+}

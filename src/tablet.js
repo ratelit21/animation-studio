@@ -1,93 +1,224 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createInkSurface } from './ink-surface.js';
-import { canvasTexture } from './materials.js';
-import layout from './manga-layout.json';
+import { PEN_DISPLAY, EDITOR, DRAW_UV } from './pen-display-geometry.js';
+import { remainingPatch, GUIDE_COMMON, GUIDE_APPLY, GUIDE_RETICLE } from './tablet-guide.js';
 
-export async function buildTablet(scene, materials){
-  const original=await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}assets/manga-office/academy-original.png`);
-  original.colorSpace=THREE.SRGBColorSpace;original.anisotropy=8;
-  const width=768,height=512,artRect={x:224,y:16,w:320,h:480};
-  const artCanvas=document.createElement('canvas');artCanvas.width=width;artCanvas.height=height;
-  const ac=artCanvas.getContext('2d',{willReadFrequently:true});ac.drawImage(original.image,artRect.x,artRect.y,artRect.w,artRect.h);
-  const rgba=ac.getImageData(0,0,width,height).data;
-  const surface=createInkSurface(width,height,Uint8Array.from({length:width*height},(_,i)=>rgba[i*4+3]));
-  const maskCanvas=document.createElement('canvas');maskCanvas.width=width;maskCanvas.height=height;
-  const mc=maskCanvas.getContext('2d'),maskImage=mc.createImageData(width,height);
-  const mask=new THREE.CanvasTexture(maskCanvas);mask.colorSpace=THREE.NoColorSpace;
-  const editor=canvasTexture(width,height,(c,w,h)=>{
-    c.fillStyle='#192127';c.fillRect(0,0,w,h);c.fillStyle='#303c43';c.fillRect(0,0,w,25);c.fillRect(0,h-19,w,19);
-    c.font='12px sans-serif';c.fillStyle='#c9d5d9';c.fillText('STUDIO / ACADEMY    •    INK → COLOR',16,17);c.fillText('1024 × 1536  /  sRGB',16,h-6);
-    c.fillStyle='#10171c';c.fillRect(12,40,130,148);c.fillRect(w-146,40,134,206);
-    c.fillStyle='#a5b2b7';c.fillText('SOFT BRUSH',24,60);c.fillText('LAYERS',w-133,60);
-    for(let i=0;i<5;i++){c.fillStyle=['#a5bac1','#c4a0a5','#8c889f','#bab9a4','#617b73'][i];c.fillRect(24+i*20,80,15,16);c.fillStyle='#60737c';c.fillRect(w-133,84+i*27,104,17);}
-    c.fillStyle='#e3e5e3';c.fillRect(artRect.x,artRect.y,artRect.w,artRect.h);
-  });
-  const group=new THREE.Group();group.position.set(...layout.tablet);group.rotation.x=layout.tabletTilt;scene.add(group);
-  function part(geometry,material,pos){const m=new THREE.Mesh(geometry,material);m.position.set(...pos);m.castShadow=true;group.add(m);return m;}
-  part(new RoundedBoxGeometry(.98,.685,.039,4,.022),materials.black,[0,0,0]);
-  part(new RoundedBoxGeometry(.985,.69,.012,3,.019),materials.metal,[0,0,-.018]);
-  const uniforms={original:{value:original},reveal:{value:mask},editor:{value:editor},motion:{value:0},age:{value:0}};
-  const screenMaterial=new THREE.ShaderMaterial({uniforms,toneMapped:false,
-    vertexShader:'varying vec2 screenUV;void main(){screenUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`
-      varying vec2 screenUV;uniform sampler2D original,reveal,editor;uniform float motion,age;
-      float localDisplacement(vec2 p,vec2 c,vec2 r){vec2 d=(p-c)/r;return pow(max(0.,1.-dot(d,d)),3.);}
-      void main(){
-        vec3 outColor=texture2D(editor,screenUV).rgb;
-        vec2 uv=(screenUV-vec2(${artRect.x/width},${1-(artRect.y+artRect.h)/height}))/vec2(${artRect.w/width},${artRect.h/height});
-        if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.)))){
-          vec2 offset=vec2(0.);
-          // Tapered displacement masks registered on the original trailing hair, away from face and clothing.
-          float hair=localDisplacement(uv,vec2(.335,.708),vec2(.042,.072))+localDisplacement(uv,vec2(.702,.728),vec2(.025,.065));
-          float petals=localDisplacement(uv,vec2(.687,.284),vec2(.022,.025))+localDisplacement(uv,vec2(.749,.403),vec2(.022,.02));
-          offset.x=motion*(hair*.0022*sin(age*1.7)+petals*.0018*sin(age*1.4));
-          offset.y=motion*petals*.0012*sin(age*1.4);
-          vec3 art=texture2D(original,uv+offset).rgb;
-          vec2 stepUV=vec2(1./1024.,1./1536.);
-          float gx=length(texture2D(original,uv+vec2(stepUV.x,0.)).rgb-texture2D(original,uv-vec2(stepUV.x,0.)).rgb);
-          float gy=length(texture2D(original,uv+vec2(0.,stepUV.y)).rgb-texture2D(original,uv-vec2(0.,stepUV.y)).rgb);
-          float ink=clamp((gx+gy)*3.2,0.,.9);
-          vec3 line=mix(vec3(.89,.90,.89),vec3(.11,.14,.17),ink);
-          vec2 painted=texture2D(reveal,screenUV).rg;
-          outColor=mix(outColor,line,painted.r);outColor=mix(outColor,art,painted.g);
-        }
-        gl_FragColor=vec4(outColor,1.);#include <colorspace_fragment>
-      }`.replace(';#include',';\n#include')});
-  const paper=part(new THREE.PlaneGeometry(.86,.86*2/3),screenMaterial,[.012,0,.0205]);paper.userData.action='tablet';
-  // An authored 151 mm professional pen; the origin is the nib tip.
-  const stylus=new THREE.Group();stylus.visible=false;group.add(stylus);
-  const direction=new THREE.Vector3(.37,.54,.75).normalize();
-  stylus.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);
-  const rubber=new THREE.MeshStandardMaterial({color:'#171a1c',roughness:.87});
-  const barrel=new THREE.MeshStandardMaterial({color:'#24292d',roughness:.42,metalness:.18});
-  function penSegment(from,to,r1,r2,material){
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,to-from,24),material);
-    m.position.y=(to+from)/2;m.userData.ignoreHit=true;stylus.add(m);return m;
+function editorTexture(compact=false) {
+  const {width:w,height:h,artRect:a}=EDITOR;
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const c=canvas.getContext('2d');
+  const box=(x,y,W,H,color)=>{c.fillStyle=color;c.fillRect(x,y,W,H);};
+  const text=(s,x,y,color='#afb7b4',weight=400,size=13)=>{
+    c.font=`${weight} ${size}px ui-monospace, Menlo, monospace`;
+    c.fillStyle=color;c.fillText(s,x,y);
+  };
+  box(0,0,w,h,'#252b2c');box(0,0,w,33,'#171c1e');box(0,32,w,1,'#646b66');
+  text('ATELIER  /  REGISTRATION',22,22,'#e1e2d7',600,16);
+  text('SCENE 04     CUT 012     FRAME 001',578,22);
+  text('LINE WORKSPACE',1246,22,'#d7ddd4',500,14);
+  box(0,33,45,734,'#1b2022');box(44,34,1,730,'#555d58');
+  const tools=['+','╱','⌑','◇','↶'];
+  tools.forEach((g,i)=>{const y=53+i*44;if(i===1)box(7,y-4,31,34,'#3f504d');text(g,14,y+18,'#dce2da',500,21);});
+  box(57,42,405,720,'#353a39');box(978,42,450,720,'#353a39');
+  box(a.x-6,a.y-5,a.w+12,a.h+10,'#191e20');box(a.x,a.y,a.w,a.h,'#f4f3eb');
+  // Fine registration crosses are outside the crop; the drawing is never stamped.
+  for(const x of [a.x-14,a.x+a.w+14]) for(const y of [a.y+21,a.y+a.h-21]){
+    box(x-6,y,13,1,'#a86d5f');box(x,y-6,1,13,'#a86d5f');
   }
-  penSegment(0,.006,.0005,.0014,materials.black);  // replaceable nib
-  penSegment(.006,.021,.0014,.0052,barrel);       // tapered nose
-  penSegment(.021,.025,.0052,.0061,materials.metal);
-  penSegment(.025,.079,.0061,.0061,rubber);       // soft grip
-  penSegment(.079,.139,.0061,.0047,barrel);       // taper at rear
-  penSegment(.139,.151,.0047,.0024,barrel);
-  const rocker=new THREE.Mesh(new RoundedBoxGeometry(.004,.020,.0017,3,.00075),materials.metal);
-  rocker.position.set(0,.059,.0061);rocker.userData.ignoreHit=true;stylus.add(rocker);
-  const seam=new THREE.Mesh(new RoundedBoxGeometry(.0036,.00055,.0018,1,.0002),rubber);
-  seam.position.set(0,.059,.0069);seam.userData.ignoreHit=true;stylus.add(seam);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.00615,.0005,8,32),materials.metal);
-  ring.rotation.x=Math.PI/2;ring.position.y=.080;ring.userData.ignoreHit=true;stylus.add(ring);
+  text('SHEET  A.12',86,79,'#dae0d6',600,15);
+  text('INDIVIDUAL REGISTRATION',86,103,'#aeb6ae',400,13);
+  box(87,118,332,1,'#606860');
+  text('1024 × 1536  /  sRGB',86,738,'#aeb6ae',400,13);
+  if(!compact)text('LAYERS',1009,74,'#dce2d8',600,16);
+  for(const [i,t] of ['01  LINE WORK','02  COLOR PASS','⊕   REGISTRATION GUIDE'].entries()){
+    box(1007,88+i*37,382,32,i===0?'#53605a':'#424944');
+    if(!compact)text(t,1020,110+i*37,'#e1e4da',500,14);
+  }
+  if(!compact)text('INK  /  WARM GRAYS',1009,232,'#dae0d6',500,14);
+  ['#35302f','#68625c','#8d8276','#c8b7a3','#e5d7c4'].forEach((v,i)=>box(1009+i*31,242,25,24,v));
+  box(0,768,w,42,'#171c1e');box(0,768,w,1,'#646b66');
+  text('EXPOSURE / FRAME',19,794,'#dce1d7',600,13);
+  for(let i=0;i<24;i++){const x=238+i*48;box(x,775,1,26,'#454e48');if(i%4===0)text(String(i+1).padStart(2,'0'),x+8,791);}
+  box(239,795,39,4,'#a88e72');
+  const texture=new THREE.CanvasTexture(canvas);texture.flipY=false;texture.colorSpace=THREE.SRGBColorSpace;
+  texture.anisotropy=4;return texture;
+}
 
-  for(let i=0;i<5;i++)part(new RoundedBoxGeometry(.016,.029,.006,2,.003),materials.metal,[-.464,.1-i*.05,.022]);
-  part(new THREE.CircleGeometry(.003,10),new THREE.MeshBasicMaterial({color:'#86c8dd'}),[.455,-.307,.022]);
-  let age=0;
-  function flush(){maskImage.data.set(surface.pixels);mc.putImageData(maskImage,0,0);mask.needsUpdate=true;}
-  return {group,paper,
-    stroke(from,to){if(surface.stroke(from,to))flush();},
-    movePen(point){stylus.visible=Boolean(point);if(point)stylus.position.set(.012+(point.x-.5)*.86,(point.y-.5)*.86*2/3,.0215);},
+export async function buildTablet(world) {
+  const papers=world.primitiveOwners.get('GFX_display');
+  if (papers?.length !== 1 || !papers[0].material?.emissiveMap) throw new Error('Missing authored GFX display or UI');
+  const paper=papers[0], material=paper.material;
+  const {width,height,artRect}=EDITOR;
+  const original=await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}assets/manga-office/academy-original.png`);
+  if(original.image.width!==1024 || original.image.height!==1536) throw new Error('Unexpected artwork dimensions');
+  original.colorSpace=THREE.SRGBColorSpace;original.flipY=false;original.needsUpdate=true;
+  const canvas=document.createElement('canvas');canvas.width=artRect.w;canvas.height=artRect.h;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  context.drawImage(original.image,0,0,canvas.width,canvas.height);
+  const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;
+  const artworkAlpha=Uint8Array.from({length:canvas.width*canvas.height},(_,i)=>rgba[4*i+3]);
+  const trace=await new THREE.TextureLoader().loadAsync(new URL('./academy-ink.svg',import.meta.url).href);
+  trace.flipY=false;trace.needsUpdate=true;
+  const surface=createInkSurface(canvas.width,canvas.height,artworkAlpha,{radius:34});
+  const maskImage=context.createImageData(canvas.width,canvas.height);
+  context.clearRect(0,0,canvas.width,canvas.height);
+  const mask=new THREE.CanvasTexture(canvas);mask.flipY=false;mask.generateMipmaps=false;mask.minFilter=THREE.LinearFilter;
+  const narrow=window.matchMedia('(max-width: 700px)');
+  const uiModes=new Map();
+  function currentEditor(){
+    if(!uiModes.has(narrow.matches))uiModes.set(narrow.matches,editorTexture(narrow.matches));
+    return uiModes.get(narrow.matches);
+  }
+  const uniforms={tabletTrace:{value:trace},tabletEditor:{value:currentEditor()},tabletOpen:{value:0},tabletArt:{value:original},tabletMask:{value:mask},tabletHasInk:{value:0},tabletAge:{value:0},tabletMotion:{value:0},tabletGuide:{value:0},tabletPhase:{value:0},tabletTarget:{value:new THREE.Vector4(0,0,0,0)}};
+  const prior=material.onBeforeCompile;
+  const priorKey=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>priorKey+'|g4-lcd-editor-v4';
+  material.onBeforeCompile=function(shader,renderer){
+    prior.call(this,shader,renderer);
+    Object.assign(shader.uniforms,uniforms);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+      uniform sampler2D tabletArt,tabletMask,tabletEditor,tabletTrace;
+      uniform float tabletOpen,tabletHasInk,tabletAge,tabletMotion;
+      float artLum(vec2 uv){return dot(texture2D(tabletArt,uv).rgb,vec3(.2126,.7152,.0722));}
+      float artWeight(vec2 p,vec2 c,vec2 r){vec2 q=(p-c)/r;return pow(max(0.,1.-dot(q,q)),3.);}
+      ${GUIDE_COMMON}
+    `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      if(tabletOpen>.5 || tabletHasInk>.5){
+        totalEmissiveRadiance=emissive*texture2D(tabletEditor,vEmissiveMapUv).rgb;
+        vec2 a=(vEmissiveMapUv-vec2(${artRect.x/width},${artRect.y/height}))/vec2(${artRect.w/width},${artRect.h/height});
+        if(all(greaterThan(a,vec2(0.))) && all(lessThan(a,vec2(1.)))){
+          vec2 stage=texture2D(tabletMask,a).rg;
+          vec3 page=vec3(.91,.90,.88);
+          vec2 px=vec2(1.7/1024.,1.7/1536.);
+          float edge=length(vec2(artLum(a+vec2(px.x,0.))-artLum(a-vec2(px.x,0.)),
+                                 artLum(a+vec2(0.,px.y))-artLum(a-vec2(0.,px.y))));
+          float photoInk=.37*smoothstep(.04,.31,edge);
+          float traced=texture2D(tabletTrace,a).a;
+          vec3 line=mix(page,vec3(.036,.030,.031),max(photoInk,traced*.92));
+          vec3 art=mix(page,line,stage.r);
+          ${GUIDE_APPLY}
+          float strands=artWeight(a,vec2(.335,.292),vec2(.043,.072))+artWeight(a,vec2(.702,.272),vec2(.026,.065));
+          float petals=artWeight(a,vec2(.687,.716),vec2(.022,.025))+artWeight(a,vec2(.749,.597),vec2(.020,.022));
+          vec2 drift=tabletMotion*vec2(strands*.003*sin(tabletAge*1.7)+petals*.0027*sin(tabletAge*1.4),
+                                       petals*.0019*sin(tabletAge*1.4));
+          vec4 pigment=texture2D(tabletArt,a+drift);
+          art=mix(art,mix(page,pigment.rgb,pigment.a),stage.g);
+          ${GUIDE_RETICLE}
+          // Keep the editor page border seamless with its registration marks.
+          vec2 border=min(a,1.-a)*vec2(${artRect.w}.,${artRect.h}.);
+          float compose=smoothstep(1.,4.,min(border.x,border.y));
+          totalEmissiveRadiance=mix(totalEmissiveRadiance,emissive*art,compose);
+        }
+      }`);
+  };
+  material.needsUpdate=true;
+  const {left,right,bottom,top}=DRAW_UV;
+  function logicalUV(hitUv){
+    if (!hitUv)return null;
+    const u=(hitUv.x-left)/(right-left),v=((1-hitUv.y)-bottom)/(top-bottom);
+    if(u< -1e-8||v< -1e-8||u>1+1e-8||v>1+1e-8)return null;
+    return new THREE.Vector2(THREE.MathUtils.clamp(u,0,1),THREE.MathUtils.clamp(v,0,1));
+  }
+  function pointLocal(u,v){
+    const U=THREE.MathUtils.lerp(left,right,u),V=THREE.MathUtils.lerp(bottom,top,v);
+    return new THREE.Vector3((U-.5)*PEN_DISPLAY.width,PEN_DISPLAY.nibGap,(.5-V)*PEN_DISPLAY.height);
+  }
+  const pointWorld=(u,v)=>paper.localToWorld(pointLocal(u,v));
+  const penAnchor=new THREE.Group();penAnchor.visible=false;paper.add(penAnchor);
+  const graphite=new THREE.MeshPhysicalMaterial({color:'#132438',roughness:.57,metalness:.12,specularIntensity:.51,envMapIntensity:.30});
+  const rubber=new THREE.MeshPhysicalMaterial({color:'#111c29',roughness:.89,specularIntensity:.29,envMapIntensity:.25});
+  const nib=new THREE.MeshStandardMaterial({color:'#3c4656',roughness:.55,metalness:.02});
+  const trim=new THREE.MeshStandardMaterial({color:'#566477',roughness:.38,metalness:.51});
+  const axis=new THREE.Vector3(.58,.65,.49).normalize();
+  penAnchor.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis);
+  const component=(geometry,material,x=0,y=0,z=0)=>{
+    const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);
+    mesh.userData.ignoreHit=true;penAnchor.add(mesh);return mesh;
+  };
+  const lathe=(profile,material)=>component(new THREE.LatheGeometry(
+    profile.map(([y,r])=>new THREE.Vector2(r,y)),36),material);
+  // Only the replaceable polymer point occupies the first millimetres.
+  lathe([[0,0],[.00005,.00019],[.003,.00065],[.006,.00102],[.0085,.00111],[.0085,0]],nib);
+  lathe([[.0076,0],[.0076,.00131],[.009,.00148],[.013,.00247],[.018,.00405],
+    [.023,.00508],[.026,.0055],[.028,.00562],[.028,0]],graphite);
+  lathe([[.0255,0],[.0255,.00556],[.0265,.00568],[.0273,.00565],[.0274,0]],trim);
+  const grip=[[.0275,0],[.0275,.00555],[.032,.0058]];
+  // Microscopic circumferential ridges are one mesh, not separate draw calls.
+  for(let i=0;i<24;i++){
+    const y=.033+i*.00138,r=.00582+i*.000016;
+    grip.push([y,r],[y+.00043,r+.00008],[y+.00104,r]);
+  }
+  grip.push([.067,.00624],[.069,.00616],[.069,0]);
+  lathe(grip,rubber);
+  lathe([[.0685,0],[.0685,.00619],[.073,.00628],[.098,.00619],[.116,.00591],
+    [.129,.00538],[.140,.00451],[.147,.00380],[.1511,.00321],[.1514,0]],graphite);
+  lathe([[.1494,0],[.1494,.00342],[.1500,.00341],[.15045,.00335],[.15055,0]],trim);
+  lathe([[.1505,0],[.1505,.00335],[.15155,.00319],[.1524,.00286],[.15292,.00211],[.153,0]],rubber);
+  const keyMat=new THREE.MeshPhysicalMaterial({color:'#3c526b',roughness:.53,metalness:.08,specularIntensity:.58,envMapIntensity:.25});
+  const upper=new THREE.Vector3(0,1,0).applyQuaternion(penAnchor.quaternion.clone().invert());
+  upper.y=0;upper.normalize();
+  const heading=Math.atan2(upper.x,upper.z);
+  for(const [y,length,depth] of [[.0565,.009,.00613],[.0670,.010,.00626]]){
+    const button=component(new RoundedBoxGeometry(.0050,length,.0016,2,.00068),
+      keyMat,upper.x*depth,y,upper.z*depth);button.rotation.y=heading;
+  }
+  let active=false,dirty=false,age=0,pause=0,penPoint=null;
+  function syncGuide(){
+    const working=active&&surface.phase!=='ready';
+    uniforms.tabletGuide.value=working?1:0;
+    uniforms.tabletPhase.value=surface.phase==='color'?1:0;
+    if(working&&surface.progress>=.90){
+      const channel=surface.phase==='outline'?0:1;
+      const patch=remainingPatch(surface.pixels,canvas.width,canvas.height,channel,surface.progress,surface.hint,artworkAlpha);
+      if(patch)uniforms.tabletTarget.value.set(patch.x,patch.y,patch.hw,patch.hh);
+      else uniforms.tabletTarget.value.set(0,0,0,0);
+    }else uniforms.tabletTarget.value.set(0,0,0,0);
+  }
+  function flush(){
+    maskImage.data.set(surface.pixels);context.putImageData(maskImage,0,0);
+    mask.needsUpdate=true;uniforms.tabletHasInk.value=surface.line>0||surface.color>0?1:0;dirty=false;
+    syncGuide();
+  }
+  return {
+    paper, logicalUV, pointWorld,
+    setActive(x){
+      active=Boolean(x);uniforms.tabletOpen.value=active?1:0;
+      if(!active){penAnchor.visible=false;penPoint=null;pause=0;uniforms.tabletMotion.value=0;}
+      syncGuide();
+    },
+    movePen(p){penPoint=active&&p?p:null;penAnchor.visible=Boolean(penPoint);if(penPoint)penAnchor.position.copy(pointLocal(p.x,p.y));},
+    stroke(from,to){
+      if(!active||!from||!to||pause>0)return false;
+      const before=surface.phase;
+      if(surface.stroke(from,to))dirty=true;
+      if(before==='outline'&&surface.phase==='color')pause=.36;
+      return before!==surface.phase;
+    },
     hint:()=>surface.hint(),
-    update(dt,reduced){const ready=surface.phase==='ready';if(ready&&!reduced)age+=dt;else age=0;uniforms.age.value=age;uniforms.motion.value=ready&&!reduced?Math.min(age/1.5,1):0;},
-    reset(){surface.reset();age=0;uniforms.age.value=uniforms.motion.value=0;flush();stylus.visible=false;},
-    get state(){const draw=surface.progress;return {phase:surface.phase,draw,motion:uniforms.motion.value,displayDraw:draw,displayMotion:uniforms.motion.value};}
+    update(dt,reduced=false){
+      const editor=currentEditor();
+      const animate=active&&surface.phase==='ready'&&!reduced;
+      if(animate)age+=dt;
+      const motion=animate?Math.min(age/1.5,1):0;
+      // A change to zero still needs one render to replace the distorted frame.
+      const needsRender=dirty||editor!==uniforms.tabletEditor.value||
+        age!==uniforms.tabletAge.value||motion!==uniforms.tabletMotion.value;
+      uniforms.tabletEditor.value=editor;
+      if(dirty)flush();
+      pause=Math.max(0,pause-dt);
+      uniforms.tabletAge.value=age;
+      uniforms.tabletMotion.value=motion;
+      return needsRender;
+    },
+    reset(){surface.reset();age=pause=0;uniforms.tabletAge.value=uniforms.tabletMotion.value=0;flush();penAnchor.visible=false;penPoint=null;syncGuide();},
+    inspectTip(){
+      if(!penPoint)return null;
+      return {uv:[penPoint.x,penPoint.y],planeGap:penAnchor.position.y,world:paper.localToWorld(penAnchor.position.clone()).toArray()};
+    },
+    get state(){
+      const motion=uniforms.tabletMotion.value;
+      return {phase:surface.phase,draw:surface.progress,line:surface.line,color:surface.color,motion,displayDraw:surface.progress,displayMotion:motion};
+    }
   };
 }

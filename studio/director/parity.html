@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier local neutral G3 diagnostics</title>
+<style>body{margin:0;background:#131821;color:#e4e9f1;font:14px/1.48 monospace}canvas{display:block;max-width:100%;height:auto}pre{white-space:pre-wrap;padding:10px}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<body><main id="viewer"></main><pre id="report" aria-live="polite">Loading explicit local neutral fixture…</pre>
+<script type="module">
+import * as THREE from 'three';
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { blenderPoint, configureDirectorRenderer, loadDirectorWorld, tuneRegistrationWorld, REGISTRATION_PARITY_TUNING, REGISTRATION_G5_TUNING } from '/src/director-world.js';
+const qs=new URLSearchParams(location.search);
+const type=qs.get('fixture')??'export';
+const root='/.project/evidence/';
+const assetBase=qs.get('assets')??(type==='transfer' ? root+'transfer-smoke/verified/' : root+'export-fixture/');
+const defaultModel=type==='transfer'?'fixture.glb':'studio.glb';
+const layout=qs.get('layout')??(type==='export'&&!qs.has('assets')?root+'g3-tooling/neutral-layout.json':null);
+const width=type==='transfer'?352:qs.has('assets')?1280:960,height=type==='transfer'?192:qs.has('assets')?720:540;
+const report=document.querySelector('#report');
+function assert(test,msg){ if(!test) throw new Error(msg); }
+function frame(renderer,scene,camera){renderer.setRenderTarget(null);renderer.render(scene,camera);}
+try{
+  assert(['127.0.0.1','localhost','[::1]'].includes(location.hostname),'diagnostic page is local-only');
+  assert(['export','transfer'].includes(type),'unknown explicit fixture type');
+  const mipLightmaps=qs.get('mips')==='1';
+  const w=await loadDirectorWorld({mipLightmaps,lightmaps:qs.get('lightmaps')??'lightmap-manifest.json',assetBase,model:qs.get('model')??defaultModel,layout,preparation:qs.get('preparation')??(type==='export'&&!qs.has('assets')?'export-preparation.json':null)});
+  if(qs.has('tuning')) tuneRegistrationWorld(w,qs.get('tuning')==='registration'?REGISTRATION_PARITY_TUNING:qs.get('tuning')==='registration-g5'?REGISTRATION_G5_TUNING:JSON.parse(qs.get('tuning')));
+  const r=new THREE.WebGLRenderer({antialias:type!=='transfer'&&qs.get('aa')!=='0',preserveDrawingBuffer:true});
+  r.setPixelRatio(1);
+  r.setSize(width,height);
+  configureDirectorRenderer(r,w);
+  r.setClearColor(0x151b26);
+  document.querySelector('#viewer').append(r.domElement);
+
+  const info={
+    ...w.measurement,outputColorSpace:r.outputColorSpace,toneMapping:r.toneMapping,
+    toneMappingExposure:r.toneMappingExposure,webGL:r.getContext().getParameter(r.getContext().VERSION),
+    nodes:[...w.nodes].map(([id,node])=>({id, name:node.name, parent:node.parent.userData.directorNodeId??null, action:node.userData.action??null})),
+    atlasBindings:[...w.atlasByNode].map(([id,a])=>({
+      id,atlas:a,meshes:w.primitiveOwners.get(id).map(ob=>({
+        name:ob.name,uv0:ob.geometry.attributes.uv.count,uv1:ob.geometry.attributes.uv1.count,
+        material:[ob.material].flat().map(m=>({name:m.name,baseMapChannel:m.map?.channel??null,
+          channel:m.lightMap.channel,flipY:m.lightMap.flipY,colorSpace:m.lightMap.colorSpace,
+          intensity:m.lightMapIntensity,
+          preservedMap:w.gltf.parser.associations.has(m.map)}))
+      }))
+    }))
+  };
+
+  function override(n,label){
+    if(n===undefined) return null;
+    if(!Number.isFinite(n)||n<0||n>25) throw new Error('Bad diagnostic '+label);
+    return n;
+  }
+  const snapshots={
+    analytic:[...w.lights].map(([n,l])=>[n,l,l.intensity]),
+    env:w.scene.environment, envIntensity:w.scene.environmentIntensity, envRotation:w.scene.environmentRotation.y, toneMappingExposure:r.toneMappingExposure
+  };
+
+  let camera;
+  if(type==='export'){
+    camera=w.getCamera(qs.get('camera')??(layout&&!qs.has('assets')?'CAM_neutral':'CAM_entry'),width/height);
+    const horizontal=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*camera.aspect));
+    info.camera={name:camera.name,position:camera.position.toArray(),forward:camera.getWorldDirection(new THREE.Vector3()).toArray(),aspect:camera.aspect,vfov:camera.fov,hfov:horizontal};
+    info.lights=[...w.lights].map(([name,l])=>({name,type:l.type,intensity:l.intensity}));
+    if(!qs.has('assets')){
+      assert(w.nodes.get('STATIC_neutral_Fixture clay.001').name!=='STATIC_neutral_Fixture clay.001','exact glTF-name fallback was not tested');
+      assert(w.nodes.get('GFX_display').parent===w.nodes.get('fixture_pivot'),'lost authored parent');
+      assert(w.sourceObjectsByNode['STATIC_neutral_Fixture clay.001']?.length===2,'lost merged source members');
+      assert(w.nodes.get('HIT_program').userData.action==='program','lost authored semantic extra');
+      assert(w.sections.get('neutral').length===2,'lost group ID');
+      assert(Math.abs(horizontal-48)<1e-8,'horizontal FOV mismatch');
+      assert(camera.position.distanceTo(blenderPoint([0.05,-4.6,2.25]))<1e-8,'Blender axis mapping mismatch');
+      const embedded=w.getCamera('CAM_entry',16/9);
+      info.embeddedCamera={fov:embedded.fov, aspect:embedded.aspect, copiedWorldPosition:embedded.position.toArray()};
+      assert(Math.abs(info.camera.forward[1])>.1,'missing vertical aim');
+    }
+    const sceneSnapshot={
+      material:[...w.primitiveOwners].flatMap(([node,owners])=>owners.flatMap(o=>[o.material].flat().map(m=>({
+        node,name:m.name,roughness:m.roughness,metalness:m.metalness,transmission:m.transmission,
+        opacity:m.opacity, map:!!m.map, normal:!!m.normalMap, baked:!!m.lightMap,
+        emissive:m.emissive?.toArray(),emissiveIntensity:m.emissiveIntensity,
+        color:m.color?.toArray()
+      })))),
+      environment:{width:snapshots.env?.image?.width,height:snapshots.env?.image?.height,intensity:snapshots.envIntensity}
+    };
+    window.directorParityRender=(opts={})=>{
+      const exposure=override(opts.exposure,'exposure');
+      const environment=override(opts.environment,'environment');
+      const light=override(opts.light,'light intensity');
+      const key=override(opts.key,'key intensity');
+      if(opts.yaw!==undefined&&!Number.isFinite(opts.yaw)) throw new Error('Bad diagnostic yaw');
+      r.toneMappingExposure=exposure ?? snapshots.toneMappingExposure;
+      w.scene.environment=(opts.noEnvironment || environment===0) ? null : snapshots.env;
+      w.scene.environmentIntensity=environment ?? snapshots.envIntensity;
+      w.scene.environmentRotation.y=snapshots.envRotation+(opts.yaw?THREE.MathUtils.degToRad(opts.yaw):0);
+      for(const [name,l,x] of snapshots.analytic) l.intensity=x*(light??1)*(name.startsWith('KEY_')?(key??1):1);
+      const c=opts.camera?w.getCamera(opts.camera,width/height):camera;
+      frame(r,w.scene,c);
+      return {drawCalls:r.info.render.calls,tris:r.info.render.triangles,data:r.info.memory, viewport:[width,height],decodedEnv:sceneSnapshot.environment,effectiveEnvironment:w.scene.environmentIntensity,exposure:r.toneMappingExposure};
+    };
+    info.viewport=[width,height];
+    if(qs.has('assets')) info.sceneSnapshot=sceneSnapshot;
+    window.directorParityRender();
+  }else{
+    // Use identical linear diagnostic projection and truth positions as prior neutral smoke.
+    camera=new THREE.OrthographicCamera(-2.2,2.2,2.2*height/width,-2.2*height/width,.01,100);
+    camera.up.set(0,0,-1);camera.position.set(0,5,0);camera.lookAt(0,0,0);
+    const target=new THREE.WebGLRenderTarget(width,height,{type:THREE.UnsignedByteType,colorSpace:THREE.LinearSRGBColorSpace});
+    const beauty=await new EXRLoader().loadAsync(new URL('beauty.exr',new URL(assetBase,location.href)).href);
+    const coords=[[50,50],[100,50],[50,145],[100,145],[245,50],[293,50],[245,145],[293,145]];
+    const truth=coords.map(([x,y])=>THREE.DataUtils.fromHalfFloat(beauty.image.data[(y*width+x)*4]));
+    function values(){
+      r.setRenderTarget(target);r.render(w.scene,camera);
+      const b=new Uint8Array(4);
+      return coords.map(([x,y])=>{r.readRenderTargetPixels(target,x,y,1,1,b);return b[0]/255;});
+    }
+    const atlas=[...w.atlases.values()][0];
+    const baseline=values();
+    atlas.flipY=false;atlas.needsUpdate=true;
+    const inverted=values();
+    atlas.flipY=true;atlas.needsUpdate=true;
+    const ambient=new THREE.AmbientLight(0xffffff,3);
+    w.scene.add(ambient);
+    const duplicateAmbient=values();
+    ambient.removeFromParent();
+
+    RectAreaLightUniformsLib.init();
+    // A real direct source: on baked receivers, the positive delta below must
+    // be specular; the smooth locus changes with roughness, not base diffuse.
+    const reconfigured=new Map();
+    for(const [id] of w.atlasByNode) for(const o of w.primitiveOwners.get(id)) {
+      const m=o.material;
+      if(!reconfigured.has(m)){
+        reconfigured.set(m,{specularIntensity:m.specularIntensity,roughness:m.roughness});
+        // The transfer truth fixture intentionally exports F0=0 and roughness=1.
+        // Enable a controlled specular lobe only for this separate source test.
+        if(m.isMeshPhysicalMaterial) m.specularIntensity=1;
+        m.roughness=.26;
+      }
+    }
+    const realArea=new THREE.RectAreaLight(0xffffff,5,1.0,1.0);
+    realArea.position.set(.62,2,.56); realArea.lookAt(.62,0,.56);
+    w.scene.add(realArea);
+    const withRectSpecular=values();
+    // Counterfactual: restore unpatched materials, preserving exactly the same
+    // EXR and direct light, to demonstrate that normal Three would add more diffuse.
+    const changed=[];
+    for (const [id] of w.atlasByNode) {
+      for (const o of w.primitiveOwners.get(id)) {
+        const original=o.material, unpatched=original.clone();
+        o.material=unpatched;
+        changed.push([o,original,unpatched]);
+      }
+    }
+    const duplicateRectDiffuse=values();
+    for(const [o,original,unpatched] of changed){o.material=original;unpatched.dispose();}
+    realArea.removeFromParent();
+    for(const [material,original] of reconfigured){
+      if(material.isMeshPhysicalMaterial) material.specularIntensity=original.specularIntensity;
+      material.roughness=original.roughness;
+    }
+    function mae(a,b){return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/a.length;}
+    info.transfer={coords,truth,baseline,inverted,duplicateAmbient,withRectSpecular,duplicateRectDiffuse,
+      baselineMAE:mae(baseline,truth),wrongFlipMAE:mae(inverted,truth),
+      ambientDelta:mae(duplicateAmbient,baseline),rectSpecularDelta:mae(withRectSpecular,baseline),
+      rectDuplicateDiffuseDelta:mae(duplicateRectDiffuse,withRectSpecular)};
+    window.directorParityResult=info;
+    assert(info.transfer.baselineMAE<.015,'linear diffuse differs from Blender');
+    assert(info.transfer.wrongFlipMAE>.08,'failed EXR orientation control');
+    assert(info.transfer.ambientDelta<.004,'duplicated ambient diffuse on baked receivers');
+    assert(info.transfer.rectSpecularDelta>.001,'direct rectangle specular did not survive');
+    assert(info.transfer.rectDuplicateDiffuseDelta>.03,'rectangle duplicate-diffuse control failed');
+    assert(info.atlasBindings.every(a=>a.meshes.every(m=>m.material.every(x=>x.channel===1&&x.baseMapChannel===0&&x.preservedMap))),'PBR/UV bindings lost');
+    beauty.dispose();target.dispose();frame(r,w.scene,camera);
+  }
+
+  info.drawCalls=r.info.render.calls;info.tris=r.info.render.triangles;
+  window.directorParityResult=info;
+  report.textContent=JSON.stringify(info,null,2);document.body.dataset.result='pass';
+} catch(error){
+  window.directorParityResult={...window.directorParityResult,error:String(error),stack:error.stack};
+  report.textContent=error.stack;document.body.dataset.result='fail';
+}
+</script>
+</body></html>

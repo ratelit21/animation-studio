@@ -1,0 +1,2647 @@
+{
+  "schema": 1,
+  "sourceObjectsByNode": {
+    "AR_anchor_0": [
+      "AR_anchor_0"
+    ],
+    "AR_anchor_1": [
+      "AR_anchor_1"
+    ],
+    "AR_anchor_2": [
+      "AR_anchor_2"
+    ],
+    "AR_anchor_3": [
+      "AR_anchor_3"
+    ],
+    "AR_base_anodized_-1": [
+      "AR_base_anodized_-1"
+    ],
+    "AR_base_anodized_1": [
+      "AR_base_anodized_1"
+    ],
+    "AR_ceiling_board_0": [
+      "AR_ceiling_board_0"
+    ],
+    "AR_ceiling_board_1": [
+      "AR_ceiling_board_1"
+    ],
+    "AR_ceiling_board_2": [
+      "AR_ceiling_board_2"
+    ],
+    "AR_ceiling_substrate": [
+      "AR_ceiling_substrate"
+    ],
+    "AR_conduit_elbow_0_0": [
+      "AR_conduit_elbow_0_0"
+    ],
+    "AR_conduit_elbow_0_1": [
+      "AR_conduit_elbow_0_1"
+    ],
+    "AR_conduit_elbow_0_2": [
+      "AR_conduit_elbow_0_2"
+    ],
+    "AR_conduit_elbow_0_3": [
+      "AR_conduit_elbow_0_3"
+    ],
+    "AR_conduit_elbow_0_4": [
+      "AR_conduit_elbow_0_4"
+    ],
+    "AR_conduit_elbow_0_5": [
+      "AR_conduit_elbow_0_5"
+    ],
+    "AR_conduit_elbow_0_6": [
+      "AR_conduit_elbow_0_6"
+    ],
+    "AR_conduit_elbow_0_7": [
+      "AR_conduit_elbow_0_7"
+    ],
+    "AR_conduit_elbow_1_0": [
+      "AR_conduit_elbow_1_0"
+    ],
+    "AR_conduit_elbow_1_1": [
+      "AR_conduit_elbow_1_1"
+    ],
+    "AR_conduit_elbow_1_2": [
+      "AR_conduit_elbow_1_2"
+    ],
+    "AR_conduit_elbow_1_3": [
+      "AR_conduit_elbow_1_3"
+    ],
+    "AR_conduit_elbow_1_4": [
+      "AR_conduit_elbow_1_4"
+    ],
+    "AR_conduit_elbow_1_5": [
+      "AR_conduit_elbow_1_5"
+    ],
+    "AR_conduit_elbow_1_6": [
+      "AR_conduit_elbow_1_6"
+    ],
+    "AR_conduit_elbow_1_7": [
+      "AR_conduit_elbow_1_7"
+    ],
+    "AR_entry_blind_wall": [
+      "AR_entry_blind_wall"
+    ],
+    "AR_floor_slab": [
+      "AR_floor_slab"
+    ],
+    "AR_floor_trowel_lift_0": [
+      "AR_floor_trowel_lift_0"
+    ],
+    "AR_floor_trowel_lift_1": [
+      "AR_floor_trowel_lift_1"
+    ],
+    "AR_floor_trowel_lift_2": [
+      "AR_floor_trowel_lift_2"
+    ],
+    "AR_floor_trowel_lift_3": [
+      "AR_floor_trowel_lift_3"
+    ],
+    "AR_form_tie_plug_0": [
+      "AR_form_tie_plug_0"
+    ],
+    "AR_form_tie_plug_1": [
+      "AR_form_tie_plug_1"
+    ],
+    "AR_form_tie_plug_2": [
+      "AR_form_tie_plug_2"
+    ],
+    "AR_form_tie_plug_3": [
+      "AR_form_tie_plug_3"
+    ],
+    "AR_hvac_conduit_0": [
+      "AR_hvac_conduit_0"
+    ],
+    "AR_hvac_conduit_1": [
+      "AR_hvac_conduit_1"
+    ],
+    "AR_hvac_conduit_2": [
+      "AR_hvac_conduit_2"
+    ],
+    "AR_hvac_jamb_-0.225": [
+      "AR_hvac_jamb_-0.225"
+    ],
+    "AR_hvac_jamb_0.215": [
+      "AR_hvac_jamb_0.215"
+    ],
+    "AR_hvac_lip_-0.08": [
+      "AR_hvac_lip_-0.08"
+    ],
+    "AR_hvac_lip_0.068": [
+      "AR_hvac_lip_0.068"
+    ],
+    "AR_hvac_louver_0": [
+      "AR_hvac_louver_0"
+    ],
+    "AR_hvac_louver_1": [
+      "AR_hvac_louver_1"
+    ],
+    "AR_hvac_louver_2": [
+      "AR_hvac_louver_2"
+    ],
+    "AR_hvac_louver_3": [
+      "AR_hvac_louver_3"
+    ],
+    "AR_hvac_louver_4": [
+      "AR_hvac_louver_4"
+    ],
+    "AR_hvac_louver_5": [
+      "AR_hvac_louver_5"
+    ],
+    "AR_hvac_louver_6": [
+      "AR_hvac_louver_6"
+    ],
+    "AR_latch_base": [
+      "AR_latch_base"
+    ],
+    "AR_lateral_tieplug_-1_0": [
+      "AR_lateral_tieplug_-1_0"
+    ],
+    "AR_lateral_tieplug_-1_1": [
+      "AR_lateral_tieplug_-1_1"
+    ],
+    "AR_lateral_tieplug_-1_2": [
+      "AR_lateral_tieplug_-1_2"
+    ],
+    "AR_lateral_tieplug_1_0": [
+      "AR_lateral_tieplug_1_0"
+    ],
+    "AR_lateral_tieplug_1_1": [
+      "AR_lateral_tieplug_1_1"
+    ],
+    "AR_lateral_tieplug_1_2": [
+      "AR_lateral_tieplug_1_2"
+    ],
+    "AR_left_board_0_0": [
+      "AR_left_board_0_0"
+    ],
+    "AR_left_board_0_1": [
+      "AR_left_board_0_1"
+    ],
+    "AR_left_board_1_0": [
+      "AR_left_board_1_0"
+    ],
+    "AR_left_board_1_1": [
+      "AR_left_board_1_1"
+    ],
+    "AR_left_board_2_0": [
+      "AR_left_board_2_0"
+    ],
+    "AR_left_board_2_1": [
+      "AR_left_board_2_1"
+    ],
+    "AR_left_board_3_0": [
+      "AR_left_board_3_0"
+    ],
+    "AR_left_board_3_1": [
+      "AR_left_board_3_1"
+    ],
+    "AR_left_solid_substrate": [
+      "AR_left_solid_substrate"
+    ],
+    "AR_mullion_core_0": [
+      "AR_mullion_core_0"
+    ],
+    "AR_mullion_core_1": [
+      "AR_mullion_core_1"
+    ],
+    "AR_mullion_facing_0": [
+      "AR_mullion_facing_0"
+    ],
+    "AR_mullion_facing_1": [
+      "AR_mullion_facing_1"
+    ],
+    "AR_old_lintel_anchor_plate": [
+      "AR_old_lintel_anchor_plate"
+    ],
+    "AR_pipe_saddle_back_0": [
+      "AR_pipe_saddle_back_0"
+    ],
+    "AR_pipe_saddle_back_1": [
+      "AR_pipe_saddle_back_1"
+    ],
+    "AR_pipe_saddle_back_2": [
+      "AR_pipe_saddle_back_2"
+    ],
+    "AR_pipe_saddle_back_3": [
+      "AR_pipe_saddle_back_3"
+    ],
+    "AR_pipe_saddle_clasp_0": [
+      "AR_pipe_saddle_clasp_0"
+    ],
+    "AR_pipe_saddle_clasp_1": [
+      "AR_pipe_saddle_clasp_1"
+    ],
+    "AR_pipe_saddle_clasp_2": [
+      "AR_pipe_saddle_clasp_2"
+    ],
+    "AR_pipe_saddle_clasp_3": [
+      "AR_pipe_saddle_clasp_3"
+    ],
+    "AR_portal_exposed_strip_left": [
+      "AR_portal_exposed_strip_left"
+    ],
+    "AR_portal_exposed_strip_right": [
+      "AR_portal_exposed_strip_right"
+    ],
+    "AR_portal_head_guide_1": [
+      "AR_portal_head_guide_1"
+    ],
+    "AR_portal_head_guide_2": [
+      "AR_portal_head_guide_2"
+    ],
+    "AR_portal_head_guide_3": [
+      "AR_portal_head_guide_3"
+    ],
+    "AR_portal_head_rail": [
+      "AR_portal_head_rail"
+    ],
+    "AR_portal_head_rail_fixing_0": [
+      "AR_portal_head_rail_fixing_0"
+    ],
+    "AR_portal_head_rail_fixing_1": [
+      "AR_portal_head_rail_fixing_1"
+    ],
+    "AR_portal_head_rail_fixing_2": [
+      "AR_portal_head_rail_fixing_2"
+    ],
+    "AR_portal_head_rail_fixing_3": [
+      "AR_portal_head_rail_fixing_3"
+    ],
+    "AR_portal_head_rail_fixing_4": [
+      "AR_portal_head_rail_fixing_4"
+    ],
+    "AR_portal_head_rail_fixing_5": [
+      "AR_portal_head_rail_fixing_5"
+    ],
+    "AR_portal_left_partition": [
+      "AR_portal_left_partition"
+    ],
+    "AR_portal_lintel_spandrel": [
+      "AR_portal_lintel_spandrel"
+    ],
+    "AR_portal_outer_left": [
+      "AR_portal_outer_left"
+    ],
+    "AR_portal_outer_right": [
+      "AR_portal_outer_right"
+    ],
+    "AR_portal_right_fixed_return": [
+      "AR_portal_right_fixed_return"
+    ],
+    "AR_portal_right_return_reveal": [
+      "AR_portal_right_return_reveal"
+    ],
+    "AR_portal_stop_on_return": [
+      "AR_portal_stop_on_return"
+    ],
+    "AR_portal_threshold_guide_1": [
+      "AR_portal_threshold_guide_1"
+    ],
+    "AR_portal_threshold_guide_2": [
+      "AR_portal_threshold_guide_2"
+    ],
+    "AR_portal_threshold_guide_3": [
+      "AR_portal_threshold_guide_3"
+    ],
+    "AR_portal_threshold_rail": [
+      "AR_portal_threshold_rail"
+    ],
+    "AR_portal_threshold_rail_fixing_0": [
+      "AR_portal_threshold_rail_fixing_0"
+    ],
+    "AR_portal_threshold_rail_fixing_1": [
+      "AR_portal_threshold_rail_fixing_1"
+    ],
+    "AR_portal_threshold_rail_fixing_2": [
+      "AR_portal_threshold_rail_fixing_2"
+    ],
+    "AR_portal_threshold_rail_fixing_3": [
+      "AR_portal_threshold_rail_fixing_3"
+    ],
+    "AR_portal_threshold_rail_fixing_4": [
+      "AR_portal_threshold_rail_fixing_4"
+    ],
+    "AR_portal_threshold_rail_fixing_5": [
+      "AR_portal_threshold_rail_fixing_5"
+    ],
+    "AR_right_board_0_0": [
+      "AR_right_board_0_0"
+    ],
+    "AR_right_board_0_1": [
+      "AR_right_board_0_1"
+    ],
+    "AR_right_board_1_0": [
+      "AR_right_board_1_0"
+    ],
+    "AR_right_board_1_1": [
+      "AR_right_board_1_1"
+    ],
+    "AR_right_board_2_0": [
+      "AR_right_board_2_0"
+    ],
+    "AR_right_board_2_1": [
+      "AR_right_board_2_1"
+    ],
+    "AR_right_board_3_0": [
+      "AR_right_board_3_0"
+    ],
+    "AR_right_board_3_1": [
+      "AR_right_board_3_1"
+    ],
+    "AR_right_solid_substrate": [
+      "AR_right_solid_substrate"
+    ],
+    "AR_sill_concrete_cut": [
+      "AR_sill_concrete_cut"
+    ],
+    "AR_sill_undercut_nose": [
+      "AR_sill_undercut_nose"
+    ],
+    "AR_sill_wall_skirt": [
+      "AR_sill_wall_skirt"
+    ],
+    "AR_slider_cold_fluted_glass": [
+      "AR_slider_cold_fluted_glass"
+    ],
+    "AR_slider_far_brushed_face": [
+      "AR_slider_far_brushed_face"
+    ],
+    "AR_slider_far_core": [
+      "AR_slider_far_core"
+    ],
+    "AR_slider_far_inside_lip": [
+      "AR_slider_far_inside_lip"
+    ],
+    "AR_slider_foot_cover": [
+      "AR_slider_foot_cover"
+    ],
+    "AR_slider_foot_section": [
+      "AR_slider_foot_section"
+    ],
+    "AR_slider_near_brushed_face": [
+      "AR_slider_near_brushed_face"
+    ],
+    "AR_slider_near_core": [
+      "AR_slider_near_core"
+    ],
+    "AR_slider_near_inside_lip": [
+      "AR_slider_near_inside_lip"
+    ],
+    "AR_slider_pull_bottom_bead": [
+      "AR_slider_pull_bottom_bead"
+    ],
+    "AR_slider_pull_inner_bead": [
+      "AR_slider_pull_inner_bead"
+    ],
+    "AR_slider_pull_outer_bead": [
+      "AR_slider_pull_outer_bead"
+    ],
+    "AR_slider_pull_spine": [
+      "AR_slider_pull_spine"
+    ],
+    "AR_slider_pull_top_bead": [
+      "AR_slider_pull_top_bead"
+    ],
+    "AR_slider_top_cover": [
+      "AR_slider_top_cover"
+    ],
+    "AR_slider_top_section": [
+      "AR_slider_top_section"
+    ],
+    "AR_window_bottom_cap": [
+      "AR_window_bottom_cap"
+    ],
+    "AR_window_bottom_receiver": [
+      "AR_window_bottom_receiver"
+    ],
+    "AR_window_glass_0": [
+      "AR_window_glass_0"
+    ],
+    "AR_window_glass_1": [
+      "AR_window_glass_1"
+    ],
+    "AR_window_glass_2": [
+      "AR_window_glass_2"
+    ],
+    "AR_window_head_cap": [
+      "AR_window_head_cap"
+    ],
+    "AR_window_head_receiver": [
+      "AR_window_head_receiver"
+    ],
+    "AR_window_left_bearing": [
+      "AR_window_left_bearing"
+    ],
+    "AR_window_left_facing": [
+      "AR_window_left_facing"
+    ],
+    "AR_window_left_main_jamb": [
+      "AR_window_left_main_jamb"
+    ],
+    "AR_window_lintel": [
+      "AR_window_lintel"
+    ],
+    "AR_window_parapet": [
+      "AR_window_parapet"
+    ],
+    "AR_window_right_bearing": [
+      "AR_window_right_bearing"
+    ],
+    "AR_window_right_facing": [
+      "AR_window_right_facing"
+    ],
+    "AR_window_right_main_jamb": [
+      "AR_window_right_main_jamb"
+    ],
+    "CHAIR_bent_return_and_yoke": [
+      "CHAIR_bent_return_and_yoke"
+    ],
+    "CHAIR_five_spoke_twin_casters": [
+      "CHAIR_five_spoke_twin_casters"
+    ],
+    "CHAIR_gas_lift_synchro_tilt": [
+      "CHAIR_gas_lift_synchro_tilt"
+    ],
+    "CHAIR_seat_pan_and_armpads": [
+      "CHAIR_seat_pan_and_armpads"
+    ],
+    "CHAIR_tensioned_open_knit": [
+      "CHAIR_tensioned_open_knit"
+    ],
+    "CHAIR_waterfall_upholstery": [
+      "CHAIR_waterfall_upholstery"
+    ],
+    "CITY_02_rail_G5 aluminium anodized edge": [
+      "CITY_02_rail_G5 aluminium anodized edge"
+    ],
+    "CITY_02_rail_G5 cavity toll": [
+      "CITY_02_rail_G5 cavity toll"
+    ],
+    "CITY_02_rail_G5 powder charcoal rail": [
+      "CITY_02_rail_G5 powder charcoal rail"
+    ],
+    "CITY_02_rail_G5 ribbed roof tar under cobalt sky": [
+      "CITY_02_rail_G5 ribbed roof tar under cobalt sky"
+    ],
+    "CITY_02_rail_G5 stained gutter lead": [
+      "CITY_02_rail_G5 stained gutter lead"
+    ],
+    "CITY_02_rail_G5 station tube blue white": [
+      "CITY_02_rail_G5 station tube blue white"
+    ],
+    "CITY_03R_rentals_Central aged monitor glow": [
+      "CITY_03R_rentals_Central aged monitor glow"
+    ],
+    "CITY_03R_rentals_Central banker's paper pendant": [
+      "CITY_03R_rentals_Central banker's paper pendant"
+    ],
+    "CITY_03R_rentals_Central blue-grey linen armchair": [
+      "CITY_03R_rentals_Central blue-grey linen armchair"
+    ],
+    "CITY_03R_rentals_Central cool grey slate rain base": [
+      "CITY_03R_rentals_Central cool grey slate rain base"
+    ],
+    "CITY_03R_rentals_Central crinkled cooler linen": [
+      "CITY_03R_rentals_Central crinkled cooler linen"
+    ],
+    "CITY_03R_rentals_Central dark aged amber wood": [
+      "CITY_03R_rentals_Central dark aged amber wood"
+    ],
+    "CITY_03R_rentals_Central faded warming white grille": [
+      "CITY_03R_rentals_Central faded warming white grille"
+    ],
+    "CITY_03R_rentals_Central faint shadow in plain curtain": [
+      "CITY_03R_rentals_Central faint shadow in plain curtain"
+    ],
+    "CITY_03R_rentals_Central flax curtain in weak tungsten": [
+      "CITY_03R_rentals_Central flax curtain in weak tungsten"
+    ],
+    "CITY_03R_rentals_Central inner blue pile cloth": [
+      "CITY_03R_rentals_Central inner blue pile cloth"
+    ],
+    "CITY_03R_rentals_Central light repaired grey joint mortar": [
+      "CITY_03R_rentals_Central light repaired grey joint mortar"
+    ],
+    "CITY_03R_rentals_Central muted grey anodised window alloy": [
+      "CITY_03R_rentals_Central muted grey anodised window alloy"
+    ],
+    "CITY_03R_rentals_Central notebook faded ochre paper": [
+      "CITY_03R_rentals_Central notebook faded ochre paper"
+    ],
+    "CITY_03R_rentals_Central old grey green glazed pot": [
+      "CITY_03R_rentals_Central old grey green glazed pot"
+    ],
+    "CITY_03R_rentals_Central pale spill from single indirect strip": [
+      "CITY_03R_rentals_Central pale spill from single indirect strip"
+    ],
+    "CITY_03R_rentals_Central powder-grey parapet covers": [
+      "CITY_03R_rentals_Central powder-grey parapet covers"
+    ],
+    "CITY_03R_rentals_Central rain patina zinc": [
+      "CITY_03R_rentals_Central rain patina zinc"
+    ],
+    "CITY_03R_rentals_Central real split glass reflection 0": [
+      "CITY_03R_rentals_Central real split glass reflection 0"
+    ],
+    "CITY_03R_rentals_Central real split glass reflection 1": [
+      "CITY_03R_rentals_Central real split glass reflection 1"
+    ],
+    "CITY_03R_rentals_Central real split glass reflection 2": [
+      "CITY_03R_rentals_Central real split glass reflection 2"
+    ],
+    "CITY_03R_rentals_Central recessed real room wall fluoro": [
+      "CITY_03R_rentals_Central recessed real room wall fluoro"
+    ],
+    "CITY_03R_rentals_Central recessed real room wall putty": [
+      "CITY_03R_rentals_Central recessed real room wall putty"
+    ],
+    "CITY_03R_rentals_Central recessed real room wall tungsten": [
+      "CITY_03R_rentals_Central recessed real room wall tungsten"
+    ],
+    "CITY_03R_rentals_Central rough low cool roof sheet": [
+      "CITY_03R_rentals_Central rough low cool roof sheet"
+    ],
+    "CITY_03R_rentals_Central scored warm grey mineral render": [
+      "CITY_03R_rentals_Central scored warm grey mineral render"
+    ],
+    "CITY_03R_rentals_Central sill stain shadows": [
+      "CITY_03R_rentals_Central sill stain shadows"
+    ],
+    "CITY_03R_rentals_Central small planted leaf 0": [
+      "CITY_03R_rentals_Central small planted leaf 0"
+    ],
+    "CITY_03R_rentals_Central small planted leaf 1": [
+      "CITY_03R_rentals_Central small planted leaf 1"
+    ],
+    "CITY_03R_rentals_Central small planted leaf 2": [
+      "CITY_03R_rentals_Central small planted leaf 2"
+    ],
+    "CITY_03R_rentals_Central steel black shutter gaskets": [
+      "CITY_03R_rentals_Central steel black shutter gaskets"
+    ],
+    "CITY_03R_rentals_Central thin steel with oxidized graphite": [
+      "CITY_03R_rentals_Central thin steel with oxidized graphite"
+    ],
+    "CITY_03R_rentals_Central weathered Setagaya blue ceramic return": [
+      "CITY_03R_rentals_Central weathered Setagaya blue ceramic return"
+    ],
+    "CITY_03R_rentals_Central window edge subtinted powder coat": [
+      "CITY_03R_rentals_Central window edge subtinted powder coat"
+    ],
+    "CITY_03_mid_apartment_right_G5 aluminium anodized edge": [
+      "CITY_03_mid_apartment_right_G5 aluminium anodized edge"
+    ],
+    "CITY_03_mid_apartment_right_G5 anodized graphite in oblique sas": [
+      "CITY_03_mid_apartment_right_G5 anodized graphite in oblique sas"
+    ],
+    "CITY_03_mid_apartment_right_G5 blue shadow in polished recess": [
+      "CITY_03_mid_apartment_right_G5 blue shadow in polished recess"
+    ],
+    "CITY_03_mid_apartment_right_G5 cast modular cool facade": [
+      "CITY_03_mid_apartment_right_G5 cast modular cool facade"
+    ],
+    "CITY_03_mid_apartment_right_G5 cavity toll": [
+      "CITY_03_mid_apartment_right_G5 cavity toll"
+    ],
+    "CITY_03_mid_apartment_right_G5 cool curtain muslin": [
+      "CITY_03_mid_apartment_right_G5 cool curtain muslin"
+    ],
+    "CITY_03_mid_apartment_right_G5 curtain open grey flax": [
+      "CITY_03_mid_apartment_right_G5 curtain open grey flax"
+    ],
+    "CITY_03_mid_apartment_right_G5 curtain shadow": [
+      "CITY_03_mid_apartment_right_G5 curtain shadow"
+    ],
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 0": [
+      "CITY_03_mid_apartment_right_G5 dark reflected glass 0"
+    ],
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 1": [
+      "CITY_03_mid_apartment_right_G5 dark reflected glass 1"
+    ],
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 2": [
+      "CITY_03_mid_apartment_right_G5 dark reflected glass 2"
+    ],
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 3": [
+      "CITY_03_mid_apartment_right_G5 dark reflected glass 3"
+    ],
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 4": [
+      "CITY_03_mid_apartment_right_G5 dark reflected glass 4"
+    ],
+    "CITY_03_mid_apartment_right_G5 fluoro room bounced colour": [
+      "CITY_03_mid_apartment_right_G5 fluoro room bounced colour"
+    ],
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 0": [
+      "CITY_03_mid_apartment_right_G5 inhabited pocket 0"
+    ],
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 1": [
+      "CITY_03_mid_apartment_right_G5 inhabited pocket 1"
+    ],
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 2": [
+      "CITY_03_mid_apartment_right_G5 inhabited pocket 2"
+    ],
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 3": [
+      "CITY_03_mid_apartment_right_G5 inhabited pocket 3"
+    ],
+    "CITY_03_mid_apartment_right_G5 light through antique rice paper": [
+      "CITY_03_mid_apartment_right_G5 light through antique rice paper"
+    ],
+    "CITY_03_mid_apartment_right_G5 one unlit upper apartment ambien": [
+      "CITY_03_mid_apartment_right_G5 one unlit upper apartment ambien"
+    ],
+    "CITY_03_mid_apartment_right_G5 opaque eggshell aircon": [
+      "CITY_03_mid_apartment_right_G5 opaque eggshell aircon"
+    ],
+    "CITY_03_mid_apartment_right_G5 powder charcoal rail": [
+      "CITY_03_mid_apartment_right_G5 powder charcoal rail"
+    ],
+    "CITY_03_mid_apartment_right_G5 putty room bounced colour": [
+      "CITY_03_mid_apartment_right_G5 putty room bounced colour"
+    ],
+    "CITY_03_mid_apartment_right_G5 reflective split sash 0": [
+      "CITY_03_mid_apartment_right_G5 reflective split sash 0"
+    ],
+    "CITY_03_mid_apartment_right_G5 reflective split sash 1": [
+      "CITY_03_mid_apartment_right_G5 reflective split sash 1"
+    ],
+    "CITY_03_mid_apartment_right_G5 reflective split sash 2": [
+      "CITY_03_mid_apartment_right_G5 reflective split sash 2"
+    ],
+    "CITY_03_mid_apartment_right_G5 ribbed roof tar under cobalt sky": [
+      "CITY_03_mid_apartment_right_G5 ribbed roof tar under cobalt sky"
+    ],
+    "CITY_03_mid_apartment_right_G5 right weathered plaster": [
+      "CITY_03_mid_apartment_right_G5 right weathered plaster"
+    ],
+    "CITY_03_mid_apartment_right_G5 satin rolled zinc with sky fill": [
+      "CITY_03_mid_apartment_right_G5 satin rolled zinc with sky fill"
+    ],
+    "CITY_03_mid_apartment_right_G5 screened celestial reflection 1": [
+      "CITY_03_mid_apartment_right_G5 screened celestial reflection 1"
+    ],
+    "CITY_03_mid_apartment_right_G5 screened celestial reflection 2": [
+      "CITY_03_mid_apartment_right_G5 screened celestial reflection 2"
+    ],
+    "CITY_03_mid_apartment_right_G5 seamed weathered zinc flashing": [
+      "CITY_03_mid_apartment_right_G5 seamed weathered zinc flashing"
+    ],
+    "CITY_03_mid_apartment_right_G5 small sodium airside practical": [
+      "CITY_03_mid_apartment_right_G5 small sodium airside practical"
+    ],
+    "CITY_03_mid_apartment_right_G5 smoky polycarbonate night awning": [
+      "CITY_03_mid_apartment_right_G5 smoky polycarbonate night awning"
+    ],
+    "CITY_03_mid_apartment_right_G5 soft folded cool woven screen": [
+      "CITY_03_mid_apartment_right_G5 soft folded cool woven screen"
+    ],
+    "CITY_03_mid_apartment_right_G5 stained gutter lead": [
+      "CITY_03_mid_apartment_right_G5 stained gutter lead"
+    ],
+    "CITY_03_mid_apartment_right_G5 stained weathered plaster upper ": [
+      "CITY_03_mid_apartment_right_G5 stained weathered plaster upper "
+    ],
+    "CITY_03_mid_apartment_right_G5 thin brick-brown shaded side": [
+      "CITY_03_mid_apartment_right_G5 thin brick-brown shaded side"
+    ],
+    "CITY_03_mid_apartment_right_G5 tungsten room bounced colour": [
+      "CITY_03_mid_apartment_right_G5 tungsten room bounced colour"
+    ],
+    "CITY_03_mid_apartment_right_G5 weathered drip-line and frame ch": [
+      "CITY_03_mid_apartment_right_G5 weathered drip-line and frame ch"
+    ],
+    "CITY_03_mid_apartment_right_G5 weathered galvanized balcony led": [
+      "CITY_03_mid_apartment_right_G5 weathered galvanized balcony led"
+    ],
+    "CITY_04_airlight_east_G5 airlight envelope slate": [
+      "CITY_04_airlight_east_G5 airlight envelope slate"
+    ],
+    "CITY_04_airlight_east_G5 aluminium anodized edge": [
+      "CITY_04_airlight_east_G5 aluminium anodized edge"
+    ],
+    "CITY_04_airlight_east_G5 anodized graphite in oblique sash": [
+      "CITY_04_airlight_east_G5 anodized graphite in oblique sash"
+    ],
+    "CITY_04_airlight_east_G5 blue shadow in polished recess": [
+      "CITY_04_airlight_east_G5 blue shadow in polished recess"
+    ],
+    "CITY_04_airlight_east_G5 cavity toll": [
+      "CITY_04_airlight_east_G5 cavity toll"
+    ],
+    "CITY_04_airlight_east_G5 cool curtain muslin": [
+      "CITY_04_airlight_east_G5 cool curtain muslin"
+    ],
+    "CITY_04_airlight_east_G5 curtain open grey flax": [
+      "CITY_04_airlight_east_G5 curtain open grey flax"
+    ],
+    "CITY_04_airlight_east_G5 curtain shadow": [
+      "CITY_04_airlight_east_G5 curtain shadow"
+    ],
+    "CITY_04_airlight_east_G5 dark reflected glass 0": [
+      "CITY_04_airlight_east_G5 dark reflected glass 0"
+    ],
+    "CITY_04_airlight_east_G5 dark reflected glass 1": [
+      "CITY_04_airlight_east_G5 dark reflected glass 1"
+    ],
+    "CITY_04_airlight_east_G5 dark reflected glass 2": [
+      "CITY_04_airlight_east_G5 dark reflected glass 2"
+    ],
+    "CITY_04_airlight_east_G5 dark reflected glass 3": [
+      "CITY_04_airlight_east_G5 dark reflected glass 3"
+    ],
+    "CITY_04_airlight_east_G5 fluoro room bounced colour": [
+      "CITY_04_airlight_east_G5 fluoro room bounced colour"
+    ],
+    "CITY_04_airlight_east_G5 inhabited pocket 0": [
+      "CITY_04_airlight_east_G5 inhabited pocket 0"
+    ],
+    "CITY_04_airlight_east_G5 inhabited pocket 1": [
+      "CITY_04_airlight_east_G5 inhabited pocket 1"
+    ],
+    "CITY_04_airlight_east_G5 inhabited pocket 2": [
+      "CITY_04_airlight_east_G5 inhabited pocket 2"
+    ],
+    "CITY_04_airlight_east_G5 inhabited pocket 3": [
+      "CITY_04_airlight_east_G5 inhabited pocket 3"
+    ],
+    "CITY_04_airlight_east_G5 inhabited pocket 4": [
+      "CITY_04_airlight_east_G5 inhabited pocket 4"
+    ],
+    "CITY_04_airlight_east_G5 opaque eggshell aircon": [
+      "CITY_04_airlight_east_G5 opaque eggshell aircon"
+    ],
+    "CITY_04_airlight_east_G5 putty room bounced colour": [
+      "CITY_04_airlight_east_G5 putty room bounced colour"
+    ],
+    "CITY_04_airlight_east_G5 reflective split sash 0": [
+      "CITY_04_airlight_east_G5 reflective split sash 0"
+    ],
+    "CITY_04_airlight_east_G5 reflective split sash 1": [
+      "CITY_04_airlight_east_G5 reflective split sash 1"
+    ],
+    "CITY_04_airlight_east_G5 reflective split sash 2": [
+      "CITY_04_airlight_east_G5 reflective split sash 2"
+    ],
+    "CITY_04_airlight_east_G5 ribbed roof tar under cobalt sky": [
+      "CITY_04_airlight_east_G5 ribbed roof tar under cobalt sky"
+    ],
+    "CITY_04_airlight_east_G5 satin rolled zinc with sky fill": [
+      "CITY_04_airlight_east_G5 satin rolled zinc with sky fill"
+    ],
+    "CITY_04_airlight_east_G5 screened celestial reflection 0": [
+      "CITY_04_airlight_east_G5 screened celestial reflection 0"
+    ],
+    "CITY_04_airlight_east_G5 screened celestial reflection 1": [
+      "CITY_04_airlight_east_G5 screened celestial reflection 1"
+    ],
+    "CITY_04_airlight_east_G5 screened celestial reflection 2": [
+      "CITY_04_airlight_east_G5 screened celestial reflection 2"
+    ],
+    "CITY_04_airlight_east_G5 small sodium airside practical": [
+      "CITY_04_airlight_east_G5 small sodium airside practical"
+    ],
+    "CITY_04_airlight_east_G5 smoky polycarbonate night awning": [
+      "CITY_04_airlight_east_G5 smoky polycarbonate night awning"
+    ],
+    "CITY_04_airlight_east_G5 stained gutter lead": [
+      "CITY_04_airlight_east_G5 stained gutter lead"
+    ],
+    "CITY_04_airlight_east_G5 stained weathered plaster upper return": [
+      "CITY_04_airlight_east_G5 stained weathered plaster upper return"
+    ],
+    "CITY_04_airlight_east_G5 thin brick-brown shaded side": [
+      "CITY_04_airlight_east_G5 thin brick-brown shaded side"
+    ],
+    "CITY_04_airlight_east_G5 tungsten room bounced colour": [
+      "CITY_04_airlight_east_G5 tungsten room bounced colour"
+    ],
+    "CITY_04_airlight_east_G5 weathered drip-line and frame channel": [
+      "CITY_04_airlight_east_G5 weathered drip-line and frame channel"
+    ],
+    "CITY_04_airlight_east_G5 weathered galvanized balcony ledge": [
+      "CITY_04_airlight_east_G5 weathered galvanized balcony ledge"
+    ],
+    "CITY_04_airlight_riser_G5 airlight envelope low": [
+      "CITY_04_airlight_riser_G5 airlight envelope low"
+    ],
+    "CITY_04_airlight_riser_G5 aluminium anodized edge": [
+      "CITY_04_airlight_riser_G5 aluminium anodized edge"
+    ],
+    "CITY_04_airlight_riser_G5 blue shadow in polished recess": [
+      "CITY_04_airlight_riser_G5 blue shadow in polished recess"
+    ],
+    "CITY_04_airlight_riser_G5 cavity toll": [
+      "CITY_04_airlight_riser_G5 cavity toll"
+    ],
+    "CITY_04_airlight_riser_G5 curtain open grey flax": [
+      "CITY_04_airlight_riser_G5 curtain open grey flax"
+    ],
+    "CITY_04_airlight_riser_G5 curtain shadow": [
+      "CITY_04_airlight_riser_G5 curtain shadow"
+    ],
+    "CITY_04_airlight_riser_G5 dark reflected glass 0": [
+      "CITY_04_airlight_riser_G5 dark reflected glass 0"
+    ],
+    "CITY_04_airlight_riser_G5 dark reflected glass 1": [
+      "CITY_04_airlight_riser_G5 dark reflected glass 1"
+    ],
+    "CITY_04_airlight_riser_G5 dark reflected glass 2": [
+      "CITY_04_airlight_riser_G5 dark reflected glass 2"
+    ],
+    "CITY_04_airlight_riser_G5 dark reflected glass 3": [
+      "CITY_04_airlight_riser_G5 dark reflected glass 3"
+    ],
+    "CITY_04_airlight_riser_G5 dark reflected glass 4": [
+      "CITY_04_airlight_riser_G5 dark reflected glass 4"
+    ],
+    "CITY_04_airlight_riser_G5 inhabited pocket 1": [
+      "CITY_04_airlight_riser_G5 inhabited pocket 1"
+    ],
+    "CITY_04_airlight_riser_G5 inhabited pocket 2": [
+      "CITY_04_airlight_riser_G5 inhabited pocket 2"
+    ],
+    "CITY_04_airlight_riser_G5 inhabited pocket 3": [
+      "CITY_04_airlight_riser_G5 inhabited pocket 3"
+    ],
+    "CITY_04_airlight_riser_G5 inhabited pocket 4": [
+      "CITY_04_airlight_riser_G5 inhabited pocket 4"
+    ],
+    "CITY_04_airlight_riser_G5 opaque eggshell aircon": [
+      "CITY_04_airlight_riser_G5 opaque eggshell aircon"
+    ],
+    "CITY_04_airlight_riser_G5 powder charcoal rail": [
+      "CITY_04_airlight_riser_G5 powder charcoal rail"
+    ],
+    "CITY_04_airlight_riser_G5 putty room bounced colour": [
+      "CITY_04_airlight_riser_G5 putty room bounced colour"
+    ],
+    "CITY_04_airlight_riser_G5 ribbed roof tar under cobalt sky": [
+      "CITY_04_airlight_riser_G5 ribbed roof tar under cobalt sky"
+    ],
+    "CITY_04_airlight_riser_G5 screened celestial reflection 0": [
+      "CITY_04_airlight_riser_G5 screened celestial reflection 0"
+    ],
+    "CITY_04_airlight_riser_G5 screened celestial reflection 1": [
+      "CITY_04_airlight_riser_G5 screened celestial reflection 1"
+    ],
+    "CITY_04_airlight_riser_G5 screened celestial reflection 2": [
+      "CITY_04_airlight_riser_G5 screened celestial reflection 2"
+    ],
+    "CITY_04_airlight_riser_G5 stained gutter lead": [
+      "CITY_04_airlight_riser_G5 stained gutter lead"
+    ],
+    "CITY_04_airlight_riser_G5 thin brick-brown shaded side": [
+      "CITY_04_airlight_riser_G5 thin brick-brown shaded side"
+    ],
+    "CITY_04_airlight_riser_G5 tungsten room bounced colour": [
+      "CITY_04_airlight_riser_G5 tungsten room bounced colour"
+    ],
+    "CITY_04_airlight_south_G5 airlight envelope slate": [
+      "CITY_04_airlight_south_G5 airlight envelope slate"
+    ],
+    "CITY_04_airlight_south_G5 aluminium anodized edge": [
+      "CITY_04_airlight_south_G5 aluminium anodized edge"
+    ],
+    "CITY_04_airlight_south_G5 blue shadow in polished recess": [
+      "CITY_04_airlight_south_G5 blue shadow in polished recess"
+    ],
+    "CITY_04_airlight_south_G5 cavity toll": [
+      "CITY_04_airlight_south_G5 cavity toll"
+    ],
+    "CITY_04_airlight_south_G5 cool curtain muslin": [
+      "CITY_04_airlight_south_G5 cool curtain muslin"
+    ],
+    "CITY_04_airlight_south_G5 curtain open grey flax": [
+      "CITY_04_airlight_south_G5 curtain open grey flax"
+    ],
+    "CITY_04_airlight_south_G5 curtain shadow": [
+      "CITY_04_airlight_south_G5 curtain shadow"
+    ],
+    "CITY_04_airlight_south_G5 dark reflected glass 0": [
+      "CITY_04_airlight_south_G5 dark reflected glass 0"
+    ],
+    "CITY_04_airlight_south_G5 dark reflected glass 1": [
+      "CITY_04_airlight_south_G5 dark reflected glass 1"
+    ],
+    "CITY_04_airlight_south_G5 dark reflected glass 2": [
+      "CITY_04_airlight_south_G5 dark reflected glass 2"
+    ],
+    "CITY_04_airlight_south_G5 dark reflected glass 3": [
+      "CITY_04_airlight_south_G5 dark reflected glass 3"
+    ],
+    "CITY_04_airlight_south_G5 dark reflected glass 4": [
+      "CITY_04_airlight_south_G5 dark reflected glass 4"
+    ],
+    "CITY_04_airlight_south_G5 fluoro room bounced colour": [
+      "CITY_04_airlight_south_G5 fluoro room bounced colour"
+    ],
+    "CITY_04_airlight_south_G5 inhabited pocket 0": [
+      "CITY_04_airlight_south_G5 inhabited pocket 0"
+    ],
+    "CITY_04_airlight_south_G5 inhabited pocket 1": [
+      "CITY_04_airlight_south_G5 inhabited pocket 1"
+    ],
+    "CITY_04_airlight_south_G5 inhabited pocket 3": [
+      "CITY_04_airlight_south_G5 inhabited pocket 3"
+    ],
+    "CITY_04_airlight_south_G5 inhabited pocket 4": [
+      "CITY_04_airlight_south_G5 inhabited pocket 4"
+    ],
+    "CITY_04_airlight_south_G5 opaque eggshell aircon": [
+      "CITY_04_airlight_south_G5 opaque eggshell aircon"
+    ],
+    "CITY_04_airlight_south_G5 putty room bounced colour": [
+      "CITY_04_airlight_south_G5 putty room bounced colour"
+    ],
+    "CITY_04_airlight_south_G5 ribbed roof tar under cobalt sky": [
+      "CITY_04_airlight_south_G5 ribbed roof tar under cobalt sky"
+    ],
+    "CITY_04_airlight_south_G5 screened celestial reflection 0": [
+      "CITY_04_airlight_south_G5 screened celestial reflection 0"
+    ],
+    "CITY_04_airlight_south_G5 screened celestial reflection 1": [
+      "CITY_04_airlight_south_G5 screened celestial reflection 1"
+    ],
+    "CITY_04_airlight_south_G5 stained gutter lead": [
+      "CITY_04_airlight_south_G5 stained gutter lead"
+    ],
+    "CITY_04_airlight_south_G5 thin brick-brown shaded side": [
+      "CITY_04_airlight_south_G5 thin brick-brown shaded side"
+    ],
+    "CITY_04_airlight_south_G5 tungsten room bounced colour": [
+      "CITY_04_airlight_south_G5 tungsten room bounced colour"
+    ],
+    "CITY_05_air_G5 remote graded photographic atmosphere": [
+      "CITY_05_air_G5 remote graded photographic atmosphere"
+    ],
+    "CITY_06_near_B_Cycles_diffuse": [
+      "CITY_06_near_B_Cycles_diffuse"
+    ],
+    "CITY_06_near_C_G6 balcony translucent wired screen": [
+      "CITY_06_near_C_G6 balcony translucent wired screen"
+    ],
+    "CITY_06_near_C_G6 closed cold reflected glazing": [
+      "CITY_06_near_C_G6 closed cold reflected glazing"
+    ],
+    "CITY_06_near_C_G6 split partly reflective glazing": [
+      "CITY_06_near_C_G6 split partly reflective glazing"
+    ],
+    "CITY_06_near_C_PolyHaven_condenser_exterior_aircon_unit": [
+      "CITY_06_near_C_PolyHaven_condenser_exterior_aircon_unit"
+    ],
+    "DESK_ply_01": [
+      "DESK_ply_01"
+    ],
+    "DESK_ply_02": [
+      "DESK_ply_02"
+    ],
+    "DESK_ply_03": [
+      "DESK_ply_03"
+    ],
+    "DESK_ply_04": [
+      "DESK_ply_04"
+    ],
+    "DESK_ply_05": [
+      "DESK_ply_05"
+    ],
+    "DESK_ply_06": [
+      "DESK_ply_06"
+    ],
+    "DESK_ply_07": [
+      "DESK_ply_07"
+    ],
+    "DESK_ply_08": [
+      "DESK_ply_08"
+    ],
+    "DESK_ply_09": [
+      "DESK_ply_09"
+    ],
+    "DESK_ply_10": [
+      "DESK_ply_10"
+    ],
+    "DESK_ply_11": [
+      "DESK_ply_11"
+    ],
+    "DESK_ply_12": [
+      "DESK_ply_12"
+    ],
+    "DESK_ply_13": [
+      "DESK_ply_13"
+    ],
+    "DESK_ply_14": [
+      "DESK_ply_14"
+    ],
+    "DESK_ply_15": [
+      "DESK_ply_15"
+    ],
+    "DESK_ply_16": [
+      "DESK_ply_16"
+    ],
+    "DESK_ply_17": [
+      "DESK_ply_17"
+    ],
+    "DESK_welded_end_frames_and_bracing": [
+      "DESK_welded_end_frames_and_bracing"
+    ],
+    "G6_desk_cut07_field_pad": [
+      "G6_desk_cut07_field_pad"
+    ],
+    "G6_desk_double_shot_legends": [
+      "G6_desk_double_shot_legends"
+    ],
+    "G6_desk_edit_felt": [
+      "G6_desk_edit_felt"
+    ],
+    "G6_desk_edit_keyboard": [
+      "G6_desk_edit_keyboard"
+    ],
+    "G6_desk_sculpted_mouse": [
+      "G6_desk_sculpted_mouse"
+    ],
+    "G6_desk_timing_workprint": [
+      "G6_desk_timing_workprint"
+    ],
+    "GFX_display": [
+      "GFX_display"
+    ],
+    "HIT_tablet": [
+      "HIT_tablet"
+    ],
+    "INDEX_olive_rolled_carcass": [
+      "INDEX_olive_rolled_carcass"
+    ],
+    "INDEX_slide_01": [
+      "INDEX_slide_01"
+    ],
+    "INDEX_slide_02": [
+      "INDEX_slide_02"
+    ],
+    "INDEX_slide_03": [
+      "INDEX_slide_03"
+    ],
+    "INDEX_slide_04": [
+      "INDEX_slide_04"
+    ],
+    "INDEX_slide_05": [
+      "INDEX_slide_05"
+    ],
+    "LAMP_anodized_panel": [
+      "LAMP_anodized_panel"
+    ],
+    "LAMP_balanced_parallel_links": [
+      "LAMP_balanced_parallel_links"
+    ],
+    "LAMP_full_length_opal": [
+      "LAMP_full_length_opal"
+    ],
+    "MONITOR_swivel_pedestal": [
+      "MONITOR_swivel_pedestal"
+    ],
+    "MONITOR_thin_standby_LCD": [
+      "MONITOR_thin_standby_LCD"
+    ],
+    "PEN_dual_A_support_tilt_lock": [
+      "PEN_dual_A_support_tilt_lock"
+    ],
+    "PROP_amber_triangle_real_cutout": [
+      "PROP_amber_triangle_real_cutout"
+    ],
+    "PROP_ceramic_cup_wall_and_rolled_lip": [
+      "PROP_ceramic_cup_wall_and_rolled_lip"
+    ],
+    "PROP_contacts_printed_face": [
+      "PROP_contacts_printed_face"
+    ],
+    "PROP_field_guide_debossed_cover": [
+      "PROP_field_guide_debossed_cover"
+    ],
+    "PROP_guide_visible_deckle": [
+      "PROP_guide_visible_deckle"
+    ],
+    "PROP_hand_pulled_handle": [
+      "PROP_hand_pulled_handle"
+    ],
+    "PROP_monitor_workprint_panel": [
+      "PROP_monitor_workprint_panel"
+    ],
+    "PROP_power_loom_0": [
+      "PROP_power_loom_0"
+    ],
+    "PROP_power_loom_1": [
+      "PROP_power_loom_1"
+    ],
+    "PROP_power_loom_2": [
+      "PROP_power_loom_2"
+    ],
+    "PROP_program_printed_face": [
+      "PROP_program_printed_face"
+    ],
+    "PROP_real_ink_spine_0": [
+      "PROP_real_ink_spine_0"
+    ],
+    "PROP_real_ink_spine_1": [
+      "PROP_real_ink_spine_1"
+    ],
+    "PROP_real_ink_spine_2": [
+      "PROP_real_ink_spine_2"
+    ],
+    "PROP_shallow_tea_dregs": [
+      "PROP_shallow_tea_dregs"
+    ],
+    "PROP_wall_outlet": [
+      "PROP_wall_outlet"
+    ],
+    "REMOTE_jog_wheel_and_key_bank": [
+      "REMOTE_jog_wheel_and_key_bank"
+    ],
+    "binder_notebook": [
+      "binder_notebook"
+    ],
+    "binder_notebook_closed": [
+      "binder_notebook_closed"
+    ],
+    "stationery_supplies_eraser": [
+      "stationery_supplies_eraser"
+    ],
+    "stationery_supplies_pen_blue": [
+      "stationery_supplies_pen_blue"
+    ],
+    "stationery_supplies_pen_fancy": [
+      "stationery_supplies_pen_fancy"
+    ],
+    "stationery_supplies_pen_red": [
+      "stationery_supplies_pen_red"
+    ],
+    "stationery_supplies_pencil_new_a": [
+      "stationery_supplies_pencil_new_a"
+    ],
+    "stationery_supplies_pencil_new_b": [
+      "stationery_supplies_pencil_new_b"
+    ],
+    "stationery_supplies_pencil_old": [
+      "stationery_supplies_pencil_old"
+    ],
+    "stationery_supplies_pencil_used": [
+      "stationery_supplies_pencil_used"
+    ],
+    "stationery_supplies_pencilcup": [
+      "stationery_supplies_pencilcup"
+    ],
+    "STATIC_architecture_AR EPDM and deep joints.001": [
+      "AR_base_shadow_-1",
+      "AR_base_shadow_1",
+      "AR_fluted_set_gasket_0.272",
+      "AR_fluted_set_gasket_0.7850000000000001",
+      "AR_form_tie_shadow_0",
+      "AR_form_tie_shadow_1",
+      "AR_form_tie_shadow_2",
+      "AR_form_tie_shadow_3",
+      "AR_hvac_shadowbox",
+      "AR_mullion_gasket_0",
+      "AR_mullion_gasket_1",
+      "AR_portal_return_shadowjoint",
+      "AR_portal_right_pocket_lining",
+      "AR_sill_weeper_0",
+      "AR_sill_weeper_1",
+      "AR_sill_weeper_2",
+      "AR_sill_weeper_3",
+      "AR_window_glass_end_seal_0_0",
+      "AR_window_glass_end_seal_0_1",
+      "AR_window_glass_end_seal_1_0",
+      "AR_window_glass_end_seal_1_1",
+      "AR_window_glass_end_seal_2_0",
+      "AR_window_glass_end_seal_2_1",
+      "AR_window_glass_side_seal_0_-0.561",
+      "AR_window_glass_side_seal_0_-1.455",
+      "AR_window_glass_side_seal_1_-0.518",
+      "AR_window_glass_side_seal_1_0.460",
+      "AR_window_glass_side_seal_2_0.504",
+      "AR_window_glass_side_seal_2_1.416"
+    ],
+    "STATIC_architecture_AR Brushed rail facet.001": [
+      "AR_hvac_corner_screw_-0.211",
+      "AR_hvac_corner_screw_0.211",
+      "AR_latch_handle",
+      "AR_mullion_pinstripe_0",
+      "AR_mullion_pinstripe_1",
+      "AR_portal_head_guide_0",
+      "AR_portal_head_guide_4",
+      "AR_portal_threshold_guide_0",
+      "AR_portal_threshold_guide_4",
+      "AR_pull_screw_0.817",
+      "AR_pull_screw_1.025",
+      "AR_slider_far_light_return",
+      "AR_slider_near_light_return"
+    ],
+    "STATIC_props_PROP | clip blackened steel.001": [
+      "PROP_cable_tray_housing"
+    ],
+    "STATIC_props_PROP | book cloth 0.001": [
+      "PROP_book_cover",
+      "PROP_book_cover.001"
+    ],
+    "STATIC_props_PROP | book cloth 1.001": [
+      "PROP_book_cover.002",
+      "PROP_book_cover.003"
+    ],
+    "STATIC_props_PROP | book cloth 2.001": [
+      "PROP_book_cover.004",
+      "PROP_book_cover.005"
+    ],
+    "STATIC_props_PROP | plain buff pages.001": [
+      "PROP_book_page_block",
+      "PROP_book_page_block.001",
+      "PROP_book_page_block.002",
+      "PROP_contacts_bound_page_edges",
+      "PROP_program_bound_page_edges"
+    ],
+    "STATIC_props_PROP | insulated matte black cable.001": [
+      "PROP_power_adapter",
+      "PROP_power_adapter.001",
+      "PROP_power_adapter.002",
+      "PROP_power_plug",
+      "PROP_power_plug.001"
+    ],
+    "STATIC_props_PROP | drafting scale enamel.001": [
+      "PROP_triangle_scale",
+      "PROP_triangle_scale.001",
+      "PROP_triangle_scale.002",
+      "PROP_triangle_scale.003",
+      "PROP_triangle_scale.004",
+      "PROP_triangle_scale.005",
+      "PROP_triangle_scale.006",
+      "PROP_triangle_scale.007",
+      "PROP_triangle_scale.008",
+      "PROP_triangle_scale.009",
+      "PROP_triangle_scale.010",
+      "PROP_triangle_scale.011",
+      "PROP_triangle_scale.012",
+      "PROP_triangle_scale.013",
+      "PROP_triangle_scale.014"
+    ],
+    "G8_print_colour": [
+      "G8_print_colour"
+    ],
+    "G8_washi_colour": [
+      "G8_washi_colour",
+      "G8_washi_colour.001"
+    ],
+    "G8_print_face": [
+      "G8_print_face"
+    ],
+    "G8_washi_face": [
+      "G8_washi_face",
+      "G8_washi_face.001",
+      "G8_washi_arcs",
+      "G8_washi_arcs.001"
+    ],
+    "G8_print_room": [
+      "G8_print_room",
+      "G8_bound_dailies"
+    ],
+    "G8_washi_room": [
+      "G8_washi_room",
+      "G8_washi_room.001"
+    ],
+    "G8_print_arcs": [
+      "G8_print_arcs"
+    ],
+    "G8_print_keys": [
+      "G8_print_keys"
+    ],
+    "G8_washi_keys": [
+      "G8_washi_keys",
+      "G8_washi_keys.001"
+    ],
+    "G8_Haworthia_ground": [
+      "G8_Haworthia_ground",
+      "G8_Haworthia_dirt",
+      "G8_Haworthia_plant",
+      "G8_Haworthia_pot"
+    ],
+    "G8_folio_pages": [
+      "G8_folio_pages",
+      "G8_folio_pages.001",
+      "G8_folio_pages.002"
+    ],
+    "G8_cloth_3": [
+      "G8_cloth_3",
+      "G8_cloth_9",
+      "G8_cloth_10"
+    ],
+    "G8_graphite_cup_0": [
+      "G8_graphite_cup_0",
+      "G8_graphite_cup_1",
+      "G8_graphite_cup_2",
+      "G8_graphite_cup_3",
+      "G8_lead_pencil_used"
+    ],
+    "G8_Haven_yellow_pad": [
+      "G8_Haven_yellow_pad",
+      "G8_Haven_changes",
+      "G8_Haven_a4_stack"
+    ],
+    "G8_loose_cel": [
+      "G8_loose_cel"
+    ],
+    "G8_Key_12": [
+      "G8_Key_12"
+    ],
+    "G8_retake": [
+      "G8_retake"
+    ],
+    "G8_coaster": [
+      "G8_coaster"
+    ],
+    "G8_stitched_cloth": [
+      "G8_stitched_cloth"
+    ],
+    "G8_location_strip": [
+      "G8_location_strip"
+    ]
+  },
+  "glbSelection": [
+    "AR_anchor_0",
+    "AR_anchor_1",
+    "AR_anchor_2",
+    "AR_anchor_3",
+    "AR_base_anodized_-1",
+    "AR_base_anodized_1",
+    "AR_ceiling_board_0",
+    "AR_ceiling_board_1",
+    "AR_ceiling_board_2",
+    "AR_ceiling_substrate",
+    "AR_conduit_elbow_0_0",
+    "AR_conduit_elbow_0_1",
+    "AR_conduit_elbow_0_2",
+    "AR_conduit_elbow_0_3",
+    "AR_conduit_elbow_0_4",
+    "AR_conduit_elbow_0_5",
+    "AR_conduit_elbow_0_6",
+    "AR_conduit_elbow_0_7",
+    "AR_conduit_elbow_1_0",
+    "AR_conduit_elbow_1_1",
+    "AR_conduit_elbow_1_2",
+    "AR_conduit_elbow_1_3",
+    "AR_conduit_elbow_1_4",
+    "AR_conduit_elbow_1_5",
+    "AR_conduit_elbow_1_6",
+    "AR_conduit_elbow_1_7",
+    "AR_entry_blind_wall",
+    "AR_floor_slab",
+    "AR_floor_trowel_lift_0",
+    "AR_floor_trowel_lift_1",
+    "AR_floor_trowel_lift_2",
+    "AR_floor_trowel_lift_3",
+    "AR_form_tie_plug_0",
+    "AR_form_tie_plug_1",
+    "AR_form_tie_plug_2",
+    "AR_form_tie_plug_3",
+    "AR_hvac_conduit_0",
+    "AR_hvac_conduit_1",
+    "AR_hvac_conduit_2",
+    "AR_hvac_jamb_-0.225",
+    "AR_hvac_jamb_0.215",
+    "AR_hvac_lip_-0.08",
+    "AR_hvac_lip_0.068",
+    "AR_hvac_louver_0",
+    "AR_hvac_louver_1",
+    "AR_hvac_louver_2",
+    "AR_hvac_louver_3",
+    "AR_hvac_louver_4",
+    "AR_hvac_louver_5",
+    "AR_hvac_louver_6",
+    "AR_latch_base",
+    "AR_lateral_tieplug_-1_0",
+    "AR_lateral_tieplug_-1_1",
+    "AR_lateral_tieplug_-1_2",
+    "AR_lateral_tieplug_1_0",
+    "AR_lateral_tieplug_1_1",
+    "AR_lateral_tieplug_1_2",
+    "AR_left_board_0_0",
+    "AR_left_board_0_1",
+    "AR_left_board_1_0",
+    "AR_left_board_1_1",
+    "AR_left_board_2_0",
+    "AR_left_board_2_1",
+    "AR_left_board_3_0",
+    "AR_left_board_3_1",
+    "AR_left_solid_substrate",
+    "AR_mullion_core_0",
+    "AR_mullion_core_1",
+    "AR_mullion_facing_0",
+    "AR_mullion_facing_1",
+    "AR_old_lintel_anchor_plate",
+    "AR_pipe_saddle_back_0",
+    "AR_pipe_saddle_back_1",
+    "AR_pipe_saddle_back_2",
+    "AR_pipe_saddle_back_3",
+    "AR_pipe_saddle_clasp_0",
+    "AR_pipe_saddle_clasp_1",
+    "AR_pipe_saddle_clasp_2",
+    "AR_pipe_saddle_clasp_3",
+    "AR_portal_exposed_strip_left",
+    "AR_portal_exposed_strip_right",
+    "AR_portal_head_guide_1",
+    "AR_portal_head_guide_2",
+    "AR_portal_head_guide_3",
+    "AR_portal_head_rail",
+    "AR_portal_head_rail_fixing_0",
+    "AR_portal_head_rail_fixing_1",
+    "AR_portal_head_rail_fixing_2",
+    "AR_portal_head_rail_fixing_3",
+    "AR_portal_head_rail_fixing_4",
+    "AR_portal_head_rail_fixing_5",
+    "AR_portal_left_partition",
+    "AR_portal_lintel_spandrel",
+    "AR_portal_outer_left",
+    "AR_portal_outer_right",
+    "AR_portal_right_fixed_return",
+    "AR_portal_right_return_reveal",
+    "AR_portal_stop_on_return",
+    "AR_portal_threshold_guide_1",
+    "AR_portal_threshold_guide_2",
+    "AR_portal_threshold_guide_3",
+    "AR_portal_threshold_rail",
+    "AR_portal_threshold_rail_fixing_0",
+    "AR_portal_threshold_rail_fixing_1",
+    "AR_portal_threshold_rail_fixing_2",
+    "AR_portal_threshold_rail_fixing_3",
+    "AR_portal_threshold_rail_fixing_4",
+    "AR_portal_threshold_rail_fixing_5",
+    "AR_right_board_0_0",
+    "AR_right_board_0_1",
+    "AR_right_board_1_0",
+    "AR_right_board_1_1",
+    "AR_right_board_2_0",
+    "AR_right_board_2_1",
+    "AR_right_board_3_0",
+    "AR_right_board_3_1",
+    "AR_right_solid_substrate",
+    "AR_sill_concrete_cut",
+    "AR_sill_undercut_nose",
+    "AR_sill_wall_skirt",
+    "AR_slider_cold_fluted_glass",
+    "AR_slider_far_brushed_face",
+    "AR_slider_far_core",
+    "AR_slider_far_inside_lip",
+    "AR_slider_foot_cover",
+    "AR_slider_foot_section",
+    "AR_slider_near_brushed_face",
+    "AR_slider_near_core",
+    "AR_slider_near_inside_lip",
+    "AR_slider_pull_bottom_bead",
+    "AR_slider_pull_inner_bead",
+    "AR_slider_pull_outer_bead",
+    "AR_slider_pull_spine",
+    "AR_slider_pull_top_bead",
+    "AR_slider_top_cover",
+    "AR_slider_top_section",
+    "AR_window_bottom_cap",
+    "AR_window_bottom_receiver",
+    "AR_window_glass_0",
+    "AR_window_glass_1",
+    "AR_window_glass_2",
+    "AR_window_head_cap",
+    "AR_window_head_receiver",
+    "AR_window_left_bearing",
+    "AR_window_left_facing",
+    "AR_window_left_main_jamb",
+    "AR_window_lintel",
+    "AR_window_parapet",
+    "AR_window_right_bearing",
+    "AR_window_right_facing",
+    "AR_window_right_main_jamb",
+    "CAM_desk",
+    "CAM_entry",
+    "CAM_mid",
+    "CAM_tablet",
+    "CHAIR_bent_return_and_yoke",
+    "CHAIR_five_spoke_twin_casters",
+    "CHAIR_gas_lift_synchro_tilt",
+    "CHAIR_seat_pan_and_armpads",
+    "CHAIR_tensioned_open_knit",
+    "CHAIR_waterfall_upholstery",
+    "CITY_02_rail_G5 aluminium anodized edge",
+    "CITY_02_rail_G5 cavity toll",
+    "CITY_02_rail_G5 powder charcoal rail",
+    "CITY_02_rail_G5 ribbed roof tar under cobalt sky",
+    "CITY_02_rail_G5 stained gutter lead",
+    "CITY_02_rail_G5 station tube blue white",
+    "CITY_03R_rentals_Central aged monitor glow",
+    "CITY_03R_rentals_Central banker's paper pendant",
+    "CITY_03R_rentals_Central blue-grey linen armchair",
+    "CITY_03R_rentals_Central cool grey slate rain base",
+    "CITY_03R_rentals_Central crinkled cooler linen",
+    "CITY_03R_rentals_Central dark aged amber wood",
+    "CITY_03R_rentals_Central faded warming white grille",
+    "CITY_03R_rentals_Central faint shadow in plain curtain",
+    "CITY_03R_rentals_Central flax curtain in weak tungsten",
+    "CITY_03R_rentals_Central inner blue pile cloth",
+    "CITY_03R_rentals_Central light repaired grey joint mortar",
+    "CITY_03R_rentals_Central muted grey anodised window alloy",
+    "CITY_03R_rentals_Central notebook faded ochre paper",
+    "CITY_03R_rentals_Central old grey green glazed pot",
+    "CITY_03R_rentals_Central pale spill from single indirect strip",
+    "CITY_03R_rentals_Central powder-grey parapet covers",
+    "CITY_03R_rentals_Central rain patina zinc",
+    "CITY_03R_rentals_Central real split glass reflection 0",
+    "CITY_03R_rentals_Central real split glass reflection 1",
+    "CITY_03R_rentals_Central real split glass reflection 2",
+    "CITY_03R_rentals_Central recessed real room wall fluoro",
+    "CITY_03R_rentals_Central recessed real room wall putty",
+    "CITY_03R_rentals_Central recessed real room wall tungsten",
+    "CITY_03R_rentals_Central rough low cool roof sheet",
+    "CITY_03R_rentals_Central scored warm grey mineral render",
+    "CITY_03R_rentals_Central sill stain shadows",
+    "CITY_03R_rentals_Central small planted leaf 0",
+    "CITY_03R_rentals_Central small planted leaf 1",
+    "CITY_03R_rentals_Central small planted leaf 2",
+    "CITY_03R_rentals_Central steel black shutter gaskets",
+    "CITY_03R_rentals_Central thin steel with oxidized graphite",
+    "CITY_03R_rentals_Central weathered Setagaya blue ceramic return",
+    "CITY_03R_rentals_Central window edge subtinted powder coat",
+    "CITY_03_mid_apartment_right_G5 aluminium anodized edge",
+    "CITY_03_mid_apartment_right_G5 anodized graphite in oblique sas",
+    "CITY_03_mid_apartment_right_G5 blue shadow in polished recess",
+    "CITY_03_mid_apartment_right_G5 cast modular cool facade",
+    "CITY_03_mid_apartment_right_G5 cavity toll",
+    "CITY_03_mid_apartment_right_G5 cool curtain muslin",
+    "CITY_03_mid_apartment_right_G5 curtain open grey flax",
+    "CITY_03_mid_apartment_right_G5 curtain shadow",
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 0",
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 1",
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 2",
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 3",
+    "CITY_03_mid_apartment_right_G5 dark reflected glass 4",
+    "CITY_03_mid_apartment_right_G5 fluoro room bounced colour",
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 0",
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 1",
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 2",
+    "CITY_03_mid_apartment_right_G5 inhabited pocket 3",
+    "CITY_03_mid_apartment_right_G5 light through antique rice paper",
+    "CITY_03_mid_apartment_right_G5 one unlit upper apartment ambien",
+    "CITY_03_mid_apartment_right_G5 opaque eggshell aircon",
+    "CITY_03_mid_apartment_right_G5 powder charcoal rail",
+    "CITY_03_mid_apartment_right_G5 putty room bounced colour",
+    "CITY_03_mid_apartment_right_G5 reflective split sash 0",
+    "CITY_03_mid_apartment_right_G5 reflective split sash 1",
+    "CITY_03_mid_apartment_right_G5 reflective split sash 2",
+    "CITY_03_mid_apartment_right_G5 ribbed roof tar under cobalt sky",
+    "CITY_03_mid_apartment_right_G5 right weathered plaster",
+    "CITY_03_mid_apartment_right_G5 satin rolled zinc with sky fill",
+    "CITY_03_mid_apartment_right_G5 screened celestial reflection 1",
+    "CITY_03_mid_apartment_right_G5 screened celestial reflection 2",
+    "CITY_03_mid_apartment_right_G5 seamed weathered zinc flashing",
+    "CITY_03_mid_apartment_right_G5 small sodium airside practical",
+    "CITY_03_mid_apartment_right_G5 smoky polycarbonate night awning",
+    "CITY_03_mid_apartment_right_G5 soft folded cool woven screen",
+    "CITY_03_mid_apartment_right_G5 stained gutter lead",
+    "CITY_03_mid_apartment_right_G5 stained weathered plaster upper ",
+    "CITY_03_mid_apartment_right_G5 thin brick-brown shaded side",
+    "CITY_03_mid_apartment_right_G5 tungsten room bounced colour",
+    "CITY_03_mid_apartment_right_G5 weathered drip-line and frame ch",
+    "CITY_03_mid_apartment_right_G5 weathered galvanized balcony led",
+    "CITY_04_airlight_east_G5 airlight envelope slate",
+    "CITY_04_airlight_east_G5 aluminium anodized edge",
+    "CITY_04_airlight_east_G5 anodized graphite in oblique sash",
+    "CITY_04_airlight_east_G5 blue shadow in polished recess",
+    "CITY_04_airlight_east_G5 cavity toll",
+    "CITY_04_airlight_east_G5 cool curtain muslin",
+    "CITY_04_airlight_east_G5 curtain open grey flax",
+    "CITY_04_airlight_east_G5 curtain shadow",
+    "CITY_04_airlight_east_G5 dark reflected glass 0",
+    "CITY_04_airlight_east_G5 dark reflected glass 1",
+    "CITY_04_airlight_east_G5 dark reflected glass 2",
+    "CITY_04_airlight_east_G5 dark reflected glass 3",
+    "CITY_04_airlight_east_G5 fluoro room bounced colour",
+    "CITY_04_airlight_east_G5 inhabited pocket 0",
+    "CITY_04_airlight_east_G5 inhabited pocket 1",
+    "CITY_04_airlight_east_G5 inhabited pocket 2",
+    "CITY_04_airlight_east_G5 inhabited pocket 3",
+    "CITY_04_airlight_east_G5 inhabited pocket 4",
+    "CITY_04_airlight_east_G5 opaque eggshell aircon",
+    "CITY_04_airlight_east_G5 putty room bounced colour",
+    "CITY_04_airlight_east_G5 reflective split sash 0",
+    "CITY_04_airlight_east_G5 reflective split sash 1",
+    "CITY_04_airlight_east_G5 reflective split sash 2",
+    "CITY_04_airlight_east_G5 ribbed roof tar under cobalt sky",
+    "CITY_04_airlight_east_G5 satin rolled zinc with sky fill",
+    "CITY_04_airlight_east_G5 screened celestial reflection 0",
+    "CITY_04_airlight_east_G5 screened celestial reflection 1",
+    "CITY_04_airlight_east_G5 screened celestial reflection 2",
+    "CITY_04_airlight_east_G5 small sodium airside practical",
+    "CITY_04_airlight_east_G5 smoky polycarbonate night awning",
+    "CITY_04_airlight_east_G5 stained gutter lead",
+    "CITY_04_airlight_east_G5 stained weathered plaster upper return",
+    "CITY_04_airlight_east_G5 thin brick-brown shaded side",
+    "CITY_04_airlight_east_G5 tungsten room bounced colour",
+    "CITY_04_airlight_east_G5 weathered drip-line and frame channel",
+    "CITY_04_airlight_east_G5 weathered galvanized balcony ledge",
+    "CITY_04_airlight_riser_G5 airlight envelope low",
+    "CITY_04_airlight_riser_G5 aluminium anodized edge",
+    "CITY_04_airlight_riser_G5 blue shadow in polished recess",
+    "CITY_04_airlight_riser_G5 cavity toll",
+    "CITY_04_airlight_riser_G5 curtain open grey flax",
+    "CITY_04_airlight_riser_G5 curtain shadow",
+    "CITY_04_airlight_riser_G5 dark reflected glass 0",
+    "CITY_04_airlight_riser_G5 dark reflected glass 1",
+    "CITY_04_airlight_riser_G5 dark reflected glass 2",
+    "CITY_04_airlight_riser_G5 dark reflected glass 3",
+    "CITY_04_airlight_riser_G5 dark reflected glass 4",
+    "CITY_04_airlight_riser_G5 inhabited pocket 1",
+    "CITY_04_airlight_riser_G5 inhabited pocket 2",
+    "CITY_04_airlight_riser_G5 inhabited pocket 3",
+    "CITY_04_airlight_riser_G5 inhabited pocket 4",
+    "CITY_04_airlight_riser_G5 opaque eggshell aircon",
+    "CITY_04_airlight_riser_G5 powder charcoal rail",
+    "CITY_04_airlight_riser_G5 putty room bounced colour",
+    "CITY_04_airlight_riser_G5 ribbed roof tar under cobalt sky",
+    "CITY_04_airlight_riser_G5 screened celestial reflection 0",
+    "CITY_04_airlight_riser_G5 screened celestial reflection 1",
+    "CITY_04_airlight_riser_G5 screened celestial reflection 2",
+    "CITY_04_airlight_riser_G5 stained gutter lead",
+    "CITY_04_airlight_riser_G5 thin brick-brown shaded side",
+    "CITY_04_airlight_riser_G5 tungsten room bounced colour",
+    "CITY_04_airlight_south_G5 airlight envelope slate",
+    "CITY_04_airlight_south_G5 aluminium anodized edge",
+    "CITY_04_airlight_south_G5 blue shadow in polished recess",
+    "CITY_04_airlight_south_G5 cavity toll",
+    "CITY_04_airlight_south_G5 cool curtain muslin",
+    "CITY_04_airlight_south_G5 curtain open grey flax",
+    "CITY_04_airlight_south_G5 curtain shadow",
+    "CITY_04_airlight_south_G5 dark reflected glass 0",
+    "CITY_04_airlight_south_G5 dark reflected glass 1",
+    "CITY_04_airlight_south_G5 dark reflected glass 2",
+    "CITY_04_airlight_south_G5 dark reflected glass 3",
+    "CITY_04_airlight_south_G5 dark reflected glass 4",
+    "CITY_04_airlight_south_G5 fluoro room bounced colour",
+    "CITY_04_airlight_south_G5 inhabited pocket 0",
+    "CITY_04_airlight_south_G5 inhabited pocket 1",
+    "CITY_04_airlight_south_G5 inhabited pocket 3",
+    "CITY_04_airlight_south_G5 inhabited pocket 4",
+    "CITY_04_airlight_south_G5 opaque eggshell aircon",
+    "CITY_04_airlight_south_G5 putty room bounced colour",
+    "CITY_04_airlight_south_G5 ribbed roof tar under cobalt sky",
+    "CITY_04_airlight_south_G5 screened celestial reflection 0",
+    "CITY_04_airlight_south_G5 screened celestial reflection 1",
+    "CITY_04_airlight_south_G5 stained gutter lead",
+    "CITY_04_airlight_south_G5 thin brick-brown shaded side",
+    "CITY_04_airlight_south_G5 tungsten room bounced colour",
+    "CITY_05_air_G5 remote graded photographic atmosphere",
+    "CITY_06_near_B_Cycles_diffuse",
+    "CITY_06_near_C_G6 balcony translucent wired screen",
+    "CITY_06_near_C_G6 closed cold reflected glazing",
+    "CITY_06_near_C_G6 split partly reflective glazing",
+    "CITY_06_near_C_PolyHaven_condenser_exterior_aircon_unit",
+    "DESK_ply_01",
+    "DESK_ply_02",
+    "DESK_ply_03",
+    "DESK_ply_04",
+    "DESK_ply_05",
+    "DESK_ply_06",
+    "DESK_ply_07",
+    "DESK_ply_08",
+    "DESK_ply_09",
+    "DESK_ply_10",
+    "DESK_ply_11",
+    "DESK_ply_12",
+    "DESK_ply_13",
+    "DESK_ply_14",
+    "DESK_ply_15",
+    "DESK_ply_16",
+    "DESK_ply_17",
+    "DESK_welded_end_frames_and_bracing",
+    "G6_desk_cut07_field_pad",
+    "G6_desk_double_shot_legends",
+    "G6_desk_edit_felt",
+    "G6_desk_edit_keyboard",
+    "G6_desk_sculpted_mouse",
+    "G6_desk_timing_workprint",
+    "GFX_display",
+    "HIT_contacts",
+    "HIT_program",
+    "HIT_tablet",
+    "INDEX_olive_rolled_carcass",
+    "INDEX_slide_01",
+    "INDEX_slide_02",
+    "INDEX_slide_03",
+    "INDEX_slide_04",
+    "INDEX_slide_05",
+    "LAMP_anodized_panel",
+    "LAMP_balanced_parallel_links",
+    "LAMP_full_length_opal",
+    "MONITOR_swivel_pedestal",
+    "MONITOR_thin_standby_LCD",
+    "PEN_dual_A_support_tilt_lock",
+    "PROP_CC0_binder",
+    "PROP_CC0_stationery",
+    "PROP_amber_triangle_real_cutout",
+    "PROP_ceramic_cup_wall_and_rolled_lip",
+    "PROP_contacts_printed_face",
+    "PROP_field_guide_debossed_cover",
+    "PROP_guide_visible_deckle",
+    "PROP_hand_pulled_handle",
+    "PROP_monitor_workprint_panel",
+    "PROP_power_loom_0",
+    "PROP_power_loom_1",
+    "PROP_power_loom_2",
+    "PROP_program_printed_face",
+    "PROP_real_ink_spine_0",
+    "PROP_real_ink_spine_1",
+    "PROP_real_ink_spine_2",
+    "PROP_shallow_tea_dregs",
+    "PROP_wall_outlet",
+    "REMOTE_jog_wheel_and_key_bank",
+    "STATIC_architecture_AR Brushed rail facet.001",
+    "STATIC_architecture_AR EPDM and deep joints.001",
+    "STATIC_props_PROP | book cloth 0.001",
+    "STATIC_props_PROP | book cloth 1.001",
+    "STATIC_props_PROP | book cloth 2.001",
+    "STATIC_props_PROP | clip blackened steel.001",
+    "STATIC_props_PROP | drafting scale enamel.001",
+    "STATIC_props_PROP | insulated matte black cable.001",
+    "STATIC_props_PROP | plain buff pages.001",
+    "binder_notebook",
+    "binder_notebook_closed",
+    "stationery_supplies_eraser",
+    "stationery_supplies_pen_blue",
+    "stationery_supplies_pen_fancy",
+    "stationery_supplies_pen_red",
+    "stationery_supplies_pencil_new_a",
+    "stationery_supplies_pencil_new_b",
+    "stationery_supplies_pencil_old",
+    "stationery_supplies_pencil_used",
+    "stationery_supplies_pencilcup",
+    "G8_print_colour",
+    "G8_washi_colour",
+    "G8_print_face",
+    "G8_washi_face",
+    "G8_print_room",
+    "G8_washi_room",
+    "G8_print_arcs",
+    "G8_print_keys",
+    "G8_washi_keys",
+    "G8_Haworthia_ground",
+    "G8_folio_pages",
+    "G8_cloth_3",
+    "G8_graphite_cup_0",
+    "G8_Haven_yellow_pad",
+    "G8_loose_cel",
+    "G8_Key_12",
+    "G8_retake",
+    "G8_coaster",
+    "G8_stitched_cloth",
+    "G8_location_strip"
+  ],
+  "atlases": [
+    {
+      "id": "shell",
+      "size": 1024,
+      "objects": [
+        "AR_floor_trowel_lift_0",
+        "AR_floor_trowel_lift_1",
+        "AR_floor_trowel_lift_2",
+        "AR_floor_trowel_lift_3",
+        "AR_left_board_2_0",
+        "AR_left_board_2_1",
+        "AR_left_board_3_0",
+        "AR_left_board_3_1",
+        "AR_window_lintel",
+        "AR_window_parapet"
+      ],
+      "uvValidation": {
+        "triangles": 1880,
+        "islands": 78,
+        "borderPx": 44.0,
+        "minRequiredIslandGapPx": 28,
+        "occupiedFraction": 0.1719
+      },
+      "gpuRGBA16FBytes": 8388608,
+      "gpuRGBA16FBytesWithMipsEstimate": 11184811
+    },
+    {
+      "id": "top",
+      "size": 1024,
+      "objects": [
+        "DESK_ply_17"
+      ],
+      "uvValidation": {
+        "triangles": 116,
+        "islands": 6,
+        "borderPx": 44.0,
+        "minRequiredIslandGapPx": 28,
+        "occupiedFraction": 0.6203
+      },
+      "gpuRGBA16FBytes": 8388608,
+      "gpuRGBA16FBytesWithMipsEstimate": 11184811
+    }
+  ],
+  "margin": 12,
+  "mipSafety": 4,
+  "evaluatedBeforeBatching": {
+    "meshObjects": 511,
+    "triangles": 200838,
+    "drawCallsEstimate": 605
+  },
+  "prepared": {
+    "meshObjects": 414,
+    "triangles": 200838,
+    "drawCallsEstimate": 508,
+    "pbrSourceImages": [
+      {
+        "name": "annotated-dailies.png",
+        "dimensions": [
+          1032,
+          700
+        ],
+        "rgba8MipBytesEstimate": 3852800
+      },
+      {
+        "name": "binder_notebook_diff",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "binder_notebook_metal-binder_notebook_rough",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "binder_notebook_nor_gl",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "book_spine_0.jpg",
+        "dimensions": [
+          1040,
+          130
+        ],
+        "rgba8MipBytesEstimate": 721067
+      },
+      {
+        "name": "book_spine_1.jpg",
+        "dimensions": [
+          1040,
+          130
+        ],
+        "rgba8MipBytesEstimate": 721067
+      },
+      {
+        "name": "book_spine_2.jpg",
+        "dimensions": [
+          1040,
+          130
+        ],
+        "rgba8MipBytesEstimate": 721067
+      },
+      {
+        "name": "central-glass-0",
+        "dimensions": [
+          128,
+          156
+        ],
+        "rgba8MipBytesEstimate": 106496
+      },
+      {
+        "name": "central-glass-1",
+        "dimensions": [
+          128,
+          156
+        ],
+        "rgba8MipBytesEstimate": 106496
+      },
+      {
+        "name": "central-glass-2",
+        "dimensions": [
+          128,
+          156
+        ],
+        "rgba8MipBytesEstimate": 106496
+      },
+      {
+        "name": "central-plaster",
+        "dimensions": [
+          768,
+          768
+        ],
+        "rgba8MipBytesEstimate": 3145728
+      },
+      {
+        "name": "central-plinth",
+        "dimensions": [
+          768,
+          768
+        ],
+        "rgba8MipBytesEstimate": 3145728
+      },
+      {
+        "name": "ceramic-g5-dark",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "ceramic-normal",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "concrete-tile-g5-dark.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "concrete-tile-nor-gl-1k",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "concrete-tile-nor-gl-1k.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "concrete-tile-rough-1k.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "construction.jpg",
+        "dimensions": [
+          1400,
+          600
+        ],
+        "rgba8MipBytesEstimate": 4480000
+      },
+      {
+        "name": "contact-print.jpg",
+        "dimensions": [
+          1120,
+          750
+        ],
+        "rgba8MipBytesEstimate": 4480000
+      },
+      {
+        "name": "cup-glaze.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "cup-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "cup-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "evening-draft-edit.png",
+        "dimensions": [
+          1536,
+          910
+        ],
+        "rgba8MipBytesEstimate": 7454720
+      },
+      {
+        "name": "exterior_aircon_unit_01_arm_1k",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "exterior_aircon_unit_01_diff_1k",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "exterior_aircon_unit_01_nor_gl_1k",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "exterior_aircon_unit_01_opacity_1k",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "exterior_aircon_unit_01_opacity_1k.001",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "exterior_aircon_unit_02_arm_1k",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "exterior_aircon_unit_02_nor_gl_1k",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "facade-mid-g5.jpg",
+        "dimensions": [
+          768,
+          768
+        ],
+        "rgba8MipBytesEstimate": 3145728
+      },
+      {
+        "name": "facade-orm3.png",
+        "dimensions": [
+          768,
+          768
+        ],
+        "rgba8MipBytesEstimate": 3145728
+      },
+      {
+        "name": "field-guide.png",
+        "dimensions": [
+          500,
+          680
+        ],
+        "rgba8MipBytesEstimate": 1813333
+      },
+      {
+        "name": "floor-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "floor-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "floor-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "fluoro-room-g5",
+        "dimensions": [
+          192,
+          160
+        ],
+        "rgba8MipBytesEstimate": 163840
+      },
+      {
+        "name": "fluoro-room-g5.jpg",
+        "dimensions": [
+          192,
+          160
+        ],
+        "rgba8MipBytesEstimate": 163840
+      },
+      {
+        "name": "g5-alloy-color.png",
+        "dimensions": [
+          512,
+          256
+        ],
+        "rgba8MipBytesEstimate": 699051
+      },
+      {
+        "name": "g5-alloy-rough.png",
+        "dimensions": [
+          512,
+          256
+        ],
+        "rgba8MipBytesEstimate": 699051
+      },
+      {
+        "name": "g5-graphite-body-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "g5-graphite-face-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "g5-metal-normal.png",
+        "dimensions": [
+          512,
+          256
+        ],
+        "rgba8MipBytesEstimate": 699051
+      },
+      {
+        "name": "g5-oxide-color.png",
+        "dimensions": [
+          512,
+          256
+        ],
+        "rgba8MipBytesEstimate": 699051
+      },
+      {
+        "name": "g5-oxide-rough.png",
+        "dimensions": [
+          512,
+          256
+        ],
+        "rgba8MipBytesEstimate": 699051
+      },
+      {
+        "name": "g5-ply-normal.png",
+        "dimensions": [
+          768,
+          128
+        ],
+        "rgba8MipBytesEstimate": 524288
+      },
+      {
+        "name": "g5-tablet-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "g5-window-color.png",
+        "dimensions": [
+          512,
+          256
+        ],
+        "rgba8MipBytesEstimate": 699051
+      },
+      {
+        "name": "g5-window-rough.png",
+        "dimensions": [
+          512,
+          256
+        ],
+        "rgba8MipBytesEstimate": 699051
+      },
+      {
+        "name": "glaze-select-0.jpg",
+        "dimensions": [
+          112,
+          148
+        ],
+        "rgba8MipBytesEstimate": 88405
+      },
+      {
+        "name": "glaze-select-1.jpg",
+        "dimensions": [
+          112,
+          148
+        ],
+        "rgba8MipBytesEstimate": 88405
+      },
+      {
+        "name": "glaze-select-2.jpg",
+        "dimensions": [
+          112,
+          148
+        ],
+        "rgba8MipBytesEstimate": 88405
+      },
+      {
+        "name": "lintel-Diffuse.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "lintel-Rough.png",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "lintel-nor_gl.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "milled-edge-cross.jpg",
+        "dimensions": [
+          768,
+          128
+        ],
+        "rgba8MipBytesEstimate": 524288
+      },
+      {
+        "name": "milled-edge-long.jpg",
+        "dimensions": [
+          768,
+          128
+        ],
+        "rgba8MipBytesEstimate": 524288
+      },
+      {
+        "name": "milled-edge-rough.png",
+        "dimensions": [
+          768,
+          128
+        ],
+        "rgba8MipBytesEstimate": 524288
+      },
+      {
+        "name": "near-D-Cycles-day-for-night",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "oxblood_relief.png",
+        "dimensions": [
+          384,
+          384
+        ],
+        "rgba8MipBytesEstimate": 786432
+      },
+      {
+        "name": "oxblood_suspension.png",
+        "dimensions": [
+          384,
+          384
+        ],
+        "rgba8MipBytesEstimate": 786432
+      },
+      {
+        "name": "plywood-Diffuse.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "plywood-Rough.png",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "plywood-nor_gl.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "program-edition.png",
+        "dimensions": [
+          1320,
+          900
+        ],
+        "rgba8MipBytesEstimate": 6336000
+      },
+      {
+        "name": "putty-room-g5",
+        "dimensions": [
+          192,
+          160
+        ],
+        "rgba8MipBytesEstimate": 163840
+      },
+      {
+        "name": "putty-room-g5.jpg",
+        "dimensions": [
+          192,
+          160
+        ],
+        "rgba8MipBytesEstimate": 163840
+      },
+      {
+        "name": "registration-slip.png",
+        "dimensions": [
+          632,
+          388
+        ],
+        "rgba8MipBytesEstimate": 1307819
+      },
+      {
+        "name": "registration_idle.png",
+        "dimensions": [
+          1440,
+          810
+        ],
+        "rgba8MipBytesEstimate": 6220800
+      },
+      {
+        "name": "repair-Diffuse.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "skim-Diffuse.jpg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "rgba8MipBytesEstimate": 5592405
+      },
+      {
+        "name": "stationery_supplies_diff",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "stationery_supplies_metal-stationery_supplies_rough",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "stationery_supplies_nor_gl",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "rgba8MipBytesEstimate": 22369621
+      },
+      {
+        "name": "steel-color.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "steel-normal.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "steel-rough.png",
+        "dimensions": [
+          512,
+          512
+        ],
+        "rgba8MipBytesEstimate": 1398101
+      },
+      {
+        "name": "timing-note.png",
+        "dimensions": [
+          640,
+          420
+        ],
+        "rgba8MipBytesEstimate": 1433600
+      },
+      {
+        "name": "tokyo-distant-g5.jpg",
+        "dimensions": [
+          1503,
+          434
+        ],
+        "rgba8MipBytesEstimate": 3478944
+      },
+      {
+        "name": "tungsten-room-g5",
+        "dimensions": [
+          192,
+          160
+        ],
+        "rgba8MipBytesEstimate": 163840
+      },
+      {
+        "name": "tungsten-room-g5.jpg",
+        "dimensions": [
+          192,
+          160
+        ],
+        "rgba8MipBytesEstimate": 163840
+      },
+      {
+        "name": "wall_expression.jpg",
+        "dimensions": [
+          1000,
+          1270
+        ],
+        "rgba8MipBytesEstimate": 6773333
+      },
+      {
+        "name": "wall_motion.jpg",
+        "dimensions": [
+          1200,
+          820
+        ],
+        "rgba8MipBytesEstimate": 5248000
+      },
+      {
+        "name": "wall_sequence.jpg",
+        "dimensions": [
+          1200,
+          820
+        ],
+        "rgba8MipBytesEstimate": 5248000
+      },
+      {
+        "name": "wool-normal.png",
+        "dimensions": [
+          896,
+          360
+        ],
+        "rgba8MipBytesEstimate": 1720320
+      },
+      {
+        "name": "wool-rough.png",
+        "dimensions": [
+          896,
+          360
+        ],
+        "rgba8MipBytesEstimate": 1720320
+      },
+      {
+        "name": "wool.png",
+        "dimensions": [
+          896,
+          360
+        ],
+        "rgba8MipBytesEstimate": 1720320
+      }
+    ]
+  },
+  "shaderPortabilityReview": {
+    "AR Anodized warm aluminum · satin": [
+      "TEX_COORD"
+    ],
+    "AR Dark grey powder-coated alloy": [
+      "TEX_COORD"
+    ],
+    "AR Formed mineral · lintel": [
+      "TEX_COORD"
+    ],
+    "AR Later repair strip": [
+      "TEX_COORD"
+    ],
+    "AR Trowelled mineral · light panels": [
+      "TEX_COORD"
+    ],
+    "AR Resin floated floor": [
+      "TEX_COORD"
+    ],
+    "AR Sliding portal dark brushed steel": [
+      "TEX_COORD"
+    ],
+    "Furn • Blue-black powder coat • folded steel": [
+      "TEX_COORD"
+    ],
+    "Furn • Open suspension weave": [
+      "TEX_COORD"
+    ],
+    "Furn • Birch • long grain": [
+      "TEX_COORD"
+    ],
+    "Furn • Birch • end grain": [
+      "TEX_COORD"
+    ],
+    "Furn • Honed birch • satin burnish": [
+      "TEX_COORD"
+    ],
+    "G6 | peripheral felt bound wool": [
+      "TEX_COORD"
+    ],
+    "Furn • Graphite • PC-ABS rear panel": [
+      "TEX_COORD"
+    ],
+    "Furn • Black micro-shot PC bezel • graphite ceramic": [
+      "TEX_COORD"
+    ],
+    "Furn • Anodized aluminum • directional brushing": [
+      "TEX_COORD"
+    ],
+    "PROP | satin ash glaze with throwing lines": [
+      "TEX_COORD"
+    ]
+  },
+  "inputSha256": "d2038bcfa4c0b9de3d08a44787c240f8f371c9537f104659a13834b9af5e5d1c",
+  "exactReceiverPlan": [
+    {
+      "id": "shell",
+      "size": 1024,
+      "collections": [
+        "STUDIO_ARCHITECTURE"
+      ],
+      "include": [
+        "AR_floor_trowel_lift_0",
+        "AR_floor_trowel_lift_1",
+        "AR_floor_trowel_lift_2",
+        "AR_floor_trowel_lift_3",
+        "AR_window_lintel",
+        "AR_window_parapet",
+        "AR_left_board_2_0",
+        "AR_left_board_2_1",
+        "AR_left_board_3_0",
+        "AR_left_board_3_1"
+      ]
+    },
+    {
+      "id": "top",
+      "size": 1024,
+      "collections": [
+        "STUDIO_FURNITURE"
+      ],
+      "include": [
+        "DESK_ply_17"
+      ]
+    }
+  ],
+  "g8Set": {
+    "parent": "3de234333a913f663c394a3f5fa69a9892006a98",
+    "source": "8c08a50ef53dc125027f5d20dcfd1ea89db463406e03ef5e3dd127bccf149dc1",
+    "module": "fba656534a7f7ffac3caa7d1a62affa7afd72edcf5ac10e56a5aa0a68239651a"
+  }
+}

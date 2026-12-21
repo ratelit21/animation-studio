@@ -1,12 +1,23 @@
 import './scene.css';
+import './opening.css';
 import { mountSchoolUI } from './school-ui.js';
 import { createAtelier } from './scene.js';
+import { bindOpening } from './opening.js';
+import { createAtelierAudioBridge } from './atelier-audio-bridge.js';
 
+const opening = bindOpening();
 const status = document.querySelector('#scene-status');
 try {
-  const scene = await createAtelier(document.querySelector('#atelier'));
+  const audio = createAtelierAudioBridge();
+  const scene = await createAtelier(document.querySelector('#atelier'), {
+    onExperience: audio.signal,
+    onLoad(event) {
+      opening.onLoad(event);
+      if (event.phase === 'first-frame') audio.signal('ready');
+    },
+  });
   const ui = mountSchoolUI({
-    enter: () => scene.enter(),
+    enter: (trustedEntry) => scene.enter(trustedEntry),
     lookDown: () => scene.lookDown(),
     lookUp: () => scene.lookUp(),
     openProgram: () => scene.openDocument('program'),
@@ -15,13 +26,14 @@ try {
     resetDrawing: () => scene.resetDrawing(),
   });
   scene.connectUI(ui);
-  document.querySelector('#loading').hidden = true;
-  status.textContent = 'Мастерская открыта. Войдите к рабочему столу.';
+  if (!document.querySelector('#atelier canvas')) {
+    opening.onLoad({ phase: 'fallback' });
+    status.textContent = '3D-сцена недоступна. Программа и контакты открываются кнопками в навигации.';
+  }
 } catch (error) {
   console.error(error);
-  document.querySelector('#loading').hidden = true;
-  const message = document.createElement('p');
-  message.className = 'scene-error';
-  message.textContent = 'Не удалось открыть 3D-мастерскую. Проверьте, включено ли аппаратное ускорение и доступен ли WebGL 2, затем перезагрузите страницу.';
-  document.querySelector('#atelier').append(message);
+  opening.onLoad({
+    phase: 'error',
+    message: 'Не удалось открыть мастерскую. Проверьте соединение, аппаратное ускорение и WebGL 2, затем перезагрузите страницу.',
+  });
 }

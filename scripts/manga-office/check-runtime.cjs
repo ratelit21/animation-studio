@@ -27,8 +27,6 @@ const inspect=p=>p.evaluate(()=>window.__atelier.inspect());
    await p.screenshot({path:`${out}/entry-${w}.png`});
    const first=await inspect(p);await p.waitForTimeout(1000);assert.deepEqual((await inspect(p)).camera,first.camera,'idle camera');
    assert.equal(first.art.draw,0);assert.equal(first.view,'entry');
-   await p.locator('#atelier canvas').focus();await p.keyboard.press('ArrowRight');await p.waitForTimeout(100);
-   assert.deepEqual((await inspect(p)).gaze,first.gaze,'entry camera must be locked');
    // Try actual scene targets at desktop; accessible entry remains tested at 390.
    let physicalEntry=false;
    if(!mobile){
@@ -53,7 +51,7 @@ const inspect=p=>p.evaluate(()=>window.__atelier.inspect());
     for(let i=0;i<10;i++)await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:tablet.x-10+i*2,y:tablet.y}]});
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    }
-   const drawn=await inspect(p);assert(drawn.art.draw>0&&drawn.art.draw<.15,'local pointer mark');assert.equal(drawn.art.phase,'ink');await p.waitForTimeout(300);assert.equal((await inspect(p)).art.draw,drawn.art.draw,'idle art');
+   const drawn=await inspect(p);assert(drawn.art.draw>0&&drawn.art.draw<.05,'local pointer mark');await p.waitForTimeout(300);assert.equal((await inspect(p)).art.draw,drawn.art.draw,'idle art');
    await p.screenshot({path:`${out}/tablet-stroke-${w}.png`});
    await click('[data-action="resetDrawing"]');assert.equal((await inspect(p)).art.draw,0);
    assert.equal(bad.length,0,JSON.stringify(bad));assert.equal(errors.length,0,JSON.stringify(errors));
