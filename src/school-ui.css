@@ -894,3 +894,132 @@ body:has(.school-ui[data-view="tablet"]) #drawing-caption {
 #atelier:has(canvas[data-view="tablet"]) #drawing-caption {
   display: none;
 }
+
+/* G6 · Registration window. The same paper and copper rules appear on the
+   invitation, course sheet and electronic drawing controls. */
+.school-ui {
+  --su-ink: #29211b;
+  --su-ink-soft: #584539;
+  --su-paper: #f2e4cf;
+  --su-paper-edge: #baa083;
+  --su-accent: #8d4934;
+  --su-tea: #79513a;
+  --su-focus: #ffd9a1;
+  --su-shade: rgb(14 12 11 / 21%);
+  --su-paper-motion: 210ms cubic-bezier(.2,.68,.26,1);
+}
+
+.school-ui__slate { color: #e7c39f; font-size: 10px; line-height: 1.15; }
+.school-ui__wordmark { font-size: clamp(46px, 5.25vw, 72px); letter-spacing: -.055em; line-height: .96; }
+.school-ui__cta { border-color: var(--su-paper-edge); }
+.school-ui__cta:active { background: #e6d3b8; }
+.school-ui__cta:hover .school-ui__mark-svg { transform: translateX(2px); }
+.school-ui__mark-svg { transition: transform var(--su-ease); }
+.school-ui__nav .school-ui__ctrl { border-left: 0; }
+.school-ui__nav .school-ui__ctrl:hover { background: rgb(249 228 198 / 12%); }
+
+.school-ui__doc {
+  padding: 22px 24px 8px 26px;
+  background: linear-gradient(90deg, var(--su-accent) 0 2px, transparent 2px), var(--su-paper);
+  box-shadow: 0 10px 24px rgb(23 16 11 / 20%);
+}
+.school-ui__doc--program { width: min(394px, calc(100vw - 32px)); max-height: min(75dvh, 650px); }
+.school-ui__doc--contacts { width: min(340px, calc(100vw - 32px)); }
+.school-ui__doc-kicker { display: flex; align-items: center; gap: 9px; }
+.school-ui__doc-no { width: 23px; color: var(--su-accent); font-variant-numeric: tabular-nums; }
+.school-ui__doc h2 { font-size: clamp(28px,3vw,34px); line-height: 1.03; letter-spacing: -.045em; }
+.school-ui__doc-lead,
+.school-ui__note,
+.school-ui__steps { font-family: var(--su-sans); }
+.school-ui__doc-lead { margin-bottom: 20px; font-size: 14px; }
+.school-ui__note { font-size: 14px; line-height: 1.6; }
+.school-ui__steps { grid-template-columns: minmax(0,1fr); gap: 0; }
+.school-ui__steps li { padding: 10px 0 11px 30px; }
+.school-ui__steps li::before { top: 12px; }
+.school-ui__steps strong { font-size: 14px; margin-bottom: 3px; }
+.school-ui__steps span { display: block; font-size: 13px; }
+.school-ui__doc-footer { border-top-color: var(--su-paper-edge); }
+.school-ui__doc-footer .school-ui__close { padding-inline: 5px 10px; }
+.school-ui__doc-next { padding-inline: 5px; }
+.school-ui__doc:not([hidden]) { animation: school-sheet-in var(--su-paper-motion) both; }
+@keyframes school-sheet-in {
+  from { transform: translateY(9px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* One row for the active phase + count, one fine rule beneath. Existing art
+   polygon and all available controls stay untouched. */
+.school-ui__progress {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  column-gap: 8px;
+  row-gap: 5px;
+  align-items: baseline;
+}
+.school-ui__progress-head { grid-area: 1 / 2; }
+.school-ui__stages { grid-area: 1 / 1; gap: clamp(4px,1vw,10px); }
+.school-ui__stages li { white-space: nowrap; }
+.school-ui__progress-value {
+  min-width: 2.5em;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.school-ui__progress-track { grid-area: 2 / 1 / 3 / -1; height: 2px; }
+.school-ui__progress-fill { background: var(--su-accent); }
+.school-ui__hint--draw { font-size: 12px; line-height: 1.25; }
+.school-ui__ctrl--sheet:hover { background: #ecdbc2; }
+.school-ui__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.school-ui__transition:not([hidden]) { animation: school-transition-in 180ms ease-out both; }
+@keyframes school-transition-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .school-ui__entry {
+    left: max(18px,env(safe-area-inset-left));
+    bottom: max(20px,calc(env(safe-area-inset-bottom) + 10px));
+  }
+  .school-ui__wordmark { font-size: clamp(38px,12vw,52px); }
+  .school-ui__chrome { gap: 3px; }
+  .school-ui__hint--draw { max-width: 8rem; }
+  .school-ui__doc {
+    width: 100%;
+    padding: 18px 16px calc(5px + env(safe-area-inset-bottom)) 22px;
+  }
+  .school-ui__doc--program { max-height: min(74dvh,660px); }
+}
+@media (min-width: 721px) and (max-aspect-ratio: 11 / 10) {
+  .school-ui__progress { grid-template-columns: minmax(0,1fr); }
+  .school-ui__progress-head { grid-area: 2 / 1; }
+  .school-ui__progress-track { grid-area: 3 / 1; }
+}
+@media (max-width: 365px) {
+  .school-ui__hint--draw { max-width: 5.5rem; }
+  .school-ui__stages { letter-spacing: .03em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-ui__mark-svg { transition: none; }
+  .school-ui__cta:hover .school-ui__mark-svg { transform: none; }
+  .school-ui__doc:not([hidden]),
+  .school-ui__transition:not([hidden]) { animation: none; }
+}
+@media (min-width: 721px) and (min-aspect-ratio: 111 / 100) {
+  .school-ui__tool {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "progress actions" "hint actions";
+    align-items: center;
+    gap: 5px 16px;
+  }
+  .school-ui__progress { grid-area: progress; min-width: 0; }
+  .school-ui__hint--draw { grid-area: hint; }
+  .school-ui__tool-actions { grid-area: actions; margin: 0; }
+}

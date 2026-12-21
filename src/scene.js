@@ -5,6 +5,8 @@ import {
 import { createDirectorRig } from './director-camera.js';
 import { buildTablet } from './tablet.js';
 import { createFallback } from './manga-fallback.js';
+import { createSpatialBeacons, createSurfaceRay } from './spatial-beacons.js';
+import './spatial-beacons.css';
 
 const documents = new Map([
   ['PROP_program_printed_face', 'program'],
@@ -25,40 +27,14 @@ function actionFor(id, view) {
 
 function createPicker(world, tablet, rig, canvas) {
   const { camera } = rig;
-  const pointer = new THREE.Vector2();
-  const raycaster = new THREE.Raycaster();
-  const owners = new Map();
-  // Pick the actual exported primitives. This also keeps the moving stylus
-  // attached to the LCD from intercepting its own pointer events.
-  for (const [id, meshes] of world.primitiveOwners) {
-    if (world.nodes.get(id).userData.architecture_glazing) continue;
-    for (const mesh of meshes) {
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      owners.set(mesh, id);
-    }
-  }
-  const surfaces = [...owners.keys()];
+  const { owners, cast } = createSurfaceRay(world, camera);
   const bounds = id => new THREE.Box3().setFromObject(world.nodes.get(id), true);
   const chair = bounds('CHAIR_tensioned_open_knit');
   const desk = bounds('DESK_ply_17');
   const sheets = [...documents.keys()].map(id => [id, bounds(id).getCenter(new THREE.Vector3())]);
 
-  function visible(hit) {
-    const { object, face } = hit;
-    const material = Array.isArray(object.material) ? object.material[face.materialIndex] : object.material;
-    if (!material?.visible) return false;
-    for (let node = object; node; node = node.parent) if (!node.visible) return false;
-    return true;
-  }
-
   function pick(x, y, rect = canvas.getBoundingClientRect(), acceptDrawingEdge = false) {
-    function cast(px, py) {
-      pointer.set((px - rect.left) / rect.width * 2 - 1, 1 - (py - rect.top) / rect.height * 2);
-      if (Math.abs(pointer.x) > 1 || Math.abs(pointer.y) > 1) return null;
-      raycaster.setFromCamera(pointer, camera);
-      return raycaster.intersectObjects(surfaces, false).find(visible) ?? null;
-    }
-    const hit = cast(x, y);
+    const hit = cast(x, y, rect);
     if (!hit) return null;
     let point = hit.object === tablet.paper ? tablet.logicalUV(hit.uv) : null;
     if (!point && acceptDrawingEdge && hit.object === tablet.paper) {
@@ -70,7 +46,7 @@ function createPicker(world, tablet, rig, canvas) {
       const xx = THREE.MathUtils.clamp(x, tl.x + .04, br.x - .04);
       const yy = THREE.MathUtils.clamp(y, tl.y + .04, br.y - .04);
       if (Math.max(Math.abs(xx - x), Math.abs(yy - y)) <= 1.5) {
-        const edge = cast(xx, yy);
+        const edge = cast(xx, yy, rect);
         if (edge?.object === tablet.paper) point = tablet.logicalUV(edge.uv);
       }
     }
@@ -90,11 +66,11 @@ function createPicker(world, tablet, rig, canvas) {
     function add(position, match) {
       const { x, y, z } = project(position, rect);
       if (Math.abs(z) > 1 || x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return false;
-      if (document.elementFromPoint(x, y) !== canvas) return false;
+      const top = document.elementFromPoint(x, y);
       const hit = pick(x, y, rect);
       if (!hit || !match(hit)) return false;
       const kind = view === 'tablet' && hit.point ? 'tablet' : actionFor(hit.id, view);
-      if (!kind) return false;
+      if (!kind || (top !== canvas && top?.closest('[data-beacon]')?.dataset.beacon !== kind)) return false;
       result.push({ kind, x, y, owner: hit.id });
       return true;
     }
@@ -115,7 +91,7 @@ function createPicker(world, tablet, rig, canvas) {
     return result;
   }
 
-  return { pick, project, targets };
+  return { pick, project, targets, cast };
 }
 
 export async function createAtelier(root) {
@@ -160,6 +136,14 @@ export async function createAtelier(root) {
       ? '2px solid #e8bb84' : 'none';
   }
   const focusCanvas = () => { canvas.focus({ preventScroll: true }); paintFocus(); };
+  const beacons = createSpatialBeacons({ world, tablet, camera, canvas, cast: picker.cast, focusCanvas });
+  function invalidateBeacons() {
+    beacons.invalidate();
+    dirty = true;
+  }
+  // The school UI closes its own dialogs, including via Escape.
+  new MutationObserver(invalidateBeacons).observe(root, { attributes: true, attributeFilter: ['inert'] });
+  root.addEventListener('focusin', () => { if (view !== 'tablet') invalidateBeacons(); });
   // Programmatic focus after a click must not decorate the entire canvas.
   // Actual keyboard navigation still gets a visible, warm focus outline.
   window.addEventListener('keydown', event => {
@@ -175,16 +159,25 @@ export async function createAtelier(root) {
     if (view === 'tablet') releaseInput();
   });
 
+  function syncBeacons(stage) {
+    beacons.sync(stage);
+    const visible = stage === "desk" && !isDocumentOpen()
+      ? beacons.buttons.filter(button => !button.hidden).map(button => button.dataset.beacon) : [];
+    ui.setSpatialActions?.(visible);
+  }
+
   function movePen(point) {
     tablet.movePen(point);
+    if (view === "tablet") canvas.style.cursor = point && !transition && !isDocumentOpen() ? "none" : "default";
     lastSample = null;
     dirty = true;
   }
 
   function releaseInput() {
-    const id = gesture?.id;
+    const { id, source } = gesture ?? {};
+    if (gesture) suppressClick = true;
     gesture = null;
-    if (id != null && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    if (source?.hasPointerCapture(id)) source.releasePointerCapture(id);
     keyDrawing = false;
     movePen(null);
   }
@@ -195,6 +188,8 @@ export async function createAtelier(root) {
     renderer.setSize(w, h, false);
     rig.resize(w, h);
     rig.show(view, gaze, transition?.next, transition?.progress);
+    beacons.hover(null);
+    invalidateBeacons();
     releaseInput();
   }
 
@@ -205,6 +200,7 @@ export async function createAtelier(root) {
     gaze.yaw = gaze.pitch = gaze.targetYaw = gaze.targetPitch = 0;
     view = next;
     rig.show(view, gaze);
+    invalidateBeacons();
     tablet.setActive(view === 'tablet');
     ui.setView(view);
     canvas.dataset.view = view;
@@ -219,6 +215,7 @@ export async function createAtelier(root) {
     if (transition || view === next || isDocumentOpen()) return;
     releaseInput();
     transition = { next, progress: 0, duration: view === 'entry' ? 2.85 : 1.2 };
+    syncBeacons(null);
     ui.setTransition?.(next);
     root.setAttribute('aria-busy', 'true');
     canvas.style.cursor = 'default';
@@ -228,10 +225,10 @@ export async function createAtelier(root) {
   function enter() { if (view === 'entry') go('desk'); }
   function lookDown() { if (view === 'desk') go('tablet'); }
   function lookUp() { if (view === 'tablet') go('desk'); }
-  function openDocument(kind) {
+  function openDocument(kind, source = document.activeElement) {
     if (transition || view === 'entry') return;
     releaseInput();
-    ui.showDocument(kind);
+    ui.showDocument(kind, { source });
   }
 
   function syncProgress() {
@@ -268,8 +265,11 @@ export async function createAtelier(root) {
   }
 
   function aim(yaw, pitch) {
-    gaze.targetYaw = THREE.MathUtils.clamp(yaw, -.69, .96);
-    gaze.targetPitch = THREE.MathUtils.clamp(pitch, -.32, .36);
+    beacons.hover(null);
+    const mobile = canvas.clientWidth <= 700;
+    // Keep an intentional view of the atelier and its physical controls, not the blank side wall.
+    gaze.targetYaw = THREE.MathUtils.clamp(yaw, mobile ? -.19 : -.32, mobile ? .285 : .31);
+    gaze.targetPitch = THREE.MathUtils.clamp(pitch, mobile ? -.14 : -.20, mobile ? .18 : .23);
   }
 
   function drawSample({ pointerId, clientX: x, clientY: y }, rect) {
@@ -299,8 +299,11 @@ export async function createAtelier(root) {
     }
     if (event.pointerType === 'touch' && !gesture) return;
     if (view !== 'tablet') {
+      if (event.currentTarget !== canvas) return;
       const hit = picker.pick(event.clientX, event.clientY);
-      canvas.style.cursor = actionFor(hit?.id, view) ? 'pointer' : view === 'desk' ? 'grab' : 'default';
+      const action = actionFor(hit?.id, view);
+      beacons.hover(action);
+      canvas.style.cursor = action ? 'pointer' : view === 'desk' ? 'grab' : 'default';
       return;
     }
     const rect = canvas.getBoundingClientRect();
@@ -312,15 +315,17 @@ export async function createAtelier(root) {
       if (sample === samples.at(-1) && sample.clientX === event.clientX && sample.clientY === event.clientY) continue;
       drawSample(sample, rect);
     }
-    canvas.style.cursor = drawSample(event, rect) ? 'crosshair' : 'default';
+    drawSample(event, rect);
   }
 
   function onDown(event) {
     if (transition || gesture || !event.isPrimary || event.button !== 0 || isDocumentOpen()) return;
     suppressClick = false;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: gaze.targetYaw, pitch: gaze.targetPitch };
-    canvas.setPointerCapture(event.pointerId);
-    focusCanvas();
+    const source = event.currentTarget;
+    gesture = { id: event.pointerId, source, x: event.clientX, y: event.clientY, yaw: gaze.targetYaw, pitch: gaze.targetPitch };
+    source.setPointerCapture(event.pointerId);
+    if (source === canvas) focusCanvas();
+    else source.focus({ preventScroll: true });
     if (view === 'tablet') {
       keyDrawing = false;
       lastSample = null;
@@ -333,21 +338,30 @@ export async function createAtelier(root) {
       if (lastSample?.id === event.pointerId) movePen(null);
       return;
     }
-    suppressClick = Boolean(gesture.dragged) || event.type !== 'pointerup';
+    const { source, x, y } = gesture;
+    // Pointer capture may outlive a button moving away under the held pointer.
+    suppressClick = Boolean(gesture.dragged) || event.type !== 'pointerup' ||
+      Math.hypot(event.clientX - x, event.clientY - y) > 6 ||
+      (source !== canvas && !source.contains(document.elementFromPoint(event.clientX, event.clientY)));
     gesture = null;
     lastSample = null;
-    if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    if (source.hasPointerCapture(event.pointerId)) source.releasePointerCapture(event.pointerId);
     if (view === 'desk') canvas.style.cursor = 'grab';
     if (event.pointerType === 'touch' || event.type !== 'pointerup') movePen(null);
   }
 
   function onClick(event) {
-    if (transition || view === 'tablet' || isDocumentOpen() || suppressClick) return;
-    const hit = picker.pick(event.clientX, event.clientY);
-    const action = actionFor(hit?.id, view);
+    if (transition || view === 'tablet' || isDocumentOpen() || (event.detail && suppressClick)) return;
+    let action;
+    if (event.currentTarget === canvas) {
+      action = actionFor(picker.pick(event.clientX, event.clientY)?.id, view);
+    } else {
+      action = beacons.action(event.currentTarget, view);
+      if (!action) invalidateBeacons();
+    }
     if (action === 'enter') enter();
     else if (action === 'tablet') lookDown();
-    else if (action) openDocument(action);
+    else if (action) openDocument(action, event.currentTarget);
   }
 
   function assist() {
@@ -412,28 +426,35 @@ export async function createAtelier(root) {
       syncProgress();
     }
     if (dirty) {
+      if (!transition && view !== 'tablet') syncBeacons(view);
       renderer.render(world.scene, camera);
       dirty = false;
     }
   }
 
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
-  canvas.addEventListener('lostpointercapture', onUp);
+  for (const source of [canvas, ...beacons.buttons]) {
+    source.addEventListener('pointermove', onMove);
+    source.addEventListener('pointerdown', onDown);
+    source.addEventListener('pointerup', onUp);
+    source.addEventListener('pointercancel', onUp);
+    source.addEventListener('lostpointercapture', onUp);
+    source.addEventListener('click', onClick);
+    source.addEventListener('keydown', event => {
+      if (source === canvas || arrows.has(event.key)) onKey(event);
+    });
+  }
   canvas.addEventListener('pointerleave', event => {
+    if (view !== 'tablet') beacons.hover(null);
     const id = gesture?.id ?? lastSample?.id;
     if (id == null || id === event.pointerId) movePen(null);
   });
-  canvas.addEventListener('click', onClick);
-  canvas.addEventListener('keydown', onKey);
   window.addEventListener('resize', resize);
   window.addEventListener('blur', releaseInput);
   document.addEventListener('visibilitychange', () => { previousTime = 0; releaseInput(); });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     renderer.setAnimationLoop(null);
+    syncBeacons(null);
     releaseInput();
     announce('Сцена приостановлена. Ожидаем восстановления графики…');
   });

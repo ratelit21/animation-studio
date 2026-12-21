@@ -134,6 +134,13 @@ export function createDirectorRig(world, tablet) {
     for (const id of ['entry', 'mid', 'desk', 'tablet']) {
       const shot = shots[id] = world.getCamera(id, aspect);
       shot.shiftX = shot.shiftY = 0;
+      if (id === 'entry') {
+        const cinematicLandscape = smoothstep(aspect, 1.15, 1.45);
+        const original = shot.quaternion.clone();
+        shot.lookAt(blenderPoint([-.31, 1.30, 1.23]));
+        shot.quaternion.slerp(original, 1 - cinematicLandscape);
+        shot.fov *= lerp(1, .94, cinematicLandscape);
+      }
       if (id === 'tablet') {
         frameTablet(shot, art, device, width, height);
         continue;
@@ -155,17 +162,17 @@ export function createDirectorRig(world, tablet) {
         // crop. A modest horizontal field of view (about 56° at 390×844
         // seated) keeps perspective natural; the farther eye fits both
         // instruments without moving any objects or touching the drawing lens.
-        const position = id === 'desk' ? [.115, -.182, 1.40]
+        const position = id === 'desk' ? [.115, -.100, 1.45]
           : id === 'mid' ? [-.115, -.217, 1.46] : null;
-        const aim = id === 'entry' ? [.22, 1.30, 1.02]
-          : id === 'mid' ? [.02, 1.25, 1.04] : [.128, 1.30, 1.055];
+        const aim = id === 'entry' ? [.17, 1.30, 1.115]
+          : id === 'mid' ? [.02, 1.25, 1.04] : [.025, 1.30, 1.080];
         const authored = shot.quaternion.clone();
         if (position) shot.position.lerp(blenderPoint(position), handset);
         shot.lookAt(blenderPoint(aim));
         shot.quaternion.slerp(authored, 1 - handset);
-        shot.fov = lerp(shot.fov, id === 'entry' ? 73 : id === 'mid' ? 83 : 98, handset);
+        shot.fov = lerp(shot.fov, id === 'entry' ? 69 : id === 'mid' ? 79 : 90, handset);
         shot.shiftX = lerp(shot.shiftX, 0, handset);
-        shot.shiftY = id === 'entry' ? .082 * handset : 0;
+        shot.shiftY = id === 'entry' ? .050 * handset : id === 'desk' ? -.056 * handset : 0;
       }
     }
     path = portalPath(shots.entry.position, shots.mid.position, shots.desk.position, handset);

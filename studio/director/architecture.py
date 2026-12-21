@@ -219,9 +219,14 @@ def build():
     def mineral(name,key,scale,strength):
         return pbr(name,ASSETS/f'{key}-color.png',ASSETS/f'{key}-normal.png',
                    ASSETS/f'{key}-rough.png',scale=scale,normal_strength=strength)
-    coarse=mineral("AR Formed mineral · lintel","coarse",.72,.24)
-    skim=mineral("AR Trowelled mineral · light panels","skim",.83,.25)
-    high=mineral("AR Later repair strip","repair",.80,.36)
+    # CC0 plaster microstructure; no painted broad ‘cloud’ contrast. UV1 remains a separate light layer.
+    finish=ASSETS.parent/"furniture"/"g6"
+    def plaster(name,key):
+        return pbr(name,finish/f"{key}-Diffuse.jpg",finish/"lintel-nor_gl.jpg",
+                   finish/"lintel-Rough.png",scale=2.45,normal_strength=.13)
+    coarse=plaster("AR Formed mineral · lintel","lintel")
+    skim=plaster("AR Trowelled mineral · light panels","skim")
+    high=plaster("AR Later repair strip","repair")
     floor=mineral("AR Resin floated floor","floor",.95,.31)
     # Same physically authored industrial-finish atlas family used by the furniture.
     family=ASSETS.parent/"furniture"

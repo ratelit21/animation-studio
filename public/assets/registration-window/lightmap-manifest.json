@@ -10,7 +10,7 @@
     "DIRECT",
     "INDIRECT"
   ],
-  "bakeSamples": 64,
+  "bakeSamples": 80,
   "bakeMargin": 12,
   "atlases": [
     {
@@ -29,7 +29,8 @@
         "AR_window_lintel",
         "AR_window_parapet"
       ],
-      "seconds": 15.631
+      "seconds": 35.179,
+      "sha256": "0f48c209e416510fc0b75e4a7f64eff3fd01b3bf71e76b35fb18e8fdc5b94345"
     },
     {
       "id": "top",
@@ -38,22 +39,9 @@
       "objects": [
         "DESK_ply_17"
       ],
-      "seconds": 53.149
+      "seconds": 259.242,
+      "sha256": "6390c1d9672c4f382ab5f37e993b5c09c6e5a10479713a19559590580164af8f"
     }
   ],
-  "refinement": "HDR OIDN, separate UV1 charts, 12px local padding, bounded chart energy retention",
-  "receiverRefinement": [
-    {
-      "node": "AR_window_lintel",
-      "samples": 512,
-      "sigma": 1.15,
-      "neutralBakeNormal": true
-    },
-    {
-      "node": "AR_window_parapet",
-      "samples": 256,
-      "sigma": 0.9,
-      "neutralBakeNormal": false
-    }
-  ]
+  "refinement": "HDR OIDN, separate UV1 charts, 12px local padding, bounded chart energy retention; G6 R2 local, UV-chart bounded lintel, parapet and wall-denoise, preserved contact shadows"
 }
