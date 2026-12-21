@@ -188,6 +188,7 @@ export async function createAtelier(root) {
     renderer.setSize(w, h, false);
     rig.resize(w, h);
     rig.show(view, gaze, transition?.next, transition?.progress);
+    beacons.hover(null);
     invalidateBeacons();
     releaseInput();
   }
@@ -264,8 +265,11 @@ export async function createAtelier(root) {
   }
 
   function aim(yaw, pitch) {
-    gaze.targetYaw = THREE.MathUtils.clamp(yaw, -.69, .96);
-    gaze.targetPitch = THREE.MathUtils.clamp(pitch, -.32, .36);
+    beacons.hover(null);
+    const mobile = canvas.clientWidth <= 700;
+    // Keep an intentional view of the atelier and its physical controls, not the blank side wall.
+    gaze.targetYaw = THREE.MathUtils.clamp(yaw, mobile ? -.19 : -.32, mobile ? .285 : .31);
+    gaze.targetPitch = THREE.MathUtils.clamp(pitch, mobile ? -.14 : -.20, mobile ? .18 : .23);
   }
 
   function drawSample({ pointerId, clientX: x, clientY: y }, rect) {
@@ -288,7 +292,6 @@ export async function createAtelier(root) {
       const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
       if (Math.hypot(dx, dy) > 6) gesture.dragged = true;
       if (gesture.dragged && view === 'desk') {
-        beacons.hover(null);
         aim(gesture.yaw - dx * (canvas.clientWidth <= 700 ? .0038 : .0025), gesture.pitch + dy * .002);
         canvas.style.cursor = 'grabbing';
       }
@@ -336,7 +339,10 @@ export async function createAtelier(root) {
       return;
     }
     const { source, x, y } = gesture;
-    suppressClick = Boolean(gesture.dragged) || event.type !== 'pointerup' || Math.hypot(event.clientX - x, event.clientY - y) > 6;
+    // Pointer capture may outlive a button moving away under the held pointer.
+    suppressClick = Boolean(gesture.dragged) || event.type !== 'pointerup' ||
+      Math.hypot(event.clientX - x, event.clientY - y) > 6 ||
+      (source !== canvas && !source.contains(document.elementFromPoint(event.clientX, event.clientY)));
     gesture = null;
     lastSample = null;
     if (source.hasPointerCapture(event.pointerId)) source.releasePointerCapture(event.pointerId);

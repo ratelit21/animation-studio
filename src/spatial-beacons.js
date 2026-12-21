@@ -18,7 +18,8 @@ export function createSurfaceRay(world, camera) {
   function visible({ object, face }) {
     const material = Array.isArray(object.material) ? object.material[face.materialIndex] : object.material;
     if (!material?.visible) return false;
-    if (material.transparent && !material.depthWrite && (windows.has(object) || material.opacity === 0)) return false;
+    if (material.transparent && !material.depthWrite &&
+      (material.opacity === 0 || (windows.has(object) && material.opacity < 1))) return false;
     for (let node = object; node; node = node.parent) if (!node.visible) return false;
     return true;
   }
@@ -70,6 +71,7 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
     button.hidden = true;
     button.className = 'spatial-beacon';
     button.dataset.beacon = kind;
+    button.dataset.side = kind === 'contacts' ? 'left' : 'right';
     button.setAttribute('aria-label', label);
     const caption = document.createElement('span');
     caption.className = 'spatial-beacon__label';
@@ -153,7 +155,12 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
       }
       const { x, y } = position;
       button.style.transform = `translate3d(${x}px,${y}px,0)`;
-      button.dataset.side = x > rect.width - 136 || (button.dataset.beacon === 'contacts' && x > 136) ? 'left' : 'right';
+      // Fold the caption toward the cue at the edge instead of flipping
+      // abruptly from one side of the object to the other mid-pan.
+      const room = button.dataset.side === 'left' ? x : rect.width - x;
+      const inset = Math.max(0, 122 - room);
+      button.style.setProperty('--beacon-inset', String(inset));
+      button.style.setProperty('--beacon-lift', `${Math.min(27, inset * 1.5, y - 13)}px`);
     }
   }
 

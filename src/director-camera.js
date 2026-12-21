@@ -165,14 +165,14 @@ export function createDirectorRig(world, tablet) {
         const position = id === 'desk' ? [.115, -.100, 1.45]
           : id === 'mid' ? [-.115, -.217, 1.46] : null;
         const aim = id === 'entry' ? [.17, 1.30, 1.115]
-          : id === 'mid' ? [.02, 1.25, 1.04] : [.026, 1.30, 1.080];
+          : id === 'mid' ? [.02, 1.25, 1.04] : [.025, 1.30, 1.080];
         const authored = shot.quaternion.clone();
         if (position) shot.position.lerp(blenderPoint(position), handset);
         shot.lookAt(blenderPoint(aim));
         shot.quaternion.slerp(authored, 1 - handset);
-        shot.fov = lerp(shot.fov, id === 'entry' ? 69 : id === 'mid' ? 79 : 95, handset);
+        shot.fov = lerp(shot.fov, id === 'entry' ? 69 : id === 'mid' ? 79 : 90, handset);
         shot.shiftX = lerp(shot.shiftX, 0, handset);
-        shot.shiftY = id === 'entry' ? .050 * handset : 0;
+        shot.shiftY = id === 'entry' ? .050 * handset : id === 'desk' ? -.056 * handset : 0;
       }
     }
     path = portalPath(shots.entry.position, shots.mid.position, shots.desk.position, handset);

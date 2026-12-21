@@ -49,8 +49,8 @@
 .spatial-beacon__label {
   position: absolute;
   top: 50%;
-  left: calc(50% + 24px);
-  transform: translateY(-50%);
+  left: calc(50% + 24px - var(--beacon-inset) * 1px);
+  transform: translateY(calc(-50% - var(--beacon-lift)));
   padding: 3px 7px;
   background: rgb(30 25 21 / 88%);
   pointer-events: none;
@@ -66,12 +66,13 @@
   width: 16px;
   height: 1px;
   background: var(--beacon-gold);
+  opacity: clamp(0, 1 - var(--beacon-inset) * .08, 1);
   box-shadow: 0 1px var(--beacon-ink);
 }
 
 .spatial-beacon[data-side="left"] .spatial-beacon__label {
   left: auto;
-  right: calc(50% + 24px);
+  right: calc(50% + 24px - var(--beacon-inset) * 1px);
 }
 
 .spatial-beacon[data-side="left"] .spatial-beacon__label::before { right: auto; left: 100%; }
