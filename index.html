@@ -24,7 +24,7 @@
           if (url.origin !== location.origin) return;
           path = url.pathname;
           if (path.indexOf("/@vite/") === 0) return;
-          if (path !== "/src/main.js" && !/^\/assets\/index-[^/]+\.js$/.test(path)) return;
+          if (!/\/src\/main\.js$/.test(path) && !/\/assets\/index-[^/]+\.js$/.test(path)) return;
           window.__atelierModuleFailed = true;
           markBootFailure("Не удалось загрузить приложение. Перезагрузите страницу.");
           return;
@@ -34,7 +34,7 @@
         try { url = new URL(target.href, location.href); } catch (error) { return; }
         if (url.origin !== location.origin) return;
         path = url.pathname;
-        if (!/^\/assets\/index-[^/]+\.css$/.test(path)) return;
+        if (!/\/assets\/index-[^/]+\.css$/.test(path)) return;
         markBootFailure("Не удалось загрузить оформление мастерской");
       }, true);
     </script>

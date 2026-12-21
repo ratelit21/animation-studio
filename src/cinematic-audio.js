@@ -7,7 +7,7 @@ const STROKE_PHASES = new Set(['outline', 'color']);
 const RAMP = 0.034;
 const MASTER_ON = 0.88;
 const STROKE_PARAM_DT = 1 / 30;
-const CITY_ASSET = '/assets/audio/atelier-night-traffic.mp3';
+const CITY_ASSET = `${import.meta.env.BASE_URL}assets/audio/atelier-night-traffic.mp3`;
 const CITY_GAIN = 0.25;
 const CITY_GAIN_CLOSED = 0.074;
 const CITY_LPF_OPEN = 2250;
@@ -185,7 +185,7 @@ function blocksAudioWake(event) {
 }
 
 function cityAssetUrl() {
-  return new URL(CITY_ASSET, window.location.origin).href;
+  return new URL(CITY_ASSET, document.baseURI).href;
 }
 
 function prepareCityLoop(ctx, decoded) {

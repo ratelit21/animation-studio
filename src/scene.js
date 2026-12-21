@@ -106,7 +106,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   }
   const model = window.innerWidth <= 700 ? 'studio-compact.glb' : 'studio.glb';
   const world = await loadDirectorWorld({
-    assetBase: '/assets/registration-window/', layout: 'rig.json',
+    assetBase: `${import.meta.env.BASE_URL}assets/registration-window/`, layout: 'rig.json',
     preparation: 'export-preparation.json', mipLightmaps: true, model, onLoad,
   });
   tuneRegistrationWorld(world, REGISTRATION_G5_TUNING);
