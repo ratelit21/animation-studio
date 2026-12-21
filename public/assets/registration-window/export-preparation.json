@@ -1108,9 +1108,6 @@
     "PROP_ceramic_cup_wall_and_rolled_lip": [
       "PROP_ceramic_cup_wall_and_rolled_lip"
     ],
-    "PROP_construction_sheet_below_window": [
-      "PROP_construction_sheet_below_window"
-    ],
     "PROP_contacts_printed_face": [
       "PROP_contacts_printed_face"
     ],
@@ -1125,15 +1122,6 @@
     ],
     "PROP_monitor_workprint_panel": [
       "PROP_monitor_workprint_panel"
-    ],
-    "PROP_pinned_wall_expression": [
-      "PROP_pinned_wall_expression"
-    ],
-    "PROP_pinned_wall_motion": [
-      "PROP_pinned_wall_motion"
-    ],
-    "PROP_pinned_wall_sequence": [
-      "PROP_pinned_wall_sequence"
     ],
     "PROP_power_loom_0": [
       "PROP_power_loom_0"
@@ -1156,20 +1144,8 @@
     "PROP_real_ink_spine_2": [
       "PROP_real_ink_spine_2"
     ],
-    "PROP_registration_slip_back": [
-      "PROP_registration_slip_back"
-    ],
-    "PROP_registration_slip_front": [
-      "PROP_registration_slip_front"
-    ],
-    "PROP_registration_slip_single_clip": [
-      "PROP_registration_slip_single_clip"
-    ],
     "PROP_shallow_tea_dregs": [
       "PROP_shallow_tea_dregs"
-    ],
-    "PROP_storyboard_leaf_2": [
-      "PROP_storyboard_leaf_2"
     ],
     "PROP_wall_outlet": [
       "PROP_wall_outlet"
@@ -1257,16 +1233,7 @@
       "AR_slider_near_light_return"
     ],
     "STATIC_props_PROP | clip blackened steel.001": [
-      "PROP_binder_clip_jaw",
-      "PROP_binder_clip_jaw.001",
-      "PROP_binder_clip_jaw.002",
-      "PROP_binder_clip_jaw.003",
-      "PROP_binder_clip_jaw.004",
-      "PROP_binder_clip_jaw.005",
-      "PROP_cable_tray_housing",
-      "PROP_construction_sheet_retainer",
-      "PROP_construction_sheet_retainer.001",
-      "PROP_storyboard_clip"
+      "PROP_cable_tray_housing"
     ],
     "STATIC_props_PROP | book cloth 0.001": [
       "PROP_book_cover",
@@ -1285,30 +1252,7 @@
       "PROP_book_page_block.001",
       "PROP_book_page_block.002",
       "PROP_contacts_bound_page_edges",
-      "PROP_program_bound_page_edges",
-      "PROP_storyboard_leaf_0",
-      "PROP_storyboard_leaf_1"
-    ],
-    "STATIC_props_PROP | brushed rail nickel.001": [
-      "PROP_clip_wire_handle",
-      "PROP_clip_wire_handle.001",
-      "PROP_clip_wire_handle.002",
-      "PROP_clip_wire_handle.003",
-      "PROP_clip_wire_handle.004",
-      "PROP_clip_wire_handle.005",
-      "PROP_clip_wire_handle.006",
-      "PROP_clip_wire_handle.007",
-      "PROP_clip_wire_handle.008",
-      "PROP_clip_wire_handle.009",
-      "PROP_clip_wire_handle.010",
-      "PROP_clip_wire_handle.011",
-      "PROP_storyboard_clip_ear",
-      "PROP_study_clip_rail",
-      "PROP_study_clip_rail.001",
-      "PROP_study_clip_spacer",
-      "PROP_study_clip_spacer.001",
-      "PROP_study_clip_spacer.002",
-      "PROP_study_clip_spacer.003"
+      "PROP_program_bound_page_edges"
     ],
     "STATIC_props_PROP | insulated matte black cable.001": [
       "PROP_power_adapter",
@@ -1316,12 +1260,6 @@
       "PROP_power_adapter.002",
       "PROP_power_plug",
       "PROP_power_plug.001"
-    ],
-    "STATIC_props_PROP | aluminium registration bar.001": [
-      "PROP_registration_boss",
-      "PROP_registration_boss.001",
-      "PROP_registration_boss.002",
-      "PROP_registration_pegbar"
     ],
     "STATIC_props_PROP | drafting scale enamel.001": [
       "PROP_triangle_scale",
@@ -1339,6 +1277,86 @@
       "PROP_triangle_scale.012",
       "PROP_triangle_scale.013",
       "PROP_triangle_scale.014"
+    ],
+    "G8_print_colour": [
+      "G8_print_colour"
+    ],
+    "G8_washi_colour": [
+      "G8_washi_colour",
+      "G8_washi_colour.001"
+    ],
+    "G8_print_face": [
+      "G8_print_face"
+    ],
+    "G8_washi_face": [
+      "G8_washi_face",
+      "G8_washi_face.001",
+      "G8_washi_arcs",
+      "G8_washi_arcs.001"
+    ],
+    "G8_print_room": [
+      "G8_print_room",
+      "G8_bound_dailies"
+    ],
+    "G8_washi_room": [
+      "G8_washi_room",
+      "G8_washi_room.001"
+    ],
+    "G8_print_arcs": [
+      "G8_print_arcs"
+    ],
+    "G8_print_keys": [
+      "G8_print_keys"
+    ],
+    "G8_washi_keys": [
+      "G8_washi_keys",
+      "G8_washi_keys.001"
+    ],
+    "G8_Haworthia_ground": [
+      "G8_Haworthia_ground",
+      "G8_Haworthia_dirt",
+      "G8_Haworthia_plant",
+      "G8_Haworthia_pot"
+    ],
+    "G8_folio_pages": [
+      "G8_folio_pages",
+      "G8_folio_pages.001",
+      "G8_folio_pages.002"
+    ],
+    "G8_cloth_3": [
+      "G8_cloth_3",
+      "G8_cloth_9",
+      "G8_cloth_10"
+    ],
+    "G8_graphite_cup_0": [
+      "G8_graphite_cup_0",
+      "G8_graphite_cup_1",
+      "G8_graphite_cup_2",
+      "G8_graphite_cup_3",
+      "G8_lead_pencil_used"
+    ],
+    "G8_Haven_yellow_pad": [
+      "G8_Haven_yellow_pad",
+      "G8_Haven_changes",
+      "G8_Haven_a4_stack"
+    ],
+    "G8_loose_cel": [
+      "G8_loose_cel"
+    ],
+    "G8_Key_12": [
+      "G8_Key_12"
+    ],
+    "G8_retake": [
+      "G8_retake"
+    ],
+    "G8_coaster": [
+      "G8_coaster"
+    ],
+    "G8_stitched_cloth": [
+      "G8_stitched_cloth"
+    ],
+    "G8_location_strip": [
+      "G8_location_strip"
     ]
   },
   "glbSelection": [
@@ -1719,15 +1737,11 @@
     "PROP_CC0_stationery",
     "PROP_amber_triangle_real_cutout",
     "PROP_ceramic_cup_wall_and_rolled_lip",
-    "PROP_construction_sheet_below_window",
     "PROP_contacts_printed_face",
     "PROP_field_guide_debossed_cover",
     "PROP_guide_visible_deckle",
     "PROP_hand_pulled_handle",
     "PROP_monitor_workprint_panel",
-    "PROP_pinned_wall_expression",
-    "PROP_pinned_wall_motion",
-    "PROP_pinned_wall_sequence",
     "PROP_power_loom_0",
     "PROP_power_loom_1",
     "PROP_power_loom_2",
@@ -1735,20 +1749,14 @@
     "PROP_real_ink_spine_0",
     "PROP_real_ink_spine_1",
     "PROP_real_ink_spine_2",
-    "PROP_registration_slip_back",
-    "PROP_registration_slip_front",
-    "PROP_registration_slip_single_clip",
     "PROP_shallow_tea_dregs",
-    "PROP_storyboard_leaf_2",
     "PROP_wall_outlet",
     "REMOTE_jog_wheel_and_key_bank",
     "STATIC_architecture_AR Brushed rail facet.001",
     "STATIC_architecture_AR EPDM and deep joints.001",
-    "STATIC_props_PROP | aluminium registration bar.001",
     "STATIC_props_PROP | book cloth 0.001",
     "STATIC_props_PROP | book cloth 1.001",
     "STATIC_props_PROP | book cloth 2.001",
-    "STATIC_props_PROP | brushed rail nickel.001",
     "STATIC_props_PROP | clip blackened steel.001",
     "STATIC_props_PROP | drafting scale enamel.001",
     "STATIC_props_PROP | insulated matte black cable.001",
@@ -1763,7 +1771,27 @@
     "stationery_supplies_pencil_new_b",
     "stationery_supplies_pencil_old",
     "stationery_supplies_pencil_used",
-    "stationery_supplies_pencilcup"
+    "stationery_supplies_pencilcup",
+    "G8_print_colour",
+    "G8_washi_colour",
+    "G8_print_face",
+    "G8_washi_face",
+    "G8_print_room",
+    "G8_washi_room",
+    "G8_print_arcs",
+    "G8_print_keys",
+    "G8_washi_keys",
+    "G8_Haworthia_ground",
+    "G8_folio_pages",
+    "G8_cloth_3",
+    "G8_graphite_cup_0",
+    "G8_Haven_yellow_pad",
+    "G8_loose_cel",
+    "G8_Key_12",
+    "G8_retake",
+    "G8_coaster",
+    "G8_stitched_cloth",
+    "G8_location_strip"
   ],
   "atlases": [
     {
@@ -2527,19 +2555,19 @@
     ]
   },
   "shaderPortabilityReview": {
-    "AR Anodized warm aluminum \u00b7 satin": [
+    "AR Anodized warm aluminum · satin": [
       "TEX_COORD"
     ],
     "AR Dark grey powder-coated alloy": [
       "TEX_COORD"
     ],
-    "AR Formed mineral \u00b7 lintel": [
+    "AR Formed mineral · lintel": [
       "TEX_COORD"
     ],
     "AR Later repair strip": [
       "TEX_COORD"
     ],
-    "AR Trowelled mineral \u00b7 light panels": [
+    "AR Trowelled mineral · light panels": [
       "TEX_COORD"
     ],
     "AR Resin floated floor": [
@@ -2548,31 +2576,31 @@
     "AR Sliding portal dark brushed steel": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Blue-black powder coat \u2022 folded steel": [
+    "Furn • Blue-black powder coat • folded steel": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Open suspension weave": [
+    "Furn • Open suspension weave": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Birch \u2022 long grain": [
+    "Furn • Birch • long grain": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Birch \u2022 end grain": [
+    "Furn • Birch • end grain": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Honed birch \u2022 satin burnish": [
+    "Furn • Honed birch • satin burnish": [
       "TEX_COORD"
     ],
     "G6 | peripheral felt bound wool": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Graphite \u2022 PC-ABS rear panel": [
+    "Furn • Graphite • PC-ABS rear panel": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Black micro-shot PC bezel \u2022 graphite ceramic": [
+    "Furn • Black micro-shot PC bezel • graphite ceramic": [
       "TEX_COORD"
     ],
-    "Furn \u2022 Anodized aluminum \u2022 directional brushing": [
+    "Furn • Anodized aluminum • directional brushing": [
       "TEX_COORD"
     ],
     "PROP | satin ash glaze with throwing lines": [
@@ -2610,5 +2638,10 @@
         "DESK_ply_17"
       ]
     }
-  ]
+  ],
+  "g8Set": {
+    "parent": "3de234333a913f663c394a3f5fa69a9892006a98",
+    "source": "8c08a50ef53dc125027f5d20dcfd1ea89db463406e03ef5e3dd127bccf149dc1",
+    "module": "fba656534a7f7ffac3caa7d1a62affa7afd72edcf5ac10e56a5aa0a68239651a"
+  }
 }

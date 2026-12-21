@@ -58,7 +58,7 @@ export async function buildTablet(world) {
   const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;
   const trace=await new THREE.TextureLoader().loadAsync(new URL('./academy-ink.svg',import.meta.url).href);
   trace.flipY=false;trace.needsUpdate=true;
-  const surface=createInkSurface(canvas.width,canvas.height,Uint8Array.from({length:canvas.width*canvas.height},(_,i)=>rgba[4*i+3]),{radius:27});
+  const surface=createInkSurface(canvas.width,canvas.height,Uint8Array.from({length:canvas.width*canvas.height},(_,i)=>rgba[4*i+3]),{radius:34});
   const maskImage=context.createImageData(canvas.width,canvas.height);
   context.clearRect(0,0,canvas.width,canvas.height);
   const mask=new THREE.CanvasTexture(canvas);mask.flipY=false;mask.generateMipmaps=false;mask.minFilter=THREE.LinearFilter;

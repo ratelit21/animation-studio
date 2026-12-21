@@ -30,7 +30,8 @@
         "AR_window_parapet"
       ],
       "seconds": 35.179,
-      "sha256": "0f48c209e416510fc0b75e4a7f64eff3fd01b3bf71e76b35fb18e8fdc5b94345"
+      "sha256": "5403069e735d8d60f122b969432106514e9bffb069db345906e58d3d3eedda88",
+      "refinement": "G8 local Cycles 64 spp, OIDN, source UV1, bounded to changed set"
     },
     {
       "id": "top",
@@ -40,7 +41,8 @@
         "DESK_ply_17"
       ],
       "seconds": 259.242,
-      "sha256": "6390c1d9672c4f382ab5f37e993b5c09c6e5a10479713a19559590580164af8f"
+      "sha256": "e56b3d32d423ec692714320f4bc0dab84076596e525d2e5727bddf934d2092e0",
+      "refinement": "G8 local Cycles 64 spp, OIDN, source UV1, bounded to changed set"
     }
   ],
   "refinement": "HDR OIDN, separate UV1 charts, 12px local padding, bounded chart energy retention; G6 R2 local, UV-chart bounded lintel, parapet and wall-denoise, preserved contact shadows"
