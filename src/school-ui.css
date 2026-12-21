@@ -235,6 +235,7 @@
 .school-ui__ctrl[hidden],
 .school-ui__entry[hidden],
 .school-ui__chrome[hidden],
+.school-ui__nav[hidden],
 .school-ui__tool[hidden],
 .school-ui__hint[hidden],
 .school-ui__doc[hidden] {
@@ -445,7 +446,8 @@ body:has(.school-ui[data-view="tablet"]) #drawing-caption {
 }
 
 .school-ui[data-doc="program"] .school-ui__doc--program,
-.school-ui[data-doc="contacts"] .school-ui__doc--contacts {
+.school-ui[data-doc="contacts"] .school-ui__doc--contacts,
+.school-ui[data-doc="notebook"] .school-ui__doc--notebook {
   pointer-events: auto;
   opacity: 1;
   transform: none;
@@ -460,7 +462,8 @@ body:has(.school-ui[data-view="tablet"]) #drawing-caption {
   outline-offset: 2px;
 }
 
-.school-ui__doc--contacts {
+.school-ui__doc--contacts,
+.school-ui__doc--notebook {
   width: min(320px, calc(100vw - 32px));
 }
 
@@ -706,7 +709,8 @@ body:has(.school-ui[data-view="tablet"]) #drawing-caption {
     transform: translateY(12px);
   }
 
-  .school-ui__doc--contacts {
+  .school-ui__doc--contacts,
+  .school-ui__doc--notebook {
     width: 100%;
   }
 
@@ -924,7 +928,8 @@ body:has(.school-ui[data-view="tablet"]) #drawing-caption {
   box-shadow: 0 10px 24px rgb(23 16 11 / 20%);
 }
 .school-ui__doc--program { width: min(394px, calc(100vw - 32px)); max-height: min(75dvh, 650px); }
-.school-ui__doc--contacts { width: min(340px, calc(100vw - 32px)); }
+.school-ui__doc--contacts,
+.school-ui__doc--notebook { width: min(340px, calc(100vw - 32px)); }
 .school-ui__doc-kicker { display: flex; align-items: center; gap: 9px; }
 .school-ui__doc-no { width: 23px; color: var(--su-accent); font-variant-numeric: tabular-nums; }
 .school-ui__doc h2 { font-size: clamp(28px,3vw,34px); line-height: 1.03; letter-spacing: -.045em; }
@@ -1022,4 +1027,59 @@ body:has(.school-ui[data-view="tablet"]) #drawing-caption {
   .school-ui__progress { grid-area: progress; min-width: 0; }
   .school-ui__hint--draw { grid-area: hint; }
   .school-ui__tool-actions { grid-area: actions; margin: 0; }
+}
+
+/* Drawing completion is not a previewed action. Keep its slot stable. */
+.school-ui:not([data-stage="ready"]) [data-stage-mark="ready"] { visibility: hidden; }
+.school-ui__ctrl--sheet:disabled { opacity: .48; cursor: default; }
+.school-ui[data-stage="ready"] .school-ui__progress-label { font-weight: 700; }
+
+@media (min-width: 721px) and (max-aspect-ratio: 11 / 10) {
+  .school-ui[data-view="tablet"] .school-ui__tool {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    transform: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) max-content;
+    align-items: center;
+    padding: 6px 8px;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .school-ui[data-view="tablet"] .school-ui__tool[hidden] { display: none; }
+  .school-ui[data-view="tablet"] .school-ui__progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    row-gap: 5px;
+    align-items: baseline;
+    min-width: 0;
+    width: 100%;
+  }
+  .school-ui[data-view="tablet"] .school-ui__progress-head { grid-area: 1 / 2; }
+  .school-ui[data-view="tablet"] .school-ui__stages { grid-area: 1 / 1; }
+  .school-ui[data-view="tablet"] .school-ui__progress-track { grid-area: 2 / 1 / 3 / -1; }
+  .school-ui[data-view="tablet"] .school-ui__hint--draw {
+    max-width: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .school-ui[data-view="tablet"] .school-ui__tool-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+    margin: 0;
+    gap: 6px;
+  }
+  .school-ui[data-view="tablet"] .school-ui__ctrl--sheet {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
 }

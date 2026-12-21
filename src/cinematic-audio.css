@@ -1,0 +1,112 @@
+.atelier-audio-toggle {
+  --aa-ink: #f3e6d0;
+  --aa-hair: rgb(232 211 178 / 42%);
+  --aa-fill: rgb(16 18 20 / 34%);
+  --aa-focus: #f0d2a8;
+  appearance: none;
+  position: fixed;
+  z-index: 22;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--aa-hair);
+  border-radius: 0;
+  background: var(--aa-fill);
+  color: var(--aa-ink);
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.atelier-audio-toggle[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 360px) {
+  .atelier-audio-toggle[data-view="entry"] {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
+  }
+
+  .atelier-audio-toggle[data-view="desk"] {
+    bottom: max(72px, calc(env(safe-area-inset-bottom) + 60px));
+    top: auto;
+  }
+}
+
+.atelier-audio-toggle__icon {
+  display: none;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.atelier-audio-toggle[aria-pressed="false"] .atelier-audio-toggle__icon--muted,
+.atelier-audio-toggle[aria-pressed="mixed"] .atelier-audio-toggle__icon--waves,
+.atelier-audio-toggle[aria-pressed="true"] .atelier-audio-toggle__icon--waves {
+  display: block;
+}
+
+.atelier-audio-toggle[aria-pressed="mixed"] {
+  border-style: dashed;
+  color: rgb(243 230 208 / 72%);
+}
+
+.atelier-audio-toggle[aria-pressed="true"] {
+  border-color: rgb(232 211 178 / 62%);
+  color: #fff6ea;
+}
+
+.atelier-audio-toggle:focus {
+  outline: none;
+}
+
+.atelier-audio-toggle:focus-visible {
+  outline: 2px solid var(--aa-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .atelier-audio-toggle:hover {
+    border-color: rgb(244 239 230 / 58%);
+    color: #fffaf3;
+  }
+}
+
+@media (max-width: 720px) {
+  .atelier-audio-toggle {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .atelier-audio-toggle[data-view="tablet"] {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
+
+@media (min-width: 1440px) {
+  .atelier-audio-toggle {
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 721px) and (max-aspect-ratio: 11 / 10) {
+  .atelier-audio-toggle[data-view="tablet"] {
+    top: max(14px, env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-audio-toggle {
+    transition: none;
+  }
+}

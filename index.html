@@ -3,18 +3,305 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#12161b" />
+    <meta name="theme-color" content="#141210" />
     <meta name="description" content="Линия — школа рисунка и анимации. От линии до короткой сцены." />
     <link rel="icon" type="image/svg+xml" href="./solo-icon.svg" />
     <title>Линия — школа рисунка и анимации</title>
+    <script>
+      window.__atelierModuleFailed = false;
+      window.__atelierBootFailure = "";
+      function markBootFailure(message) {
+        window.__atelierBootFailure = message;
+        document.documentElement.setAttribute("data-atelier-boot", "error");
+        if (typeof window.__atelierBootError === "function") window.__atelierBootError(message);
+      }
+      window.addEventListener("error", function (event) {
+        var target = event.target;
+        var url;
+        var path;
+        if (target instanceof HTMLScriptElement && target.type === "module") {
+          try { url = new URL(target.src, location.href); } catch (error) { return; }
+          if (url.origin !== location.origin) return;
+          path = url.pathname;
+          if (path.indexOf("/@vite/") === 0) return;
+          if (path !== "/src/main.js" && !/^\/assets\/index-[^/]+\.js$/.test(path)) return;
+          window.__atelierModuleFailed = true;
+          markBootFailure("Не удалось загрузить приложение. Перезагрузите страницу.");
+          return;
+        }
+        if (!(target instanceof HTMLLinkElement)) return;
+        if (target.rel !== "stylesheet") return;
+        try { url = new URL(target.href, location.href); } catch (error) { return; }
+        if (url.origin !== location.origin) return;
+        path = url.pathname;
+        if (!/^\/assets\/index-[^/]+\.css$/.test(path)) return;
+        markBootFailure("Не удалось загрузить оформление мастерской");
+      }, true);
+    </script>
+    <style>
+      html, body { margin: 0; background: #141210; color: #efe4d4; }
+      body { overflow: hidden; }
+      #atelier { position: fixed; inset: 0; overflow: hidden; }
+      #loading.opening {
+        position: fixed; inset: 0; z-index: 40; overflow: hidden;
+        color: #efe4d4; background: #141210;
+        background-image:
+          radial-gradient(ellipse 42% 28% at 62% 38%, rgb(168 118 64 / 11%), transparent 70%),
+          radial-gradient(ellipse 70% 46% at 50% 18%, rgb(78 92 108 / 10%), transparent 72%),
+          repeating-linear-gradient(0deg, rgb(255 230 190 / 1.6%) 0 1px, transparent 1px 4px),
+          repeating-linear-gradient(90deg, rgb(0 0 0 / 10%) 0 1px, transparent 1px 5px);
+        font-family: "Avenir Next", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      }
+      .opening__sheet, .opening__caption, .opening__rail, .opening__error { position: absolute; }
+      .opening__sheet { inset: 0; display: grid; place-items: center; overflow: hidden; }
+      .opening__art { display: block; width: min(1440px, 100vw); height: auto; max-height: 100dvh; }
+      .opening__caption { left: max(22px, env(safe-area-inset-left)); bottom: max(58px, calc(env(safe-area-inset-bottom) + 46px)); margin: 0; }
+      .opening__wordmark { margin: 0; color: #efe4d4; font: 500 28px/1.1 Georgia, "Times New Roman", serif; letter-spacing: .01em; }
+      .opening__niche { margin: 4px 0 0; color: #cbb89a; font-size: 12px; letter-spacing: .04em; }
+      .opening__rail { left: max(22px, env(safe-area-inset-left)); right: max(22px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+      .opening__stage { margin: 0 0 8px; color: #eadcc8; font-size: 13px; }
+      .opening__meter { display: block; height: 1px; background: rgb(215 178 122 / 30%); overflow: hidden; }
+      .opening__meter-fill { display: block; width: 28%; height: 100%; background: #c99652; }
+      .opening__error { left: 50%; bottom: 72px; width: min(28rem, calc(100vw - 40px)); transform: translateX(-50%); padding: 18px; background: rgb(28 24 20 / 92%); color: #f3e6d4; }
+      .opening__error[hidden] { display: none; }
+      .opening__reload { min-width: 44px; min-height: 44px; }
+      [data-atelier-boot="error"] #loading .opening__rail { display: none; }
+      .opening-under, .opening-soft, .opening-window, .opening-edge, .opening-ink, .opening-ink-thin, .opening-ink-edge, .opening-chair, .opening-rim, .opening-core { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .opening-under { stroke: #9a9286; stroke-width: 1.35; opacity: .78; }
+      .opening-soft { stroke: #6d675e; stroke-width: 1.05; opacity: .62; }
+      .opening-window { stroke: #6d7c8c; stroke-width: 1.2; opacity: .7; }
+      .opening-edge { stroke: #7a7368; stroke-width: .7; opacity: .45; }
+      .opening-ink { stroke: #d2c8b8; stroke-width: 1.7; }
+      .opening-ink-thin { stroke: #c4baaa; stroke-width: 1.15; }
+      .opening-ink-edge { stroke: #8d8578; stroke-width: .65; opacity: .55; }
+      .opening-ink, .opening-ink-thin, .opening-ink-edge { stroke-dasharray: 1; stroke-dashoffset: 0; }
+      .opening-rim { stroke: #c99652; stroke-width: 1.55; }
+      .opening-core { stroke: #e0b56a; stroke-width: .7; }
+      .opening-chair { stroke: #4e4942; stroke-width: 1.45; opacity: .55; }
+      .opening-glow, .opening-rim, .opening-core { opacity: 1; }
+      @media (prefers-reduced-motion: no-preference) {
+        .opening-ink, .opening-ink-thin, .opening-ink-edge { stroke-dashoffset: 1; }
+        .opening-draw-arm { animation: opening-draw .42s .08s cubic-bezier(.22,.7,.2,1) forwards; }
+        .opening-draw-lever { animation: opening-draw .28s .32s cubic-bezier(.22,.7,.2,1) forwards; }
+        .opening-draw-lamp { animation: opening-draw .46s .42s cubic-bezier(.22,.7,.2,1) forwards; }
+        .opening-draw-tablet { animation: opening-draw .5s .72s cubic-bezier(.22,.7,.2,1) forwards; }
+        .opening-draw-screen { animation: opening-draw .38s .96s cubic-bezier(.22,.7,.2,1) forwards; }
+        .opening-glow, .opening-rim, .opening-core { opacity: 0; animation: opening-light .28s 1.18s ease-out forwards; }
+      }
+      @keyframes opening-draw { to { stroke-dashoffset: 0; } }
+      @keyframes opening-light { to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .opening-ink, .opening-ink-thin, .opening-ink-edge { animation: none; stroke-dashoffset: 0; }
+        .opening-glow, .opening-rim, .opening-core { animation: none; opacity: 1; }
+      }
+      @media (max-width: 820px) {
+        .opening__sheet { inset: 0 0 108px; }
+        .opening__art-frame {
+          position: relative; width: min(360px, calc(100vw - 20px)); height: min(405px, calc(100dvh - 220px));
+          overflow: hidden;
+        }
+        .opening__art { position: absolute; width: 218.182%; max-width: none; max-height: none; left: -59.091%; top: -12.129%; }
+        .opening__wordmark { font-size: 26px; }
+        .opening__caption { left: max(16px, env(safe-area-inset-left)); }
+      }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+      noscript p { position: fixed; left: 20px; right: 20px; bottom: 24px; z-index: 50; margin: 0; color: #efe4d4; font: 15px/1.5 sans-serif; }
+    </style>
   </head>
   <body>
     <main id="atelier" aria-label="Трёхмерная художественная мастерская">
-      <div id="loading" role="status">Открываем мастерскую…</div>
-      <p id="scene-status" class="sr-only" role="status" aria-live="polite"></p>
+      <div id="loading" class="opening" data-meter="indeterminate">
+        <div class="opening__sheet">
+          <div class="opening__art-frame">
+            <svg class="opening__art" viewBox="0 0 1440 900" role="img" aria-labelledby="opening-art-title opening-art-desc">
+              <title id="opening-art-title">Графитовый эскиз ночной мастерской: окно, лампа и планшет</title>
+              <desc id="opening-art-desc">С первого кадра читаются окно, шарнир лампы и планшет. Рабочий штрих дорисовывает лампу и планшет, затем появляется тёплое отражение.</desc>
+              <defs>
+                <linearGradient id="opening-lamp-shade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#4a433a" />
+                  <stop offset="1" stop-color="#241f1a" />
+                </linearGradient>
+                <linearGradient id="opening-tablet-glass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2c3136" />
+                  <stop offset=".55" stop-color="#1c2024" />
+                  <stop offset="1" stop-color="#15181b" />
+                </linearGradient>
+              </defs>
+              <rect width="1440" height="900" fill="#141210" />
+              <rect x="0" y="0" width="1440" height="430" fill="#151820" opacity=".55" />
+              <ellipse cx="980" cy="612" rx="210" ry="54" fill="#2a1c10" opacity=".34" />
+              <ellipse cx="760" cy="688" rx="280" ry="46" fill="#24180f" opacity=".3" />
+              <ellipse cx="430" cy="820" rx="190" ry="38" fill="#1a1410" opacity=".28" />
+              <rect x="300" y="106" width="1018" height="284" fill="#171b21" />
+              <g fill="#3d4650" opacity=".42">
+                <path d="M338 388v-42h22v-14h34v18h28v38z" />
+                <path d="M512 388v-28h20v-12h26v40z" />
+                <path d="M704 388V322h24v16h32v-26h30v76z" />
+                <path d="M1062 388v-52h22v-16h40v20h30v48z" />
+              </g>
+              <g fill="#8d7d66" opacity=".34">
+                <rect x="348" y="356" width="5" height="6" />
+                <rect x="372" y="348" width="5" height="6" />
+                <rect x="524" y="366" width="5" height="6" />
+                <rect x="718" y="348" width="5" height="6" />
+                <rect x="754" y="328" width="5" height="6" />
+                <rect x="1080" y="350" width="5" height="6" />
+                <rect x="1110" y="338" width="5" height="6" />
+              </g>
+              <g class="opening-window">
+                <path d="M300 398 L300 106 L1318 106 L1318 398" />
+                <path d="M638 110 L638 388" />
+                <path d="M993 110 L993 388" />
+                <path d="M304 390 L1314 390" />
+                <path d="M300 407 L1318 407" />
+                <path d="M312 118 L626 118" />
+                <path d="M650 118 L981 118" />
+                <path d="M1005 118 L1306 118" />
+              </g>
+              <g class="opening-edge">
+                <path d="M302 400 L302 108" />
+                <path d="M1316 108 L1316 400" />
+                <path d="M640 112 L640 386" />
+                <path d="M995 112 L995 386" />
+              </g>
+              <path class="opening-chair" d="M118 628 C168 612, 292 608, 392 624 C468 636, 512 648, 504 668" />
+              <path class="opening-chair" d="M128 642 C210 652, 340 658, 430 652 C492 648, 528 662, 536 704" />
+              <path class="opening-chair" d="M214 668 C228 734, 246 808, 268 868" />
+              <path class="opening-chair" d="M392 662 C418 732, 468 812, 542 886" />
+              <path class="opening-chair" d="M248 812 C318 828, 404 834, 486 818" />
+              <g class="opening-soft">
+                <path d="M86 748 C320 742, 620 746, 910 752 C1120 756, 1288 750, 1394 746" />
+                <path d="M120 754 L118 868" />
+                <path d="M1328 750 L1334 872" />
+              </g>
+              <g fill="#2a261f" stroke="#6a6256" stroke-width=".9">
+                <path d="M168 612 L312 604 L326 668 L176 678 Z" />
+                <path d="M1108 628 L1264 618 L1282 692 L1118 704 Z" />
+              </g>
+              <path class="opening-under" d="M1148 676 C1186 670, 1224 668, 1256 672" />
+              <path fill="url(#opening-lamp-shade)" d="M467 231 L839 248 L839 260 L467 244 Z" opacity=".92" />
+              <path fill="url(#opening-tablet-glass)" d="M639 477 L918 479 L938 601 L625 607 Z" />
+              <g class="opening-under">
+                <path d="M255 585 L469 202" />
+                <path d="M268 590 L482 208" />
+                <path d="M262 578 L274 586" />
+                <path d="M456 196 L478 208" />
+                <path d="M469 202 L558 229" />
+                <path d="M548 224 L566 234" />
+                <ellipse cx="469" cy="202" rx="9" ry="7" />
+                <path d="M467 231 L839 248" />
+                <path d="M467 244 L839 260" />
+                <path d="M467 231 L467 244" />
+                <path d="M839 248 L839 260" />
+                <path d="M478 236 L820 252" />
+              </g>
+              <path d="M462 198 C466 194, 474 195, 476 201" fill="none" stroke="#d5ccbe" stroke-width="1.15" stroke-linecap="round" />
+              <g class="opening-edge">
+                <path d="M257 583 L471 200" />
+                <path d="M469 229 L837 246" />
+              </g>
+              <g class="opening-under">
+                <path d="M595 453 L1001 452 L1045 655 L583 666 L595 453" />
+                <path d="M639 477 L918 479 L938 601 L625 607 L639 477" />
+                <path d="M612 652 L628 718 L972 708 L996 648" />
+                <path d="M628 718 L972 708" />
+                <path d="M668 498 L894 500" />
+                <path d="M654 536 L908 540" />
+                <path d="M648 572 L918 576" />
+                <path d="M716 486 L718 594" />
+                <path d="M812 488 L816 596" />
+                <path d="M772 532 L796 533" />
+                <path d="M784 522 L784 544" />
+              </g>
+              <g class="opening-edge">
+                <path d="M597 455 L999 454" />
+                <path d="M641 479 L916 481" />
+              </g>
+              <path class="opening-soft" d="M748 612 C792 606, 846 608, 888 616" />
+              <g>
+                <path class="opening-ink opening-draw-arm" pathLength="1" d="M255 585 L469 202" />
+                <path class="opening-ink opening-draw-arm" pathLength="1" d="M268 590 L482 208" />
+                <path class="opening-ink-thin opening-draw-arm" pathLength="1" d="M456 196 C462 192, 476 194, 480 204 C482 210, 474 214, 466 212 C458 210, 456 204, 460 198" />
+                <path class="opening-ink-edge opening-draw-arm" pathLength="1" d="M257 583 L471 200" />
+                <path class="opening-ink opening-draw-lever" pathLength="1" d="M469 202 L558 229" />
+                <path class="opening-ink-thin opening-draw-lever" pathLength="1" d="M552 224 L564 234" />
+                <path class="opening-ink opening-draw-lamp" pathLength="1" d="M467 231 L839 248" />
+                <path class="opening-ink opening-draw-lamp" pathLength="1" d="M467 244 L839 260" />
+                <path class="opening-ink-thin opening-draw-lamp" pathLength="1" d="M467 231 L467 244" />
+                <path class="opening-ink-thin opening-draw-lamp" pathLength="1" d="M839 248 L839 260" />
+                <path class="opening-ink-edge opening-draw-lamp" pathLength="1" d="M469 229 L837 246" />
+              </g>
+              <g>
+                <path class="opening-ink opening-draw-tablet" pathLength="1" d="M595 453 L1001 452 L1045 655" />
+                <path class="opening-ink opening-draw-tablet" pathLength="1" d="M1045 655 L583 666 L595 453" />
+                <path class="opening-ink-thin opening-draw-tablet" pathLength="1" d="M612 652 L628 718 L972 708 L996 648" />
+                <path class="opening-ink-edge opening-draw-tablet" pathLength="1" d="M597 455 L999 454 L1041 651" />
+                <path class="opening-ink-thin opening-draw-screen" pathLength="1" d="M639 477 L918 479 L938 601 L625 607 L639 477" />
+                <path class="opening-ink-thin opening-draw-screen" pathLength="1" d="M668 498 L894 500" />
+                <path class="opening-ink-thin opening-draw-screen" pathLength="1" d="M654 536 L908 540" />
+                <path class="opening-ink-thin opening-draw-screen" pathLength="1" d="M772 532 L796 533" />
+                <path class="opening-ink-thin opening-draw-screen" pathLength="1" d="M784 522 L784 544" />
+              </g>
+              <path class="opening-rim" d="M470 237 L836 253" />
+              <path class="opening-core" d="M478 239 L820 253" />
+              <g class="opening-glow">
+                <ellipse cx="654" cy="268" rx="168" ry="16" fill="#c4924e" opacity=".16" />
+                <ellipse cx="790" cy="548" rx="150" ry="28" fill="#c4924e" opacity=".12" />
+                <path d="M612 486 C700 492, 820 490, 910 500" fill="none" stroke="#c99652" stroke-width="1" opacity=".35" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="opening__caption">
+          <h1 class="opening__wordmark">Линия</h1>
+          <p class="opening__niche">Школа рисунка и анимации</p>
+        </div>
+        <div class="opening__rail">
+          <p class="opening__stage">Открываем мастерскую</p>
+          <span class="opening__meter" aria-label="Открываем мастерскую"><span class="opening__meter-fill" aria-hidden="true"></span></span>
+        </div>
+        <div class="opening__error" hidden>
+          <p class="opening__error-text">Не удалось открыть мастерскую. Проверьте соединение и перезагрузите страницу.</p>
+          <button type="button" class="opening__reload">Перезагрузить</button>
+        </div>
+      </div>
+      <p id="scene-status" class="sr-only" role="status" aria-live="polite">Открываем мастерскую</p>
       <p id="drawing-caption" aria-hidden="true"></p>
     </main>
-    <noscript>Для прогулки по трёхмерной мастерской включите JavaScript.</noscript>
+    <noscript>
+      <p>Для прогулки по трёхмерной мастерской включите JavaScript. Школа «Линия» — рисунок и анимация.</p>
+    </noscript>
+    <script>
+      window.__atelierBootError = function (message) {
+        var root = document.querySelector("#loading");
+        var box = document.querySelector("#loading .opening__error");
+        var text = document.querySelector("#loading .opening__error-text");
+        var stage = document.querySelector("#loading .opening__stage");
+        var meter = document.querySelector("#loading .opening__meter");
+        var live = document.querySelector("#scene-status");
+        window.__atelierBootFailure = message;
+        document.documentElement.setAttribute("data-atelier-boot", "error");
+        if (root) {
+          root.hidden = false;
+          root.style.visibility = "visible";
+          root.style.pointerEvents = "auto";
+          root.classList.remove("is-leaving");
+        }
+        if (box) box.hidden = false;
+        if (text) text.textContent = message;
+        if (stage) stage.textContent = message;
+        if (meter) meter.hidden = true;
+        if (live) live.textContent = message;
+      };
+      if (window.__atelierBootFailure) {
+        window.__atelierBootError(window.__atelierBootFailure);
+      } else if (window.__atelierModuleFailed) {
+        window.__atelierBootError("Не удалось загрузить приложение. Перезагрузите страницу.");
+      }
+      document.querySelector(".opening__reload")?.addEventListener("click", function () {
+        location.reload();
+      });
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

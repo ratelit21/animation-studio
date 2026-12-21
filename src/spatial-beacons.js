@@ -71,7 +71,7 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
     button.hidden = true;
     button.className = 'spatial-beacon';
     button.dataset.beacon = kind;
-    button.dataset.side = kind === 'contacts' ? 'left' : 'right';
+    button.dataset.side = kind === 'contacts' || kind === 'notebook' ? 'left' : 'right';
     button.setAttribute('aria-label', label);
     const caption = document.createElement('span');
     caption.className = 'spatial-beacon__label';
@@ -88,6 +88,7 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
   add('tablet', 'GFX_display', .967, .62, 'Рисовать', 'Рисовать на планшете');
   add('program', 'PROP_program_printed_face', .84, .57, 'Программа', 'Программа на столе');
   add('contacts', 'PROP_contacts_printed_face', .28, .6, 'Контакты', 'Контакты на столе');
+  add('notebook', 'binder_notebook_closed', .5, .5, 'Записная книжка', 'Записная книжка на столе');
 
   const eye = new THREE.Vector3(), towardEye = new THREE.Vector3(), normal = new THREE.Vector3();
   const normalMatrix = new THREE.Matrix3(), screen = new THREE.Vector3(), size = new THREE.Vector2();
@@ -148,11 +149,14 @@ export function createSpatialBeacons({ world, tablet, camera, canvas, cast, focu
       cue.visible = Boolean(position);
       if (panel) continue;
       if (!position && document.activeElement === button) focusCanvas();
-      button.hidden = !position;
       if (!position) {
+        button.hidden = true;
+        button.classList.remove('is-live');
         button.removeAttribute('data-hover');
         continue;
       }
+      if (button.hidden) button.classList.add('is-live');
+      button.hidden = false;
       const { x, y } = position;
       button.style.transform = `translate3d(${x}px,${y}px,0)`;
       // Fold the caption toward the cue at the edge instead of flipping

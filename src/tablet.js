@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createInkSurface } from './ink-surface.js';
 import { PEN_DISPLAY, EDITOR, DRAW_UV } from './pen-display-geometry.js';
+import { remainingPatch, GUIDE_COMMON, GUIDE_APPLY, GUIDE_RETICLE } from './tablet-guide.js';
 
 function editorTexture(compact=false) {
   const {width:w,height:h,artRect:a}=EDITOR;
@@ -56,9 +57,10 @@ export async function buildTablet(world) {
   const context=canvas.getContext('2d',{willReadFrequently:true});
   context.drawImage(original.image,0,0,canvas.width,canvas.height);
   const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;
+  const artworkAlpha=Uint8Array.from({length:canvas.width*canvas.height},(_,i)=>rgba[4*i+3]);
   const trace=await new THREE.TextureLoader().loadAsync(new URL('./academy-ink.svg',import.meta.url).href);
   trace.flipY=false;trace.needsUpdate=true;
-  const surface=createInkSurface(canvas.width,canvas.height,Uint8Array.from({length:canvas.width*canvas.height},(_,i)=>rgba[4*i+3]),{radius:34});
+  const surface=createInkSurface(canvas.width,canvas.height,artworkAlpha,{radius:34});
   const maskImage=context.createImageData(canvas.width,canvas.height);
   context.clearRect(0,0,canvas.width,canvas.height);
   const mask=new THREE.CanvasTexture(canvas);mask.flipY=false;mask.generateMipmaps=false;mask.minFilter=THREE.LinearFilter;
@@ -68,10 +70,10 @@ export async function buildTablet(world) {
     if(!uiModes.has(narrow.matches))uiModes.set(narrow.matches,editorTexture(narrow.matches));
     return uiModes.get(narrow.matches);
   }
-  const uniforms={tabletTrace:{value:trace},tabletEditor:{value:currentEditor()},tabletOpen:{value:0},tabletArt:{value:original},tabletMask:{value:mask},tabletHasInk:{value:0},tabletAge:{value:0},tabletMotion:{value:0}};
+  const uniforms={tabletTrace:{value:trace},tabletEditor:{value:currentEditor()},tabletOpen:{value:0},tabletArt:{value:original},tabletMask:{value:mask},tabletHasInk:{value:0},tabletAge:{value:0},tabletMotion:{value:0},tabletGuide:{value:0},tabletPhase:{value:0},tabletTarget:{value:new THREE.Vector4(0,0,0,0)}};
   const prior=material.onBeforeCompile;
   const priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|g4-lcd-editor-v3';
+  material.customProgramCacheKey=()=>priorKey+'|g4-lcd-editor-v4';
   material.onBeforeCompile=function(shader,renderer){
     prior.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);
@@ -80,6 +82,7 @@ export async function buildTablet(world) {
       uniform float tabletOpen,tabletHasInk,tabletAge,tabletMotion;
       float artLum(vec2 uv){return dot(texture2D(tabletArt,uv).rgb,vec3(.2126,.7152,.0722));}
       float artWeight(vec2 p,vec2 c,vec2 r){vec2 q=(p-c)/r;return pow(max(0.,1.-dot(q,q)),3.);}
+      ${GUIDE_COMMON}
     `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       if(tabletOpen>.5 || tabletHasInk>.5){
         totalEmissiveRadiance=emissive*texture2D(tabletEditor,vEmissiveMapUv).rgb;
@@ -94,12 +97,14 @@ export async function buildTablet(world) {
           float traced=texture2D(tabletTrace,a).a;
           vec3 line=mix(page,vec3(.036,.030,.031),max(photoInk,traced*.92));
           vec3 art=mix(page,line,stage.r);
+          ${GUIDE_APPLY}
           float strands=artWeight(a,vec2(.335,.292),vec2(.043,.072))+artWeight(a,vec2(.702,.272),vec2(.026,.065));
           float petals=artWeight(a,vec2(.687,.716),vec2(.022,.025))+artWeight(a,vec2(.749,.597),vec2(.020,.022));
           vec2 drift=tabletMotion*vec2(strands*.003*sin(tabletAge*1.7)+petals*.0027*sin(tabletAge*1.4),
                                        petals*.0019*sin(tabletAge*1.4));
           vec4 pigment=texture2D(tabletArt,a+drift);
           art=mix(art,mix(page,pigment.rgb,pigment.a),stage.g);
+          ${GUIDE_RETICLE}
           // Keep the editor page border seamless with its registration marks.
           vec2 border=min(a,1.-a)*vec2(${artRect.w}.,${artRect.h}.);
           float compose=smoothstep(1.,4.,min(border.x,border.y));
@@ -159,15 +164,28 @@ export async function buildTablet(world) {
       keyMat,upper.x*depth,y,upper.z*depth);button.rotation.y=heading;
   }
   let active=false,dirty=false,age=0,pause=0,penPoint=null;
+  function syncGuide(){
+    const working=active&&surface.phase!=='ready';
+    uniforms.tabletGuide.value=working?1:0;
+    uniforms.tabletPhase.value=surface.phase==='color'?1:0;
+    if(working&&surface.progress>=.90){
+      const channel=surface.phase==='outline'?0:1;
+      const patch=remainingPatch(surface.pixels,canvas.width,canvas.height,channel,surface.progress,surface.hint,artworkAlpha);
+      if(patch)uniforms.tabletTarget.value.set(patch.x,patch.y,patch.hw,patch.hh);
+      else uniforms.tabletTarget.value.set(0,0,0,0);
+    }else uniforms.tabletTarget.value.set(0,0,0,0);
+  }
   function flush(){
     maskImage.data.set(surface.pixels);context.putImageData(maskImage,0,0);
     mask.needsUpdate=true;uniforms.tabletHasInk.value=surface.line>0||surface.color>0?1:0;dirty=false;
+    syncGuide();
   }
   return {
     paper, logicalUV, pointWorld,
     setActive(x){
       active=Boolean(x);uniforms.tabletOpen.value=active?1:0;
       if(!active){penAnchor.visible=false;penPoint=null;pause=0;uniforms.tabletMotion.value=0;}
+      syncGuide();
     },
     movePen(p){penPoint=active&&p?p:null;penAnchor.visible=Boolean(penPoint);if(penPoint)penAnchor.position.copy(pointLocal(p.x,p.y));},
     stroke(from,to){
@@ -193,7 +211,7 @@ export async function buildTablet(world) {
       uniforms.tabletMotion.value=motion;
       return needsRender;
     },
-    reset(){surface.reset();age=pause=0;uniforms.tabletAge.value=uniforms.tabletMotion.value=0;flush();penAnchor.visible=false;penPoint=null;},
+    reset(){surface.reset();age=pause=0;uniforms.tabletAge.value=uniforms.tabletMotion.value=0;flush();penAnchor.visible=false;penPoint=null;syncGuide();},
     inspectTip(){
       if(!penPoint)return null;
       return {uv:[penPoint.x,penPoint.y],planeGap:penAnchor.position.y,world:paper.localToWorld(penAnchor.position.clone()).toArray()};

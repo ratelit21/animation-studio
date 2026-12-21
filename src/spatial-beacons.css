@@ -46,6 +46,21 @@
   transition: transform var(--beacon-ease), border-color var(--beacon-ease);
 }
 
+.spatial-beacon.is-live::before {
+  animation: beacon-arrive 420ms ease-out 1;
+}
+
+.spatial-beacon:focus-visible::before {
+  border-color: var(--beacon-paper);
+  transform: scale(1.12);
+}
+
+@keyframes beacon-arrive {
+  0% { transform: scale(.72); opacity: .35; }
+  70% { transform: scale(1.14); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
 .spatial-beacon__label {
   position: absolute;
   top: 50%;
@@ -81,6 +96,9 @@
 .spatial-beacon[data-beacon="enter"] .spatial-beacon__label,
 .spatial-beacon:focus-visible .spatial-beacon__label {
   opacity: 1;
+}
+
+.spatial-beacon[data-beacon="enter"] .spatial-beacon__label {
   pointer-events: auto;
 }
 
@@ -96,9 +114,34 @@
     border-color: var(--beacon-paper);
     transform: scale(1.16);
   }
-  .spatial-beacon:is(:hover, [data-hover]) .spatial-beacon__label { opacity: 1; pointer-events: auto; }
+  .spatial-beacon:is(:hover, [data-hover]) .spatial-beacon__label { opacity: 1; }
+}
+
+@media (min-width: 701px) and (max-width: 900px) and (orientation: portrait) {
+  .spatial-beacon[data-beacon="notebook"]:focus-visible .spatial-beacon__label {
+    transform: translateY(calc(-50% - var(--beacon-lift, 0px) - 38px));
+  }
+  .spatial-beacon[data-beacon="notebook"][data-side="left"]:focus-visible .spatial-beacon__label::before {
+    top: auto;
+    bottom: -13px;
+    transform: rotate(32deg);
+    transform-origin: right center;
+  }
+}
+
+@media (hover: hover) and (min-width: 701px) and (max-width: 900px) and (orientation: portrait) {
+  .spatial-beacon[data-beacon="notebook"]:is(:hover, [data-hover]) .spatial-beacon__label {
+    transform: translateY(calc(-50% - var(--beacon-lift, 0px) - 38px));
+  }
+  .spatial-beacon[data-beacon="notebook"][data-side="left"]:is(:hover, [data-hover]) .spatial-beacon__label::before {
+    top: auto;
+    bottom: -13px;
+    transform: rotate(32deg);
+    transform-origin: right center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spatial-beacon::before, .spatial-beacon__label { transition: none; }
+  .spatial-beacon.is-live::before { animation: none; }
 }

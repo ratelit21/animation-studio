@@ -1,18 +1,18 @@
 import "./school-ui.css";
 
 const VIEWS = new Set(["entry", "desk", "tablet"]);
-const DOCS = new Set(["program", "contacts"]);
+const DOCS = new Set(["program", "contacts", "notebook"]);
 const SPATIAL_ACTIONS = new Set(["tablet", "program", "contacts"]);
 const STAGES = new Set(["outline", "color", "ready"]);
 const STAGE_LABEL = {
   outline: "01 Контур",
-  color: "02 Цвет",
+  color: "02 Раскраска",
   ready: "Готово",
 };
 const STAGE_HINT = {
-  outline: "Ведите стилус по экрану",
-  color: "Продолжайте вести стилус",
-  ready: "Рисунок ожил",
+  outline: "Ведите по штриховке",
+  color: "Закрасьте штриховку",
+  ready: "Рисунок завершён",
 };
 const CTA_MARK = `
   <svg class="school-ui__mark-svg" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true" focusable="false">
@@ -116,13 +116,13 @@ export function mountSchoolUI(handlers = {}) {
         </span>
         <ol class="school-ui__stages" aria-hidden="true">
           <li data-stage-mark="outline">01 Контур</li>
-          <li data-stage-mark="color">02 Цвет</li>
+          <li data-stage-mark="color">02 Раскраска</li>
           <li data-stage-mark="ready">Готово</li>
         </ol>
       </div>
-      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Ведите стилус по экрану</p>
+      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Ведите по штриховке</p>
       <div class="school-ui__tool-actions">
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="assist" aria-label="Подсказать следующую незакрашенную область">Подсказка</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="assist" aria-label="Где осталось рисовать">Где осталось</button>
         <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing" aria-label="Очистить рисунок">Очистить</button>
       </div>
       <p class="school-ui__status" id="school-ui-tablet-status" aria-live="polite"></p>
@@ -175,6 +175,16 @@ export function mountSchoolUI(handlers = {}) {
         <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
       </footer>
     </article>
+    <article class="school-ui__doc school-ui__doc--notebook" id="school-ui-notebook" hidden role="dialog" aria-modal="true" aria-labelledby="school-ui-notebook-title" tabindex="-1">
+      <div class="school-ui__doc-body">
+      <p class="school-ui__doc-kicker"><span class="school-ui__doc-no">07</span> CUT 07 · Рабочая заметка</p>
+      <h2 id="school-ui-notebook-title">Записная книжка</h2>
+      <p class="school-ui__note">Провести линию жеста. Проверить силуэт в ключевых позах. Свести цвет после контура.</p>
+      </div>
+      <footer class="school-ui__doc-footer">
+        <button type="button" class="school-ui__close" data-action="closeDoc">Закрыть</button>
+      </footer>
+    </article>
   `;
 
   document.body.append(root);
@@ -208,6 +218,7 @@ export function mountSchoolUI(handlers = {}) {
   const docs = {
     program: root.querySelector(".school-ui__doc--program"),
     contacts: root.querySelector(".school-ui__doc--contacts"),
+    notebook: root.querySelector(".school-ui__doc--notebook"),
   };
 
   let view = "entry";
@@ -233,14 +244,12 @@ export function mountSchoolUI(handlers = {}) {
     buttons.lookUp.hidden = true;
   }
 
-  function syncDrawHint(forceShow) {
-    const visible =
-      forceShow ||
-      ((stage === "outline" || stage === "color") && progressFrac <= 0);
-    drawHint.hidden = !visible;
-    if (visible) drawHint.textContent = STAGE_HINT[stage];
-    if (visible) progress.setAttribute("aria-describedby", "school-ui-draw-hint");
-    else progress.removeAttribute("aria-describedby");
+  function syncDrawHint() {
+    const closeToFinish = stage !== "ready" && progressFrac >= 0.90;
+    const message = closeToFinish ? "Проведите по метке" : STAGE_HINT[stage];
+    drawHint.hidden = false;
+    if (drawHint.textContent !== message) drawHint.textContent = message;
+    progress.setAttribute("aria-describedby", "school-ui-draw-hint");
   }
 
   function syncStageMarks() {
@@ -260,30 +269,38 @@ export function mountSchoolUI(handlers = {}) {
       : "Потяните, чтобы осмотреться";
   }
 
+  function deskMenuReady() {
+    return !transitionTarget && view === "desk" && !documentKind;
+  }
+
   function syncDeskActions(atDesk) {
+    const showMenu = atDesk && !documentKind;
     for (const [kind, button] of [
       ["tablet", buttons.lookDown], ["program", buttons.openProgram], ["contacts", buttons.openContacts],
     ]) {
       // Preserve current keyboard focus until blur rather than removing the
       // focused fallback as a camera move brings its matching prop into view.
-      button.hidden = !atDesk || (spatialVisible.has(kind) && document.activeElement !== button);
+      button.hidden = !showMenu || (spatialVisible.has(kind) && document.activeElement !== button);
     }
   }
 
   function setSpatialActions(actions) {
     // Surface integration contract: only actionable (including keyboard),
     // actually visible spatial controls displace existing menu controls.
+    // While a document is open the scene reports [] because the modal made
+    // the desk inert; that is not beacon loss and must not rebuild fallbacks.
+    if (documentKind) return;
     const next = new Set();
     for (const action of actions ?? []) {
       if (SPATIAL_ACTIONS.has(action)) next.add(action);
     }
     if (next.size === spatialVisible.size && [...next].every(action => spatialVisible.has(action))) return;
     spatialVisible = next;
-    syncDeskActions(!transitionTarget && view === "desk");
+    syncDeskActions(deskMenuReady());
   }
 
   nav.addEventListener("focusout", () => {
-    queueMicrotask(() => syncDeskActions(!transitionTarget && view === "desk"));
+    queueMicrotask(() => syncDeskActions(deskMenuReady()));
   });
 
   function syncChrome() {
@@ -295,9 +312,10 @@ export function mountSchoolUI(handlers = {}) {
     entry.hidden = !atEntry;
     buttons.enter.hidden = !atEntry;
     chrome.hidden = !atDesk;
+    nav.hidden = Boolean(documentKind);
     syncDeskActions(atDesk);
     placeLookUp();
-    buttons.reset.hidden = !atDesk;
+    buttons.reset.hidden = !atDesk || Boolean(documentKind);
     tool.hidden = !atTablet || docOpen;
     roomHint.hidden = !atDesk || docOpen;
     if (atDesk) syncRoomHint();
@@ -337,13 +355,14 @@ export function mountSchoolUI(handlers = {}) {
     progressLabel.textContent = STAGE_LABEL[stage];
     tabletStatus.textContent = "";
     syncStageMarks();
-    syncDrawHint(stage === "outline" || stage === "color");
+    buttons.assist.disabled = stage === "ready";
+    syncDrawHint();
     progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${value.textContent}`);
   }
 
   function setProgress(fraction) {
     progressFrac = clamp01(fraction);
-    const pct = Math.round(progressFrac * 100);
+    const pct = stage === "ready" ? 100 : Math.min(99, Math.round(progressFrac * 100));
     fill.style.width = `${pct}%`;
     value.textContent = `${pct}%`;
     progress.setAttribute("aria-valuenow", String(pct));
@@ -364,8 +383,10 @@ export function mountSchoolUI(handlers = {}) {
     const fallback = () => {
       const byView = view === "entry" ? [buttons.enter] :
         view === "tablet" ? [buttons.lookUp] :
-        [kind === "contacts" ? buttons.openContacts : buttons.openProgram,
-          atelierMain()?.querySelector("canvas[tabindex]"), buttons.reset];
+        [kind === "contacts" ? buttons.openContacts : kind === "notebook" ? null : buttons.openProgram,
+          atelierMain()?.querySelector("canvas[tabindex]"),
+          kind === "notebook" ? buttons.openProgram : null,
+          buttons.reset].filter(Boolean);
       return byView.find(canRestoreFocus);
     };
     if (canRestoreFocus(target)) {
@@ -410,6 +431,7 @@ export function mountSchoolUI(handlers = {}) {
     else delete root.dataset.doc;
     docs.program.hidden = next !== "program";
     docs.contacts.hidden = next !== "contacts";
+    docs.notebook.hidden = next !== "notebook";
     syncChrome();
     if (next) {
       if (next === "program") {

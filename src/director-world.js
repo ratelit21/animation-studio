@@ -197,7 +197,7 @@ function createLayoutLights(layout, root) {
  * to document base (or absolute same-origin). Explicit layout opts into a separate
  * JSON file or caller-supplied object; an absent layout uses exported GLTF cameras only.
  */
-export async function loadDirectorWorld({assetBase, model='studio.glb', lightmaps='lightmap-manifest.json', layout=null, preparation=null, mipLightmaps=false}={}) {
+export async function loadDirectorWorld({assetBase, model='studio.glb', lightmaps='lightmap-manifest.json', layout=null, preparation=null, mipLightmaps=false, onLoad}={}) {
   if (THREE.REVISION !== DIRECTOR_THREE_REVISION) fail('expected Three r187, found r' + THREE.REVISION);
   const start = performance.now();
   const base = localURL(assetBase,document.baseURI);
@@ -217,7 +217,9 @@ export async function loadDirectorWorld({assetBase, model='studio.glb', lightmap
 
   const textures = new Set(), materials = new Set(), geometries = new Set(), atlases = new Map();
   const exrLoader = new EXRLoader();
-  const gltf=await new GLTFLoader().loadAsync(localURL(model,base));
+  const gltf=await new GLTFLoader().loadAsync(localURL(model,base), event => {
+    onLoad?.({phase:'assets', completed:event.loaded, total:event.lengthComputable && event.loaded<=event.total ? event.total : undefined, resource:'Модель мастерской'});
+  });
   gltf.scene.traverse(o=>{
     if (o.geometry) geometries.add(o.geometry);
     if (o.material) for (const m of [o.material].flat()) {
@@ -245,7 +247,9 @@ export async function loadDirectorWorld({assetBase, model='studio.glb', lightmap
       atlasByNode.set(name,a.id);
     }
     for (const a of manifest.atlases) {
-      const atlas = await exrLoader.loadAsync(localURL(a.file,manifestURL));
+      const atlas = await exrLoader.loadAsync(localURL(a.file,manifestURL), event => {
+        onLoad?.({phase:'assets', completed:event.loaded, total:event.lengthComputable && event.loaded<=event.total ? event.total : undefined, resource:'Световая карта'});
+      });
       textures.add(atlas);
       if (atlas.image.width !== a.size || atlas.image.height !== a.size) fail('atlas dimensions differ: ' + a.id);
       atlas.colorSpace = THREE.LinearSRGBColorSpace;
@@ -299,7 +303,9 @@ export async function loadDirectorWorld({assetBase, model='studio.glb', lightmap
       const envURL=localURL(environment.file,layoutURL);
       const ext=new URL(envURL).pathname.split('.').pop().toLowerCase();
       if (!['hdr','exr'].includes(ext)) fail('environment probe must be HDR/EXR');
-      const probe = await (ext==='hdr' ? new HDRLoader() : exrLoader).loadAsync(envURL);
+      const probe = await (ext==='hdr' ? new HDRLoader() : exrLoader).loadAsync(envURL, event => {
+        onLoad?.({phase:'assets', completed:event.loaded, total:event.lengthComputable && event.loaded<=event.total ? event.total : undefined, resource:'Окружение мастерской'});
+      });
       textures.add(probe);
       probe.mapping=THREE.EquirectangularReflectionMapping;
       probe.colorSpace=THREE.LinearSRGBColorSpace;

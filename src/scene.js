@@ -3,6 +3,7 @@ import {
   loadDirectorWorld, tuneRegistrationWorld, REGISTRATION_G5_TUNING, configureDirectorRenderer,
 } from './director-world.js';
 import { createDirectorRig } from './director-camera.js';
+import { applyCinematicRender } from './cinematic-render.js';
 import { buildTablet } from './tablet.js';
 import { createFallback } from './manga-fallback.js';
 import { createSpatialBeacons, createSurfaceRay } from './spatial-beacons.js';
@@ -11,6 +12,7 @@ import './spatial-beacons.css';
 const documents = new Map([
   ['PROP_program_printed_face', 'program'],
   ['PROP_contacts_printed_face', 'contacts'],
+  ['binder_notebook_closed', 'notebook'],
 ]);
 const arrows = new Map([
   ['ArrowLeft', [-1, 0]], ['ArrowRight', [1, 0]], ['ArrowUp', [0, 1]], ['ArrowDown', [0, -1]],
@@ -31,7 +33,7 @@ function createPicker(world, tablet, rig, canvas) {
   const bounds = id => new THREE.Box3().setFromObject(world.nodes.get(id), true);
   const chair = bounds('CHAIR_tensioned_open_knit');
   const desk = bounds('DESK_ply_17');
-  const sheets = [...documents.keys()].map(id => [id, bounds(id).getCenter(new THREE.Vector3())]);
+  const sheets = [...documents.keys()].filter(id => world.nodes.get(id)).map(id => [id, bounds(id).getCenter(new THREE.Vector3())]);
 
   function pick(x, y, rect = canvas.getBoundingClientRect(), acceptDrawingEdge = false) {
     const hit = cast(x, y, rect);
@@ -94,7 +96,7 @@ function createPicker(world, tablet, rig, canvas) {
   return { pick, project, targets, cast };
 }
 
-export async function createAtelier(root) {
+export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -104,12 +106,14 @@ export async function createAtelier(root) {
   const model = window.innerWidth <= 700 ? 'studio-compact.glb' : 'studio.glb';
   const world = await loadDirectorWorld({
     assetBase: '/assets/registration-window/', layout: 'rig.json',
-    preparation: 'export-preparation.json', mipLightmaps: true, model,
+    preparation: 'export-preparation.json', mipLightmaps: true, model, onLoad,
   });
   tuneRegistrationWorld(world, REGISTRATION_G5_TUNING);
+  const cinematic = applyCinematicRender(world);
   configureDirectorRenderer(renderer, world);
   world.scene.updateMatrixWorld(true);
   const tablet = await buildTablet(world);
+  onLoad?.({ phase: 'assets', resource: 'scene' });
   const readArt = () => typeof tablet.state === 'function' ? tablet.state() : tablet.state;
   const rig = createDirectorRig(world, tablet);
   const { camera } = rig;
@@ -126,7 +130,7 @@ export async function createAtelier(root) {
   const keyPen = new THREE.Vector2(.5, .5);
   let ui, view = 'entry', transition = null, previousTime = 0, dirty = true;
   let gesture = null, suppressClick = false, lastSample = null, keyDrawing = false;
-  let lastProgress = -1, lastPhase = '';
+  let lastProgress = -1, lastPhase = '', firstFrame = false;
 
   const isDocumentOpen = () => Boolean(document.querySelector('.school-ui[data-doc]'));
   const announce = message => { status.textContent = message; };
@@ -168,6 +172,7 @@ export async function createAtelier(root) {
 
   function movePen(point) {
     tablet.movePen(point);
+    if (!point) onExperience('stop-stroke');
     if (view === "tablet") canvas.style.cursor = point && !transition && !isDocumentOpen() ? "none" : "default";
     lastSample = null;
     dirty = true;
@@ -205,6 +210,7 @@ export async function createAtelier(root) {
     tablet.setActive(view === 'tablet');
     ui.setView(view);
     canvas.dataset.view = view;
+    onExperience('arrive', { view });
     canvas.style.cursor = view === 'desk' ? 'grab' : 'default';
     if (view === 'entry') {
       announce('Вы у входа в мастерскую.');
@@ -223,6 +229,7 @@ export async function createAtelier(root) {
     releaseInput();
     const portal = (view === 'entry' && next === 'desk') || (view === 'desk' && next === 'entry');
     transition = { next, progress: 0, duration: portal ? 2.85 : 1.2 };
+    onExperience('route', { to: next, portal });
     syncBeacons(null);
     ui.setTransition?.(next);
     root.setAttribute('aria-busy', 'true');
@@ -260,6 +267,7 @@ export async function createAtelier(root) {
     releaseInput();
     keyPen.set(.5, .5);
     tablet.reset();
+    onExperience('reset-drawing');
     lastPhase = '';
     syncProgress();
     if (view === 'tablet') focusCanvas();
@@ -280,6 +288,15 @@ export async function createAtelier(root) {
     gaze.targetPitch = THREE.MathUtils.clamp(pitch, mobile ? -.14 : -.20, mobile ? .18 : .23);
   }
 
+  function strokeSample(from, to) {
+    if (!from) return false;
+    const { phase } = readArt();
+    const changedPhase = tablet.stroke(from, to);
+    const speed = Math.min(1, Math.hypot((from.x - to.x) * .667, from.y - to.y) / .025);
+    if (speed > 0) onExperience('stroke', { phase, speed, changedPhase });
+    return changedPhase;
+  }
+
   function drawSample({ pointerId, clientX: x, clientY: y }, rect) {
     // Capture routes moves to the canvas even while a control covers it.
     const point = document.elementFromPoint(x, y) === canvas
@@ -288,7 +305,7 @@ export async function createAtelier(root) {
     movePen(point);
     if (!point) return;
     keyPen.copy(point);
-    const changedPhase = from && tablet.stroke(from, point);
+    const changedPhase = strokeSample(from, point);
     if (!changedPhase) lastSample = { id: pointerId, point };
     return point;
   }
@@ -354,6 +371,7 @@ export async function createAtelier(root) {
     gesture = null;
     lastSample = null;
     if (source.hasPointerCapture(event.pointerId)) source.releasePointerCapture(event.pointerId);
+    if (view === 'tablet') onExperience('stop-stroke');
     if (view === 'desk') canvas.style.cursor = 'grab';
     if (event.pointerType === 'touch' || event.type !== 'pointerup') movePen(null);
   }
@@ -393,10 +411,11 @@ export async function createAtelier(root) {
       keyPen.x = THREE.MathUtils.clamp(keyPen.x + delta[0] * .012, 0, 1);
       keyPen.y = THREE.MathUtils.clamp(keyPen.y + delta[1] * .018, 0, 1);
       movePen(keyPen.clone());
-      if (keyDrawing) tablet.stroke(from, keyPen);
+      if (keyDrawing) strokeSample(from, keyPen);
     } else if (view === 'tablet' && key === ' ') {
       if (!event.repeat) {
         keyDrawing = !keyDrawing;
+        if (!keyDrawing) onExperience('stop-stroke');
         movePen(keyPen.clone());
         announce(keyDrawing ? 'Стилус опущен. Рисуйте стрелками.' : 'Стилус поднят. Стрелки перемещают его без рисования.');
       }
@@ -418,6 +437,7 @@ export async function createAtelier(root) {
     if (transition) {
       const duration = reducedMotion ? .08 : transition.duration;
       transition.progress = Math.min(1, transition.progress + elapsed / duration);
+      onExperience('route-progress', { progress: transition.progress, reduced: reducedMotion, elapsed });
       if (transition.progress === 1) arrive(transition.next);
       else rig.show(view, gaze, transition.next, transition.progress);
       dirty = true;
@@ -429,14 +449,35 @@ export async function createAtelier(root) {
       rig.show(view, gaze);
       dirty = true;
     }
+    const cinematicEligible = !reducedMotion && document.hasFocus() && !isDocumentOpen() &&
+      (view === 'desk' || (view === 'entry' && transition?.next === 'desk'));
+    if (cinematic.update(time, cinematicEligible,
+      view === 'entry' && transition?.next === 'desk' && transition.progress >= 0.45)) dirty = true;
     if (view === 'tablet' && !isDocumentOpen()) {
       if (tablet.update(dt, reducedMotion)) dirty = true;
       syncProgress();
     }
     if (dirty) {
-      if (!transition && view !== 'tablet') syncBeacons(view);
-      renderer.render(world.scene, camera);
       dirty = false;
+      if (!transition && view !== 'tablet') syncBeacons(view);
+      try {
+        renderer.render(world.scene, camera);
+        if (!firstFrame) {
+          const gl = renderer.getContext();
+          if (gl && !gl.isContextLost() && renderer.info.render.calls > 0) {
+            firstFrame = true;
+            onLoad?.({ phase: 'first-frame' });
+            dirty = true;
+          } else dirty = true;
+        }
+      } catch (error) {
+        onLoad?.({
+          phase: 'error',
+          message: firstFrame
+            ? 'Не удалось отрисовать мастерскую. Перезагрузите страницу.'
+            : 'Не удалось собрать первый кадр мастерской. Перезагрузите страницу.',
+        });
+      }
     }
   }
 
@@ -458,7 +499,11 @@ export async function createAtelier(root) {
   });
   window.addEventListener('resize', resize);
   window.addEventListener('blur', releaseInput);
-  document.addEventListener('visibilitychange', () => { previousTime = 0; releaseInput(); });
+  document.addEventListener('visibilitychange', () => {
+    previousTime = 0;
+    if (cinematic.update(0, false, false)) dirty = true;
+    releaseInput();
+  });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     renderer.setAnimationLoop(null);
