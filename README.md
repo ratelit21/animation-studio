@@ -4,11 +4,15 @@
 
 ## Запуск на Mac
 
-В Терминале:
+Из новой копии репозитория (нужен доступ к приватной ветке):
 ```sh
-cd "/Users/it/Documents/Atelier-Director-Cut"
+git clone --branch development --single-branch https://github.com/ratelit21/animation-studio.git
+cd animation-studio
+npm ci
 npm run dev -- --port 4185 --strictPort
 ```
+
+Если репозиторий уже скачан, выполни команды начиная с `npm ci` из его корня.
 
 Открыть **http://127.0.0.1:4185/** на том же Mac. Если сервер проекта уже отвечает, просто откройте ссылку: второй запуск на том же порту не нужен. Выход из вручную запущенного сервера: Ctrl+C. Хост привязан к loopback, не к сети или внешнему хостингу.
 
