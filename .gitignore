@@ -3,9 +3,9 @@ dist/
 .DS_Store
 *.local
 
-# Local-only diagnostics; keep the review documents, original images and reauthoring sources.
-.project/**/*.log
-.project/**/*.jsonl
+# Local working files and diagnostics are not published.
+/.project/
+/AGENTS.md
 __pycache__/
 *.pyc
 

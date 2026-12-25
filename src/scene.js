@@ -8,6 +8,9 @@ import { applyCinematicRender } from './cinematic-render.js';
 import { buildTablet } from './tablet.js';
 import { createFallback } from './manga-fallback.js';
 import { createSpatialBeacons, createSurfaceRay } from './spatial-beacons.js';
+import { prepareFirstRender } from './render-warmup.js';
+import { createPortalClock, portalPixelRatio } from './portal-motion.js';
+import { createAdaptiveMotionQuality } from './adaptive-motion-quality.js';
 import './spatial-beacons.css';
 
 const documents = new Map([
@@ -122,8 +125,8 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
-  canvas.setAttribute('aria-label', 'Трёхмерная мастерская. Нажмите на кресло или стол, чтобы войти. За столом перетаскивание и стрелки поворачивают взгляд. Enter приближает планшет. На планшете стрелки двигают стилус, пробел включает рисование, H указывает незакрашенную область, R очищает экран, Escape возвращает к столу.');
-  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter R H Escape');
+  canvas.setAttribute('aria-label', 'Трёхмерная мастерская. Нажмите на кресло или стол, чтобы войти. За столом перетаскивание и стрелки поворачивают взгляд. Enter приближает планшет. На планшете стрелки двигают стилус, пробел включает и завершает штрих. Ctrl или Command+Z — отмена, Shift+Z — повтор. Escape возвращает к столу.');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter Control+Z Meta+Z Control+Y Escape');
   root.prepend(canvas);
   const picker = createPicker(world, tablet, rig, canvas);
   const status = document.querySelector('#scene-status');
@@ -132,7 +135,15 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   const keyPen = new THREE.Vector2(.5, .5);
   let ui, view = 'entry', transition = null, previousTime = 0, dirty = true;
   let gesture = null, suppressClick = false, lastSample = null, keyDrawing = false;
-  let lastProgress = -1, lastPhase = '', firstFrame = false, pendingFirstFrame = false;
+  let drawingSignature = '', firstFrame = false, pendingFirstFrame = false;
+  const portalClock = createPortalClock();
+  const motionQuality = createAdaptiveMotionQuality();
+  // Query hard limits once, without any renderer identity or per-frame GL query.
+  const context = renderer.getContext();
+  const viewportLimit = context.getParameter(context.MAX_VIEWPORT_DIMS);
+  const maxBufferDimension = Math.min(context.getParameter(context.MAX_RENDERBUFFER_SIZE), ...viewportLimit);
+  let viewportWidth = 0, viewportHeight = 0, deviceRatio = 0;
+  let bufferWidth = 0, bufferHeight = 0, bufferRatio = 0;
 
   const isDocumentOpen = () => Boolean(document.querySelector('.school-ui[data-doc]'));
   const announce = message => { status.textContent = message; };
@@ -148,7 +159,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     dirty = true;
   }
   // The school UI closes its own dialogs, including via Escape.
-  new MutationObserver(invalidateBeacons).observe(root, { attributes: true, attributeFilter: ['inert'] });
+  new MutationObserver(() => { if (root.inert || isDocumentOpen()) releaseInput(); invalidateBeacons(); }).observe(root, { attributes: true, attributeFilter: ['inert'] });
   root.addEventListener('focusin', () => { if (view !== 'tablet') invalidateBeacons(); });
   // Programmatic focus after a click must not decorate the entire canvas.
   // Actual keyboard navigation still gets a visible, warm focus outline.
@@ -176,7 +187,6 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     tablet.movePen(point);
     if (!point) onExperience('stop-stroke');
     if (view === "tablet") canvas.style.cursor = point && !transition && !isDocumentOpen() ? "none" : "default";
-    lastSample = null;
     dirty = true;
   }
 
@@ -186,15 +196,55 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     gesture = null;
     if (source?.hasPointerCapture(id)) source.releasePointerCapture(id);
     keyDrawing = false;
+    lastSample = null;
+    tablet.endStroke();
+    syncDrawingState();
     movePen(null);
+  }
+
+  function tabletProjection() {
+    if (view !== 'tablet' || transition) return null;
+    const corners = [[0, 1], [1, 1], [1, 0], [0, 0]];
+    const rect = canvas.getBoundingClientRect();
+    return {
+      glassQuad: corners.map(([u, v]) => picker.project(tablet.glassCorner(u, v), rect)),
+      artQuad: corners.map(([u, v]) => picker.project(rig.artCorner(u, v), rect)),
+      viewport: { left: Math.max(0, rect.left), top: Math.max(0, rect.top),
+        right: Math.min(window.innerWidth, rect.right), bottom: Math.min(window.innerHeight, rect.bottom) },
+    };
+  }
+
+  function syncPortalResolution() {
+    const moving = Boolean(transition?.portal && !reduced.matches && !document.hidden);
+    const ratio = portalPixelRatio(viewportWidth, viewportHeight, deviceRatio, moving,
+      moving ? motionQuality.scale : 1, maxBufferDimension);
+    if (bufferWidth === viewportWidth && bufferHeight === viewportHeight && bufferRatio === ratio) return;
+    const initialized = bufferWidth === viewportWidth && bufferHeight === viewportHeight && bufferRatio > 0;
+    // Keep learning for the next route without a last-moment moving reallocation.
+    if (moving && transition.progress >= .9 && initialized) return;
+    // r187 changes logical size, ratio and viewport together. Only do this
+    // immediately before rendering: resizing clears the previous canvas.
+    renderer.setDrawingBufferSize(viewportWidth, viewportHeight, ratio);
+    bufferWidth = viewportWidth; bufferHeight = viewportHeight; bufferRatio = ratio;
+    motionQuality.resized(true);
+  }
+
+  function resetMotionQuality() {
+    motionQuality.reset();
+    if (transition?.portal && !reduced.matches && !document.hidden) motionQuality.begin();
   }
 
   function resize() {
     const w = Math.max(1, root.clientWidth), h = Math.max(1, root.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w <= 700 ? 2 : 1.6));
-    renderer.setSize(w, h, false);
+    if (w !== viewportWidth || h !== viewportHeight || window.devicePixelRatio !== deviceRatio) {
+      viewportWidth = w; viewportHeight = h; deviceRatio = window.devicePixelRatio;
+      bufferRatio = 0;
+      resetMotionQuality();
+      portalClock.reset();
+    }
     rig.resize(w, h);
     rig.show(view, gaze, transition?.next, transition?.progress);
+    ui?.setTabletProjection?.(tabletProjection());
     beacons.hover(null);
     invalidateBeacons();
     releaseInput();
@@ -203,7 +253,9 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   function arrive(next) {
     const from = view;
     const after = transition?.after ?? null;
+    motionQuality.end();
     transition = null;
+    portalClock.reset();
     if (next === 'desk' && after === 'entry') {
       releaseInput();
       gaze.yaw = gaze.pitch = gaze.targetYaw = gaze.targetPitch = 0;
@@ -224,7 +276,9 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     rig.show(view, gaze);
     invalidateBeacons();
     tablet.setActive(view === 'tablet');
+    ui.setTabletProjection?.(tabletProjection());
     ui.setView(view);
+    syncDrawingState(true);
     canvas.dataset.view = view;
     onExperience('arrive', { view });
     canvas.style.cursor = view === 'desk' ? 'grab' : 'default';
@@ -236,7 +290,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     } else {
       focusCanvas();
       if (view === 'desk') announce('Вы за столом. Перетащите фон или нажимайте стрелки, чтобы осмотреть комнату. Нажмите на планшет или откройте документы на столе.');
-      if (view === 'tablet') announce('Ведите стилусом по рисунку. Стрелки перемещают стилус, пробел включает рисование. H — подсказка, R — очистить, Escape — вернуться к столу.');
+      if (view === 'tablet') announce('Рисуйте на чистом листе. Стрелки перемещают стилус, пробел начинает и завершает штрих. Ctrl или Command+Z — отмена; Shift+Z — повтор. Escape — к столу.');
     }
   }
 
@@ -244,10 +298,13 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     if (transition || view === next || isDocumentOpen()) return;
     releaseInput();
     const portal = (view === 'entry' && next === 'desk') || (view === 'desk' && next === 'entry');
-    transition = { next, progress: 0, duration: portal ? 2.85 : 1.2, after };
+    transition = { next, portal, progress: 0, duration: portal ? 2.85 : 1.2, after };
+    portalClock.reset();
+    if (portal && !reduced.matches && !document.hidden) motionQuality.begin();
     onExperience('route', { to: next, portal, trustedEntry: view === 'entry' && next === 'desk' && trustedEntry === true });
     syncBeacons(null);
     ui.setTransition?.(next);
+    ui.setTabletProjection?.(null);
     root.setAttribute('aria-busy', 'true');
     canvas.style.cursor = 'default';
     if (view === 'entry') announce('Подходим к рабочему столу.');
@@ -263,32 +320,33 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     ui.showDocument(kind, { source });
   }
 
-  function syncProgress() {
-    const { phase, draw } = readArt();
-    if (phase !== lastPhase) {
-      lastPhase = phase;
-      lastProgress = -1;
-      ui.setStage(phase);
-      if (phase === 'color') announce('Контур готов целиком. Продолжайте вести стилусом, чтобы добавить цвет.');
-      if (phase === 'ready') announce('Рисунок завершён. Чтобы очистить экран, нажмите R.');
-    }
-    const percent = Math.round(draw * 100);
-    if (percent !== lastProgress) {
-      lastProgress = percent;
-      ui.setProgress(draw);
+  function syncDrawingState(force = false) {
+    const state = readArt(), signature = JSON.stringify(state);
+    if (ui && (force || signature !== drawingSignature)) {
+      drawingSignature = signature;
+      ui.setDrawingState?.(state);
     }
   }
 
-  function resetDrawing() {
+  function changeDrawing(method, value) {
     releaseInput();
-    keyPen.set(.5, .5);
-    tablet.reset();
-    onExperience('reset-drawing');
-    lastPhase = '';
-    syncProgress();
-    if (view === 'tablet') focusCanvas();
-    announce('Экран очищен. Сначала проявляется контур.');
+    const changed = tablet[method](value);
+    syncDrawingState(); dirty = true;
+    return changed;
   }
+  const setDrawingTool = value => changeDrawing('setDrawingTool', value);
+  const setDrawingColor = value => changeDrawing('setDrawingColor', value);
+  const setDrawingSize = value => changeDrawing('setDrawingSize', value);
+  const undoDrawing = () => changeDrawing('undoDrawing');
+  const redoDrawing = () => changeDrawing('redoDrawing');
+  function clearDrawing() {
+    const changed = changeDrawing('clearDrawing');
+    if (changed) { onExperience('reset-drawing'); announce('Лист очищен. Действие можно отменить.'); }
+    return changed;
+  }
+  const resetDrawing = clearDrawing; // Existing UI action remains a reversible edit.
+  const getDrawingState = () => ({ ...readArt() });
+  function exportDrawing() { releaseInput(); return tablet.exportDrawing(); }
 
   function reset() {
     if (transition || isDocumentOpen()) return;
@@ -309,30 +367,52 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     gaze.targetPitch = THREE.MathUtils.clamp(pitch, mobile ? -.14 : -.20, mobile ? .18 : .23);
   }
 
-  function strokeSample(from, to) {
-    if (!from) return false;
-    const { phase } = readArt();
-    const changedPhase = tablet.stroke(from, to);
-    const speed = Math.min(1, Math.hypot((from.x - to.x) * .667, from.y - to.y) / .025);
-    if (speed > 0) onExperience('stroke', { phase, speed, changedPhase });
-    return changedPhase;
+  function strokeSample(from, to, input = {}, begin = false) {
+    const changed = begin ? tablet.beginStroke(to, input) : tablet.stroke(to, input);
+    if (changed) {
+      const speed = from ? Math.min(1, Math.hypot((from.x - to.x) * .667, from.y - to.y) / .025) : .08;
+      // Preserve the existing audio observer's two accepted timbres, without
+      // reintroducing phases or changing the audio graph.
+      const phase = ['pencil', 'pen'].includes(readArt().tool) ? 'outline' : 'color';
+      onExperience('stroke', { phase, speed, changedPhase: false });
+      dirty = true;
+    }
+    return changed;
   }
 
-  function drawSample({ pointerId, clientX: x, clientY: y }, rect) {
-    // Capture routes moves to the canvas even while a control covers it.
-    const point = document.elementFromPoint(x, y) === canvas
-      ? picker.pick(x, y, rect, true)?.point : null;
-    const from = lastSample?.id === pointerId ? lastSample.point : null;
+  function availablePoint(x, y, rect) {
+    return document.elementFromPoint(x, y) === canvas ? picker.pick(x, y, rect, true)?.point : null;
+  }
+
+  function unobstructed(from, x, y) {
+    if (!from) return true;
+    const steps = Math.ceil(Math.hypot(x - from.x, y - from.y) / 4);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (document.elementFromPoint(from.x + (x - from.x) * t, from.y + (y - from.y) * t) !== canvas) return false;
+    }
+    return true;
+  }
+
+  function drawSample(event, rect, begin = false) {
+    const { pointerId, clientX: x, clientY: y } = event;
+    const point = availablePoint(x, y, rect);
+    let previous = lastSample?.id === pointerId ? lastSample : null;
     movePen(point);
-    if (!point) return;
-    keyPen.copy(point);
-    const changedPhase = strokeSample(from, point);
-    if (!changedPhase) lastSample = { id: pointerId, point };
+    if (!point) { lastSample = null; tablet.breakStroke(); return; }
+    // Hover must not relocate an in-progress keyboard stroke's anchor.
+    if (!keyDrawing || gesture?.drawing) keyPen.copy(point);
+    // Hover positions the nib only; contact must have started on the LCD.
+    if (!gesture?.drawing) return;
+    if (!unobstructed(previous, x, y)) { tablet.breakStroke(); previous = null; }
+    strokeSample(previous?.point, point, event, begin);
+    lastSample = { id: pointerId, point, x, y };
     return point;
   }
 
   function onMove(event) {
     if (transition || !event.isPrimary || isDocumentOpen()) return;
+    if (view === 'tablet' && keyDrawing && !gesture) return;
     if (gesture && gesture.id !== event.pointerId) return;
     if (gesture && view !== 'tablet') {
       const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
@@ -358,7 +438,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     const samples = event.type === 'pointermove' ? event.getCoalescedEvents?.() : null;
     for (const sample of samples ?? []) {
       if (sample.pointerId !== event.pointerId || sample.pointerType !== event.pointerType) continue;
-      if (sample === samples.at(-1) && sample.clientX === event.clientX && sample.clientY === event.clientY) continue;
+      if (sample === samples.at(-1) && sample.clientX === event.clientX && sample.clientY === event.clientY && sample.pressure === event.pressure) continue;
       drawSample(sample, rect);
     }
     drawSample(event, rect);
@@ -367,6 +447,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
   function onDown(event) {
     if (transition || gesture || !event.isPrimary || event.button !== 0 || isDocumentOpen()) return;
     suppressClick = false;
+    if (view === 'tablet') releaseInput();
     const source = event.currentTarget;
     gesture = { id: event.pointerId, source, x: event.clientX, y: event.clientY, yaw: gaze.targetYaw, pitch: gaze.targetPitch };
     source.setPointerCapture(event.pointerId);
@@ -375,7 +456,8 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     if (view === 'tablet') {
       keyDrawing = false;
       lastSample = null;
-      onMove(event);
+      gesture.drawing = source === canvas && Boolean(availablePoint(event.clientX, event.clientY, canvas.getBoundingClientRect()));
+      drawSample(event, canvas.getBoundingClientRect(), true);
     }
   }
 
@@ -384,6 +466,9 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       if (lastSample?.id === event.pointerId) movePen(null);
       return;
     }
+    if (view === 'tablet' && gesture.drawing && event.type === 'pointerup') drawSample(event, canvas.getBoundingClientRect());
+    tablet.endStroke();
+    syncDrawingState();
     const { source, x, y } = gesture;
     // Pointer capture may outlive a button moving away under the held pointer.
     suppressClick = Boolean(gesture.dragged) || event.type !== 'pointerup' ||
@@ -415,38 +500,47 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     else if (action) openDocument(action, event.currentTarget);
   }
 
-  function assist() {
-    if (view !== 'tablet' || transition || isDocumentOpen()) return;
-    focusCanvas();
-    if (readArt().phase === 'ready') { announce('Рисунок уже завершён.'); return; }
-    const point = tablet.hint();
-    if (!point) return;
-    keyPen.copy(point);
-    movePen(keyPen.clone());
-    announce('Стилус у следующей незаполненной части текущего этапа.');
+  function keyboardSample(from, begin = false) {
+    const p = picker.project(tablet.pointWorld(keyPen.x, keyPen.y));
+    const prior = lastSample?.id === 'keyboard' ? lastSample : null;
+    const point = availablePoint(p.x, p.y);
+    movePen(point);
+    if (!point) {
+      if (begin) tablet.beginStroke(null, {});
+      tablet.breakStroke(); lastSample = null; return;
+    }
+    if (!keyDrawing) return;
+    if (!unobstructed(prior, p.x, p.y)) tablet.breakStroke();
+    strokeSample(from, point, {}, begin);
+    lastSample = { id: 'keyboard', point, x: p.x, y: p.y };
   }
 
   function onKey(event) {
-    if (transition || isDocumentOpen() || event.altKey || event.ctrlKey || event.metaKey) return;
-    const key = event.key, delta = arrows.get(key);
-    if (view === 'desk' && delta) {
+    if (transition || isDocumentOpen() || event.altKey) return;
+    const key = event.key, delta = arrows.get(key), command = event.ctrlKey || event.metaKey;
+    const beaconArrow = view === 'desk' && delta && !command && beacons.buttons.includes(event.currentTarget);
+    if (!beaconArrow && event.target?.closest?.('input, textarea, select, button, [contenteditable]:not([contenteditable="false"])')) return;
+    if (command) {
+      if (view !== 'tablet') return;
+      if (key.toLowerCase() === 'z') event.shiftKey ? redoDrawing() : undoDrawing();
+      else if (key.toLowerCase() === 'y' && event.ctrlKey) redoDrawing();
+      else return;
+    } else if (view === 'desk' && delta) {
       aim(gaze.targetYaw + delta[0] * .055, gaze.targetPitch + delta[1] * .04);
     } else if (view === 'tablet' && delta) {
+      if (gesture) return;
       const from = keyPen.clone();
       keyPen.x = THREE.MathUtils.clamp(keyPen.x + delta[0] * .012, 0, 1);
       keyPen.y = THREE.MathUtils.clamp(keyPen.y + delta[1] * .018, 0, 1);
-      movePen(keyPen.clone());
-      if (keyDrawing) strokeSample(from, keyPen);
+      keyboardSample(from);
     } else if (view === 'tablet' && key === ' ') {
-      if (!event.repeat) {
+      if (!event.repeat && !gesture) {
         keyDrawing = !keyDrawing;
-        if (!keyDrawing) onExperience('stop-stroke');
-        movePen(keyPen.clone());
+        if (keyDrawing) keyboardSample(null, true);
+        else { tablet.endStroke(); lastSample = null; onExperience('stop-stroke'); syncDrawingState(); }
         announce(keyDrawing ? 'Стилус опущен. Рисуйте стрелками.' : 'Стилус поднят. Стрелки перемещают его без рисования.');
       }
-    } else if (view === 'tablet' && key.toLowerCase() === 'h') assist();
-    else if (view === 'tablet' && key.toLowerCase() === 'r') resetDrawing();
-    else if (view === 'entry' && (key === 'Enter' || key === ' ')) enter(event.isTrusted);
+    } else if (view === 'entry' && (key === 'Enter' || key === ' ')) enter(event.isTrusted);
     else if (view === 'desk' && key === 'Enter') lookDown();
     else if (view === 'tablet' && key === 'Escape') lookUp();
     else return;
@@ -459,9 +553,12 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     const dt = Math.min(elapsed, .1);
     previousTime = time;
     const reducedMotion = reduced.matches;
+    if (window.devicePixelRatio !== deviceRatio) resize();
     if (transition) {
       const duration = reducedMotion ? .08 : transition.duration;
-      transition.progress = Math.min(1, transition.progress + elapsed / duration);
+      const routeElapsed = transition.portal && !reducedMotion ? portalClock.tick(time) : elapsed;
+      transition.progress = transition.portal && !reducedMotion && motionQuality.shouldComplete
+        ? 1 : Math.min(1, transition.progress + routeElapsed / duration);
       onExperience('route-progress', { progress: transition.progress, reduced: reducedMotion, elapsed });
       if (transition.progress === 1) arrive(transition.next);
       else rig.show(view, gaze, transition.next, transition.progress);
@@ -481,10 +578,8 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       (view === 'desk' || (view === 'entry' && transition?.next === 'desk'));
     if (cinematic.update(time, cinematicEligible,
       view === 'entry' && transition?.next === 'desk' && transition.progress >= 0.45)) dirty = true;
-    if (view === 'tablet' && !isDocumentOpen()) {
-      if (tablet.update(dt, reducedMotion)) dirty = true;
-      syncProgress();
-    }
+    if (tablet.update()) dirty = true;
+    syncDrawingState();
     const gl = renderer.getContext();
     if (pendingFirstFrame && !firstFrame && !dirty && gl && !gl.isContextLost()) {
       pendingFirstFrame = false;
@@ -497,7 +592,10 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       dirty = false;
       if (!transition && view !== 'tablet') syncBeacons(view);
       try {
+        syncPortalResolution();
         renderer.render(world.scene, camera);
+        motionQuality.idle(time, false);
+        if (transition?.portal && !reducedMotion && !gl.isContextLost()) motionQuality.rendered(time);
         if (!firstFrame) {
           const drawn = renderer.getContext();
           if (drawn && !drawn.isContextLost() && renderer.info.render.calls > 0) {
@@ -508,6 +606,8 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
           }
         }
       } catch (error) {
+        portalClock.reset();
+        resetMotionQuality();
         pendingFirstFrame = false;
         onLoad?.({
           phase: 'error',
@@ -516,7 +616,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
             : 'Не удалось собрать первый кадр мастерской. Перезагрузите страницу.',
         });
       }
-    }
+    } else motionQuality.idle(time, firstFrame && !transition && !reducedMotion && !isDocumentOpen());
   }
 
   for (const source of [canvas, ...beacons.buttons]) {
@@ -531,36 +631,53 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     });
   }
   canvas.addEventListener('pointerleave', event => {
+    if (view === 'tablet' && keyDrawing && !gesture) return;
     if (view !== 'tablet') beacons.hover(null);
     const id = gesture?.id ?? lastSample?.id;
-    if (id == null || id === event.pointerId) movePen(null);
+    if (id == null || id === event.pointerId) { movePen(null); lastSample = null; tablet.breakStroke(); }
   });
   window.addEventListener('resize', resize);
   window.addEventListener('blur', releaseInput);
   document.addEventListener('visibilitychange', () => {
     previousTime = 0;
+    portalClock.reset();
+    resetMotionQuality();
     if (cinematic.update(0, false, false)) dirty = true;
     releaseInput();
   });
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     pendingFirstFrame = false;
+    portalClock.reset();
+    resetMotionQuality();
     renderer.setAnimationLoop(null);
-    syncBeacons(null);
+    if (ui) syncBeacons(null);
+    ui?.setTabletProjection?.(null);
     releaseInput();
     announce('Сцена приостановлена. Ожидаем восстановления графики…');
   });
   canvas.addEventListener('webglcontextrestored', () => {
     previousTime = 0;
+    portalClock.reset();
+    bufferWidth = bufferHeight = bufferRatio = 0;
+    resetMotionQuality();
     resize();
-    renderer.setAnimationLoop(frame);
+    if (ui) renderer.setAnimationLoop(frame);
     announce('Графика восстановлена.');
+  });
+  reduced.addEventListener('change', () => {
+    portalClock.reset();
+    resetMotionQuality();
+    dirty = true;
   });
 
   resize();
+  syncPortalResolution();
+  await prepareFirstRender(renderer, world.scene, camera);
   const antialias = renderer.getContext().getContextAttributes()?.antialias;
   const assets = [model, ...world.manifest.atlases.map(a => a.file), world.layout.environment.file];
   function inspect() {
+    const projection = tabletProjection();
     const artQuad = view === 'tablet'
       ? [[0, 1], [1, 1], [1, 0], [0, 0]].map(([u, v]) => picker.project(rig.artCorner(u, v)))
       : null;
@@ -568,6 +685,7 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
       view, transition: transition?.next ?? null, art: { ...readArt() }, tip: tablet.inspectTip(),
       camera: camera.position.toArray(), cameraAngle: camera.quaternion.toArray(), fov: camera.fov,
       artCorners: artQuad ? [artQuad[0], artQuad[2]] : null, artQuad,
+      glassQuad: projection?.glassQuad ?? null,
       window: { ...windowControl.inspect(), projected: picker.project(windowControl.center()) },
       gaze: { ...gaze }, assets: assets.map(name => ({ name, status: 'loaded' })),
       renderer: { antialias, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles },
@@ -578,10 +696,11 @@ export async function createAtelier(root, {onLoad, onExperience = () => {}} = {}
     connectUI(value) {
       ui = value;
       arrive('entry');
-      syncProgress();
+      syncDrawingState(true);
       Object.defineProperty(window, '__atelier', { configurable: true, value: Object.freeze({ inspect }) });
       renderer.setAnimationLoop(frame);
     },
     enter, lookDown, lookUp, openDocument, reset, resetDrawing,
+    setDrawingTool, setDrawingColor, setDrawingSize, undoDrawing, redoDrawing, clearDrawing, exportDrawing, getDrawingState,
   };
 }

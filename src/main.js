@@ -23,7 +23,14 @@ try {
     openProgram: () => scene.openDocument('program'),
     openContacts: () => scene.openDocument('contacts'),
     reset: () => scene.reset(),
-    resetDrawing: () => scene.resetDrawing(),
+    setDrawingTool: (value) => scene.setDrawingTool(value),
+    setDrawingColor: (value) => scene.setDrawingColor(value),
+    setDrawingSize: (value) => scene.setDrawingSize(value),
+    undoDrawing: () => scene.undoDrawing(),
+    redoDrawing: () => scene.redoDrawing(),
+    clearDrawing: () => scene.clearDrawing(),
+    exportDrawing: () => scene.exportDrawing(),
+    getDrawingState: () => scene.getDrawingState(),
   });
   scene.connectUI(ui);
   if (!document.querySelector('#atelier canvas')) {

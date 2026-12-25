@@ -1,33 +1,21 @@
 import "./school-ui.css";
+import { layoutTabletScreen } from './tablet-screen-ui.js';
 
 const VIEWS = new Set(["entry", "desk", "tablet"]);
 const DOCS = new Set(["program", "contacts", "notebook"]);
 const SPATIAL_ACTIONS = new Set(["tablet", "program", "contacts"]);
-const STAGES = new Set(["outline", "color", "ready"]);
-const STAGE_LABEL = {
-  outline: "01 Контур",
-  color: "02 Раскраска",
-  ready: "Готово",
-};
-const STAGE_HINT = {
-  outline: "Ведите по штриховке",
-  color: "Закрасьте штриховку",
-  ready: "Рисунок завершён",
-};
+const DRAWING_TOOLS = [
+  ['pencil', 'Карандаш', 'Каран.', 'm5 17 2 2 12-12-2-2ZM5 17l-1 4 4-1M14 8l3 3'],
+  ['pen', 'Перо', 'Перо', 'm4 20 4-12 8-4 4 4-4 8ZM4 20l8-8M12 12h.01'],
+  ['brush', 'Кисть', 'Кисть', 'M14 13 21 3l-2-1-9 10M10 12c-5-2-2 7-7 7 8 4 13-2 7-7Z'],
+  ['eraser', 'Ластик', 'Ластик', 'm4 14 9-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9H9ZM9 9l8 8M13 21h8'],
+];
 const CTA_MARK = `
   <svg class="school-ui__mark-svg" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true" focusable="false">
     <path d="M1 6h20.2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
     <path d="M17.4 1.6 25.6 6l-8.2 4.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
 `;
-
-function clamp01(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return 0;
-  if (n < 0) return 0;
-  if (n > 1) return 1;
-  return n;
-}
 
 function call(fn) {
   if (typeof fn === "function") fn();
@@ -105,27 +93,43 @@ export function mountSchoolUI(handlers = {}) {
       </nav>
     </header>
     <p class="school-ui__hint school-ui__hint--room" hidden>Потяните, чтобы осмотреться</p>
-    <div class="school-ui__tool" hidden>
-      <div class="school-ui__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="school-ui-progress-label" aria-describedby="school-ui-draw-hint">
-        <span class="school-ui__progress-head">
-          <span class="school-ui__progress-label" id="school-ui-progress-label">01 Контур</span>
-          <span class="school-ui__progress-value">0%</span>
-        </span>
-        <span class="school-ui__progress-track" aria-hidden="true">
-          <span class="school-ui__progress-fill"></span>
-        </span>
-        <ol class="school-ui__stages" aria-hidden="true">
-          <li data-stage-mark="outline">01 Контур</li>
-          <li data-stage-mark="color">02 Раскраска</li>
-          <li data-stage-mark="ready">Готово</li>
-        </ol>
+    <div class="school-ui__tool" role="group" aria-label="Рисование" aria-describedby="school-ui-draw-hint" hidden>
+      <div class="school-ui__drawing-settings">
+        <div class="school-ui__drawing-tools" role="group" aria-label="Инструмент">
+          ${DRAWING_TOOLS.map(([value, name, label, path]) => `
+            <button type="button" class="school-ui__ctrl--sheet" data-drawing="tool" data-tool="${value}" aria-label="${name}" aria-pressed="false" title="${name}" disabled>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${path}"/></svg>
+              <span class="school-ui__label-full">${name}</span><span class="school-ui__label-compact">${label}</span>
+            </button>`).join('')}
+        </div>
+        <label class="school-ui__drawing-field school-ui__drawing-field--color">
+          <span>Цвет</span>
+          <input type="color" data-drawing="color" disabled>
+        </label>
+        <label class="school-ui__drawing-field school-ui__drawing-field--size">
+          <span>Размер</span>
+          <output id="school-ui-drawing-size" for="school-ui-size">—</output>
+          <input id="school-ui-size" type="range" min="1" max="64" step="0.1" data-drawing="size" disabled>
+        </label>
       </div>
-      <p class="school-ui__hint school-ui__hint--draw" id="school-ui-draw-hint">Ведите по штриховке</p>
+      <p class="school-ui__drawing-hint" id="school-ui-draw-hint">Рисуйте на листе планшета.</p>
       <div class="school-ui__tool-actions">
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="assist" aria-label="Где осталось рисовать">Где осталось</button>
-        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="resetDrawing" aria-label="Очистить рисунок">Очистить</button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="undoDrawing" aria-label="Отмена" title="Отмена" disabled>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12" transform="translate(0 -2)"/></svg>
+          <span>Отмена</span>
+        </button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="redoDrawing" aria-label="Повтор" title="Повтор" disabled>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></svg>
+          <span>Повтор</span>
+        </button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="clearDrawing" aria-label="Очистить лист" title="Очистить лист · можно отменить" disabled>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg><span>Очистить</span>
+        </button>
+        <button type="button" class="school-ui__ctrl school-ui__ctrl--sheet" data-action="exportDrawing" aria-label="Скачать PNG" title="Скачать PNG" disabled>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg><span class="school-ui__label-full">Скачать PNG</span><span class="school-ui__label-compact">PNG</span>
+        </button>
       </div>
-      <p class="school-ui__status" id="school-ui-tablet-status" aria-live="polite"></p>
+      <p class="school-ui__status" id="school-ui-tablet-status" role="status" aria-live="polite"></p>
     </div>
     <div class="school-ui__shade" data-action="closeDoc"></div>
     <article class="school-ui__doc school-ui__doc--program" id="school-ui-program" hidden role="dialog" aria-modal="true" aria-labelledby="school-ui-program-title" tabindex="-1">
@@ -189,12 +193,10 @@ export function mountSchoolUI(handlers = {}) {
 
   document.body.append(root);
 
-  const fill = root.querySelector(".school-ui__progress-fill");
-  const value = root.querySelector(".school-ui__progress-value");
-  const progress = root.querySelector(".school-ui__progress");
-  const progressLabel = root.querySelector("#school-ui-progress-label");
-  const stageMarks = [...root.querySelectorAll("[data-stage-mark]")];
-  const drawHint = root.querySelector("#school-ui-draw-hint");
+  const drawingTools = [...root.querySelectorAll('[data-drawing="tool"]')];
+  const drawingColor = root.querySelector('[data-drawing="color"]');
+  const drawingSize = root.querySelector('[data-drawing="size"]');
+  const drawingSizeValue = root.querySelector('#school-ui-drawing-size');
   const tool = root.querySelector(".school-ui__tool");
   const chrome = root.querySelector(".school-ui__chrome");
   const entry = root.querySelector(".school-ui__entry");
@@ -212,8 +214,10 @@ export function mountSchoolUI(handlers = {}) {
     openProgram: root.querySelector('[data-action="openProgram"]'),
     openContacts: root.querySelector('[data-action="openContacts"]'),
     reset: root.querySelector('[data-action="reset"]'),
-    resetDrawing: root.querySelector('[data-action="resetDrawing"]'),
-    assist: root.querySelector('[data-action="assist"]'),
+    undoDrawing: root.querySelector('[data-action="undoDrawing"]'),
+    redoDrawing: root.querySelector('[data-action="redoDrawing"]'),
+    clearDrawing: root.querySelector('[data-action="clearDrawing"]'),
+    exportDrawing: root.querySelector('[data-action="exportDrawing"]'),
   };
   const docs = {
     program: root.querySelector(".school-ui__doc--program"),
@@ -227,13 +231,30 @@ export function mountSchoolUI(handlers = {}) {
   let focusReturnId = 0;
   let transitionTarget = null;
   let lastFocus = null;
-  let stage = "outline";
-  let progressFrac = 0;
+  let exporting = false;
+  let drawingReady = false;
   let arrivedInWorkshop = false;
+  let tabletProjection = null;
+  let lcdLayout = null;
+
+  function setTabletProjection(projection) {
+    tabletProjection = projection;
+    lcdLayout = projection ? layoutTabletScreen(projection, nav.getBoundingClientRect().bottom) : null;
+    if (lcdLayout) {
+      for (const [element, rect] of [[root.querySelector('.school-ui__drawing-settings'), lcdLayout.left], [toolActions, lcdLayout.right]]) {
+        Object.assign(element.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: 'auto', maxHeight: `${rect.height}px` });
+      }
+      tool.dataset.compact = String(lcdLayout.compact);
+      tool.dataset.short = String(lcdLayout.short);
+    }
+    syncChrome();
+  }
 
   function placeLookUp() {
     const atTablet = !transitionTarget && view === "tablet";
-    buttons.lookUp.textContent = "К столу";
+    buttons.lookUp.innerHTML = atTablet
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span>К столу</span>'
+      : 'К столу';
     buttons.lookUp.classList.toggle("school-ui__ctrl--sheet", atTablet);
     buttons.lookUp.classList.toggle("school-ui__ctrl--path", !atTablet);
     if (atTablet) {
@@ -243,25 +264,6 @@ export function mountSchoolUI(handlers = {}) {
     }
     if (buttons.lookUp.parentElement !== nav) nav.insertBefore(buttons.lookUp, buttons.openProgram);
     buttons.lookUp.hidden = true;
-  }
-
-  function syncDrawHint() {
-    const closeToFinish = stage !== "ready" && progressFrac >= 0.90;
-    const message = closeToFinish ? "Проведите по метке" : STAGE_HINT[stage];
-    drawHint.hidden = false;
-    if (drawHint.textContent !== message) drawHint.textContent = message;
-    progress.setAttribute("aria-describedby", "school-ui-draw-hint");
-  }
-
-  function syncStageMarks() {
-    for (const mark of stageMarks) {
-      mark.classList.toggle("is-current", mark.dataset.stageMark === stage);
-      mark.classList.toggle(
-        "is-done",
-        (stage === "color" && mark.dataset.stageMark === "outline") ||
-          (stage === "ready" && mark.dataset.stageMark !== "ready")
-      );
-    }
   }
 
   function syncRoomHint() {
@@ -310,12 +312,12 @@ export function mountSchoolUI(handlers = {}) {
     nav.hidden = false;
     syncTopNav();
     placeLookUp();
-    tool.hidden = !atTablet || docOpen;
+    tool.hidden = !atTablet || docOpen || !lcdLayout;
     roomHint.hidden = !atDesk || docOpen;
     if (atDesk) syncRoomHint();
     chrome.toggleAttribute("inert", docOpen);
     entry.toggleAttribute("inert", docOpen);
-    tool.toggleAttribute("inert", docOpen);
+    tool.toggleAttribute("inert", tool.hidden);
     roomHint.toggleAttribute("inert", docOpen);
     setMainInert(docOpen);
     buttons.openProgram.setAttribute("aria-expanded", documentKind === "program" ? "true" : "false");
@@ -344,26 +346,61 @@ export function mountSchoolUI(handlers = {}) {
     syncChrome();
   }
 
-  function setStage(next) {
-    if (!STAGES.has(next)) return;
-    stage = next;
-    root.dataset.stage = stage;
-    progressLabel.textContent = STAGE_LABEL[stage];
-    tabletStatus.textContent = "";
-    syncStageMarks();
-    buttons.assist.disabled = stage === "ready";
-    syncDrawHint();
-    progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${value.textContent}`);
+  // The scene owns selections and history; reflecting it must not reset either.
+  function setDrawingState(state) {
+    if (!state) return;
+    drawingReady = true;
+    for (const button of drawingTools) button.setAttribute('aria-pressed', String(button.dataset.tool === state.tool));
+    if (drawingColor.value !== state.color) drawingColor.value = state.color;
+    const size = String(state.size);
+    if (drawingSize.value !== size) drawingSize.value = size;
+    if (drawingSizeValue.value !== `${size} px`) drawingSizeValue.value = `${size} px`;
+    drawingSize.setAttribute('aria-valuetext', `${size} пикселей`);
+    drawingColor.title = `Цвет ${state.color.toUpperCase()}`;
+    for (const control of [...drawingTools, drawingColor, drawingSize]) control.disabled = false;
+    buttons.undoDrawing.disabled = !state.canUndo;
+    buttons.redoDrawing.disabled = !state.canRedo;
+    buttons.clearDrawing.disabled = !state.hasInk;
+    buttons.exportDrawing.disabled = exporting;
   }
 
-  function setProgress(fraction) {
-    progressFrac = clamp01(fraction);
-    const pct = stage === "ready" ? 100 : Math.min(99, Math.round(progressFrac * 100));
-    fill.style.width = `${pct}%`;
-    value.textContent = `${pct}%`;
-    progress.setAttribute("aria-valuenow", String(pct));
-    progress.setAttribute("aria-valuetext", `${STAGE_LABEL[stage]}, ${pct}%`);
-    syncDrawHint();
+  function changeDrawing(handler, value) {
+    if (!drawingReady || view !== "tablet" || transitionTarget || documentKind) return;
+    handlers[handler]?.(value);
+    setDrawingState(handlers.getDrawingState?.());
+  }
+
+  for (const button of drawingTools) button.addEventListener('click', () => changeDrawing('setDrawingTool', button.dataset.tool));
+  drawingColor.addEventListener("input", () => changeDrawing("setDrawingColor", drawingColor.value));
+  drawingSize.addEventListener("input", () => changeDrawing("setDrawingSize", Number(drawingSize.value)));
+
+  async function downloadDrawing() {
+    if (exporting) return;
+    exporting = true;
+    buttons.exportDrawing.disabled = true;
+    tabletStatus.textContent = "Готовим PNG…";
+    let url;
+    let anchor;
+    try {
+      const blob = await handlers.exportDrawing();
+      if (!(blob instanceof Blob) || blob.type !== "image/png") throw new Error("Expected PNG Blob");
+      url = URL.createObjectURL(blob);
+      anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "atelier-drawing.png";
+      document.body.append(anchor);
+      anchor.click();
+      tabletStatus.textContent = "PNG передан браузеру для скачивания.";
+    } catch (error) {
+      console.error("Drawing export failed", error);
+      tabletStatus.textContent = "Не удалось скачать PNG. Попробуйте ещё раз.";
+    } finally {
+      anchor?.remove();
+      // Give the browser time to consume the download before releasing the URL.
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+      exporting = false;
+      buttons.exportDrawing.disabled = !drawingReady;
+    }
   }
 
   function canRestoreFocus(target) {
@@ -429,6 +466,7 @@ export function mountSchoolUI(handlers = {}) {
     docs.contacts.hidden = next !== "contacts";
     docs.notebook.hidden = next !== "notebook";
     syncChrome();
+    if (!next && tabletProjection) setTabletProjection(tabletProjection);
     if (next) {
       if (next === "program") {
         programContent.scrollTop = 0;
@@ -438,16 +476,6 @@ export function mountSchoolUI(handlers = {}) {
       return;
     }
     if (previous) restoreFocus(previous);
-  }
-
-  function requestAssist() {
-    const canvas = document.querySelector("#atelier canvas");
-    if (!canvas) return;
-    canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "h", bubbles: true, cancelable: true }));
-    tabletStatus.textContent =
-      stage === "ready"
-        ? STAGE_HINT.ready
-        : "Подсказка ставит стилус к незакрашенной области. Само движение не рисует.";
   }
 
   function onAction(action, event) {
@@ -469,13 +497,17 @@ export function mountSchoolUI(handlers = {}) {
     if (action === "openProgram") call(handlers.openProgram);
     if (action === "openContacts") call(handlers.openContacts);
     if (action === "reset" && (view === "desk" || view === "tablet")) call(handlers.reset);
-    if (action === "resetDrawing") call(handlers.resetDrawing);
-    if (action === "assist") requestAssist();
+    if (view === "tablet" && !documentKind && drawingReady) {
+      if (["undoDrawing", "redoDrawing", "clearDrawing"].includes(action)) {
+        changeDrawing(action);
+      }
+      if (action === "exportDrawing") void downloadDrawing();
+    }
   }
 
   root.addEventListener("click", (event) => {
     const target = event.target.closest("[data-action]");
-    if (!target || !root.contains(target)) return;
+    if (!target || !root.contains(target) || target.disabled) return;
     onAction(target.dataset.action, event);
   });
 
@@ -520,9 +552,7 @@ export function mountSchoolUI(handlers = {}) {
   activeMediaHandler = onPointerMedia;
 
   setView("entry");
-  setStage("outline");
-  setProgress(0);
   showDocument(null);
 
-  return { setView, setTransition, setProgress, setStage, showDocument, setSpatialActions };
+  return { setView, setTransition, setDrawingState, showDocument, setSpatialActions, setTabletProjection };
 }

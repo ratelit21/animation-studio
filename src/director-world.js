@@ -203,10 +203,14 @@ export async function loadDirectorWorld({assetBase, model='studio.glb', lightmap
   const base = localURL(assetBase,document.baseURI);
   if (!new URL(base).pathname.endsWith('/')) fail('assetBase must end in /');
   const layoutURL = typeof layout==='string' ? localURL(layout,base) : base;
-  const layoutData = layoutContract(typeof layout==='string' ? await json(layoutURL) : layout);
   const manifestURL=localURL(lightmaps,base);
-  const manifest=await json(manifestURL);
-  const preparationData=preparation ? await json(localURL(preparation,base)) : null;
+  const preparationURL=preparation ? localURL(preparation,base) : null;
+  const [rawLayout, manifest, preparationData]=await Promise.all([
+    typeof layout==='string' ? json(layoutURL) : layout,
+    json(manifestURL),
+    preparationURL ? json(preparationURL) : null,
+  ]);
+  const layoutData=layoutContract(rawLayout);
   if (preparationData && (!preparationData.sourceObjectsByNode || typeof preparationData.sourceObjectsByNode!=='object'))
     fail('missing sourceObjectsByNode in export preparation manifest');
   validateManifest(manifest);
@@ -215,27 +219,74 @@ export async function loadDirectorWorld({assetBase, model='studio.glb', lightmap
     if (Math.abs(layoutData.exposure-manifest.toneMappingExposure)>1e-8) fail('rig and EXR manifest exposures disagree');
   }
 
+  // Resolve every resource before starting work, so URL errors cannot strand siblings.
+  const modelURL=localURL(model,base);
+  const atlasURLs=manifest.atlases.map(a=>localURL(a.file,manifestURL));
+  const environment=layoutData?.environment ?? null;
+  const envURL=environment ? localURL(environment.file,layoutURL) : null;
+  const envExt=envURL ? new URL(envURL).pathname.split('.').pop().toLowerCase() : null;
+  if (environment && !['hdr','exr'].includes(envExt)) fail('environment probe must be HDR/EXR');
+
+  // Count each URL once, using only observed bytes. Successful decoding does not
+  // imply any particular transfer size (including when served from cache).
+  const transfers=new Map([modelURL,...atlasURLs,...(envURL ? [envURL] : [])]
+    .map(url=>[url,{loaded:0,total:undefined,unreliable:false}]));
+  function progress(url, event) {
+    const transfer=transfers.get(url);
+    if (finite(event.loaded) && event.loaded>=0) transfer.loaded=Math.max(transfer.loaded,event.loaded);
+    if (event.lengthComputable && finite(event.total) && event.total>0) {
+      if (transfer.total!==undefined && transfer.total!==event.total) transfer.unreliable=true;
+      transfer.total=event.total;
+    }
+    if (transfer.total!==undefined && transfer.loaded>transfer.total) transfer.unreliable=true;
+    let completed=0, total=0, known=true;
+    for (const t of transfers.values()) {
+      completed+=t.loaded;
+      if (t.total===undefined || t.unreliable) known=false;
+      else total+=t.total;
+    }
+    onLoad?.({phase:'assets',completed,total:known ? total : undefined,resource:'Ресурсы мастерской'});
+  }
+
   const textures = new Set(), materials = new Set(), geometries = new Set(), atlases = new Map();
   const exrLoader = new EXRLoader();
-  const gltf=await new GLTFLoader().loadAsync(localURL(model,base), event => {
-    onLoad?.({phase:'assets', completed:event.loaded, total:event.lengthComputable && event.loaded<=event.total ? event.total : undefined, resource:'Модель мастерской'});
-  });
-  gltf.scene.traverse(o=>{
-    if (o.geometry) geometries.add(o.geometry);
-    if (o.material) for (const m of [o.material].flat()) {
-      if (!m) continue;
-      materials.add(m);
-      for (const x of Object.values(m)) if (x?.isTexture) textures.add(x);
-    }
-  });
+  let gltf;
   const dispose = () => {
     for (const t of textures) t.dispose();
     for (const m of materials) m.dispose();
     for (const g of geometries) g.dispose();
-    gltf.scene.removeFromParent();
+    gltf?.scene.removeFromParent();
   };
 
   try {
+    // Defer invocation as well as awaiting: synchronous loader failures become
+    // observed rejections. Settle all siblings before cleanup, including late successes.
+    const modelTask=Promise.resolve().then(async()=>{
+      gltf=await new GLTFLoader().loadAsync(modelURL,event=>progress(modelURL,event));
+      for (const scene of new Set([gltf.scene,...(gltf.scenes ?? [])])) scene.traverse(o=>{
+        if (o.geometry) geometries.add(o.geometry);
+        if (o.material) for (const m of [o.material].flat()) {
+          if (!m) continue;
+          materials.add(m);
+          for (const x of Object.values(m)) if (x?.isTexture) textures.add(x);
+        }
+      });
+      return gltf;
+    });
+    function textureTask(loader,url) {
+      return Promise.resolve().then(async()=>{
+        const texture=await loader.loadAsync(url,event=>progress(url,event));
+        textures.add(texture);
+        return texture;
+      });
+    }
+    const atlasTasks=atlasURLs.map(url=>textureTask(exrLoader,url));
+    const envTask=envURL ? textureTask(envExt==='hdr' ? new HDRLoader() : exrLoader,envURL) : null;
+    const results=await Promise.allSettled([modelTask,...atlasTasks,...(envTask ? [envTask] : [])]);
+    const failure=results.find(result=>result.status==='rejected');
+    if (failure) throw failure.reason;
+    const loadedAtlases=results.slice(1,1+atlasTasks.length).map(result=>result.value);
+    const probe=envTask ? results[results.length-1].value : null;
     const {nodes, primitiveOwners, sections}=inspectNodes(gltf);
     const atlasByNode=new Map();
     for (const a of manifest.atlases) for (const name of a.objects) {
@@ -246,11 +297,8 @@ export async function loadDirectorWorld({assetBase, model='studio.glb', lightmap
       }
       atlasByNode.set(name,a.id);
     }
-    for (const a of manifest.atlases) {
-      const atlas = await exrLoader.loadAsync(localURL(a.file,manifestURL), event => {
-        onLoad?.({phase:'assets', completed:event.loaded, total:event.lengthComputable && event.loaded<=event.total ? event.total : undefined, resource:'Световая карта'});
-      });
-      textures.add(atlas);
+    for (const [index,a] of manifest.atlases.entries()) {
+      const atlas=loadedAtlases[index];
       if (atlas.image.width !== a.size || atlas.image.height !== a.size) fail('atlas dimensions differ: ' + a.id);
       atlas.colorSpace = THREE.LinearSRGBColorSpace;
       atlas.channel = 1;
@@ -298,15 +346,7 @@ export async function loadDirectorWorld({assetBase, model='studio.glb', lightmap
     trackedLights.name='Director named analytic lighting';
     scene.add(trackedLights);
     const lights=createLayoutLights(layoutData,trackedLights);
-    const environment=layoutData?.environment ?? null;
     if (environment) {
-      const envURL=localURL(environment.file,layoutURL);
-      const ext=new URL(envURL).pathname.split('.').pop().toLowerCase();
-      if (!['hdr','exr'].includes(ext)) fail('environment probe must be HDR/EXR');
-      const probe = await (ext==='hdr' ? new HDRLoader() : exrLoader).loadAsync(envURL, event => {
-        onLoad?.({phase:'assets', completed:event.loaded, total:event.lengthComputable && event.loaded<=event.total ? event.total : undefined, resource:'Окружение мастерской'});
-      });
-      textures.add(probe);
       probe.mapping=THREE.EquirectangularReflectionMapping;
       probe.colorSpace=THREE.LinearSRGBColorSpace;
       scene.environment=probe;

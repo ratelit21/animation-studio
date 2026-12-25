@@ -15,7 +15,7 @@
 
 ## Воспроизведение
 
-Из полного рабочего клона с историей G7 и Python 3.9+:
+Для исторического восстановления G7B необходимы оригинальная история G7 и вспомогательные файлы сборки, которых нет в сокращённом публичном комплекте. При наличии этих исходных материалов и Python 3.9+:
 
 ```sh
 python3 studio/director/assets/g7b/rebuild-runtime.py /tmp/atelier-g7b-rebuilt
@@ -30,4 +30,4 @@ blender -b studio/director/assets/g7b/city-source.blend --python-exit-code 1   -
 python3 studio/director/assets/g7b/photo-direct.py /tmp/atelier-g7b-export/city-only.glb   studio/director/assets/g7b/chiryu-projection.jpg /tmp/atelier-g7b-export/city-only-photo-direct.glb
 ```
 
-Сокращённая сцена Blender и экспорт работают; тождество новой сериализации GLB с архивным модулем не подтверждено и не используется как основание для выпуска. Для точного восстановления установленного варианта используйте приложенный проверенный модуль и `rebuild-runtime.py`. `extract-city-source.py` документирует способ отбора из исходного authoring master, `verify-city-source.py` проверяет вложения и границы Blender-исходника.
+Сокращённая сцена Blender и экспорт работают; тождество новой сериализации GLB с архивным модулем не подтверждено и не используется как основание для выпуска. Для текущей версии используйте готовые файлы в `public/assets/registration-window/`; редактируемая сцена интерьера приведена в [G8](../g8/README.md). Исторический `rebuild-runtime.py` относится только к G7B. `extract-city-source.py` документирует способ отбора из исходного authoring master, `verify-city-source.py` проверяет вложения и границы Blender-исходника.

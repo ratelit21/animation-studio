@@ -10,7 +10,7 @@ from light_transfer import bake_director_lightmaps
 
 base=PROJECT/'public/assets/registration-window'
 stage=PROJECT/'.project/build/lighting-refine'
-source=PROJECT/'.project/build/director-master.blend'
+source=PROJECT/'studio/director/assets/archive/director-master.blend'
 expected=json.loads((base/'export-preparation.json').read_text())
 baseline=json.loads((base/'lightmap-manifest.json').read_text())
 out=stage/'spp128'

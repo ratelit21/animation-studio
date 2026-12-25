@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { blenderPoint, verticalFov } from './director-world.js';
+import { createPortalLens } from './portal-motion.js';
 
 const { lerp, smoothstep, radToDeg } = THREE.MathUtils;
 const up = new THREE.Vector3(0, 1, 0);
@@ -77,8 +78,8 @@ function deviceVertices(world, art) {
 }
 
 function frameTablet(shot, art, device, width, height) {
-  // Keep the authored working distance, square to the glass. Lens shift moves
-  // the drawing clear of the school controls without skewing its UV grid.
+  // Keep the authored working distance, square to the glass. Reserve visible
+  // physical side regions for native LCD controls without changing the art UV.
   const distance = shot.position.distanceTo(art.center);
   shot.position.copy(art.center).addScaledVector(art.normal, distance);
   shot.up.copy(art.up);
@@ -86,20 +87,21 @@ function frameTablet(shot, art, device, width, height) {
   const ratio = art.width / art.height;
   const portrait = width < height;
   const narrow = width <= 720;
-  const bottom = Math.min(height * .46, narrow ? 166 : 76);
+  const bottom = portrait ? 40 : Math.min(height * .46, narrow ? 166 : 76);
   const top = 14, side = 18;
   let artHeight, centerX = width * .5, centerY;
   if (portrait) {
     // Crop the sides of the physical widescreen deliberately; the expanded
     // art fits the handset and the upper/lower bezel still establish depth.
-    artHeight = Math.min(width * .80 / ratio, height - top - bottom);
+    const artWidth = Math.min(width * .80, width - 140);
+    artHeight = Math.min(artWidth / ratio, height - top - bottom);
     centerY = Math.min(height * .455, height - bottom - artHeight / 2);
     // 768-class chrome is a 16+44+1 row; 390 keeps identity above the same
     // 44px strip. Only raise the LCD when that persistent top row collides.
     const navBottom = width <= 720 ? 96 : 61;
     const inset = navBottom + 8;
     if (centerY - artHeight / 2 < inset) {
-      artHeight = Math.min(width * .80 / ratio, height - inset - bottom);
+      artHeight = Math.min(artWidth / ratio, height - inset - bottom);
       centerY = THREE.MathUtils.clamp(
         Math.min(height * .455, height - bottom - artHeight / 2),
         inset + artHeight / 2,
@@ -135,7 +137,7 @@ export function createDirectorRig(world, tablet) {
   const device = deviceVertices(world, art);
   const shots = {};
   const looking = new THREE.PerspectiveCamera();
-  let width, height, path;
+  let width, height, path, portalLens;
 
   function resize(w, h) {
     width = w;
@@ -188,6 +190,7 @@ export function createDirectorRig(world, tablet) {
       }
     }
     path = portalPath(shots.entry.position, shots.mid.position, shots.desk.position, handset);
+    portalLens = createPortalLens(shots.entry, shots.mid, shots.desk, path.mid);
   }
 
   function compose(from, to, t) {
@@ -200,26 +203,19 @@ export function createDirectorRig(world, tablet) {
 
   function show(view, gaze, next = null, progress = 0) {
     const t = smoothstep(progress, 0, 1);
-    if (view === 'entry' && next === 'desk') {
-      if (t <= path.mid) compose(shots.entry, shots.mid, smoothstep(t, 0, path.mid));
-      else compose(shots.mid, shots.desk, smoothstep(t, path.mid, 1));
-      path.sample(t, camera.position);
-    } else if (view === 'desk' && next === 'entry') {
-      // Exact reverse of the entry→desk portal: same path, FOV and shift blends.
-      const reverseT = 1 - t;
-      let deskShot = shots.desk;
-      if (gaze.yaw || gaze.pitch) {
-        const amount = 1 - t;
-        looking.copy(shots.desk, false);
-        looking.shiftX = shots.desk.shiftX;
-        looking.shiftY = shots.desk.shiftY;
-        looking.rotateOnWorldAxis(up, -gaze.yaw * amount);
-        looking.rotateX(gaze.pitch * amount);
-        deskShot = looking;
+    const returning = view === 'desk' && next === 'entry';
+    if ((view === 'entry' && next === 'desk') || returning) {
+      // One time ease and one shared C1 lens curve in both directions.
+      const distance = returning ? 1 - t : t;
+      portalLens(distance, camera);
+      if (returning && (gaze.yaw || gaze.pitch)) {
+        // Start at the actual seated gaze and dissolve it smoothly before mid.
+        const weight = smoothstep(distance, path.mid, 1);
+        camera.rotateOnWorldAxis(up, -gaze.yaw * weight);
+        camera.rotateX(gaze.pitch * weight);
       }
-      if (reverseT <= path.mid) compose(shots.entry, shots.mid, smoothstep(reverseT, 0, path.mid));
-      else compose(shots.mid, deskShot, smoothstep(reverseT, path.mid, 1));
-      path.sample(reverseT, camera.position);
+      camera.setViewOffset(width, height, width * camera.shiftX, height * camera.shiftY, width, height);
+      path.sample(distance, camera.position);
     } else {
       let start = shots[view];
       if (view === 'desk' && (gaze.yaw || gaze.pitch)) {

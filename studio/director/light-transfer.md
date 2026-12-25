@@ -46,16 +46,6 @@ Keep π as the physical bridge, independent of display exposure. Cycles outputs 
 
 From repository root, pointing at the installed Blender 4.5.16 and existing Playwright Chromium, with the local Three dependency already available:
 
-```sh
-d=.project/evidence/transfer-smoke
-"$BLENDER" --background --factory-startup --threads 4 --python-exit-code 1 \
-  --python "$d/fixture.py" -- "$d/recheck"
-python3 -m http.server 4197 --bind 127.0.0.1
-# in a second terminal:
-FIXTURE_URL='http://127.0.0.1:4197/.project/evidence/transfer-smoke/smoke.html?assets=./recheck/' \
-  PLAYWRIGHT_MODULE=/absolute/path/to/playwright CHROME_EXECUTABLE=/absolute/path/to/chromium \
-  node "$d/run.cjs"
-```
 
 The two tiles share one material and one atlas, with an asymmetric light on Y and a UV0 grayscale PNG. `fixture.py` saves authored.blend before postprocessing, asserts originals and UV0 still exist after the bake, exports real Blender GLB, and renders scene-linear Cycles beauty. In Chromium, the fixture samples corresponding pixels from the decoded beauty and a linear WebGL render target, then deliberately exercises wrong channel, vertical orientation and gain. This is a pipeline transfer test, not art review, final bake performance, glass/metal calibration or mobile validation.
 

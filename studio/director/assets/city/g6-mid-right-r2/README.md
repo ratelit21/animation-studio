@@ -3,9 +3,9 @@
 
 Для повторного физического запекания из корня проекта, при установленном Blender 4.5 и наличии упакованного мастера G6 R1:
 ```sh
-out="$PWD/.project/build/city-r2-fresh"
+out="/tmp/atelier-city-r2-fresh"
 city="$PWD/studio/director/assets/city/g6-mid-right-r2"
-blender -b .project/build/g6-native-r1/director-master-g6.blend -t 7 --python "$city/city_r2.py" -- "$out"
+blender -b studio/director/assets/archive/director-master-g6.blend -t 7 --python "$city/city_r2.py" -- "$out"
 python3 "$city/refine_right.py" "$out" # NumPy, Pillow
 blender -b "$out/mid-right-R2-baked.blend" -t 4 --python "$city/refine_export.py" -- "$out"
 ```

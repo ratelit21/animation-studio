@@ -237,41 +237,6 @@ function makeNoiseBuffer(ctx, seconds, seed, color) {
   return buffer;
 }
 
-function makeStepBuffer(ctx, variant) {
-  const sr = ctx.sampleRate;
-  const duration = 0.2 + (variant % 3) * 0.01;
-  const length = Math.floor(sr * duration);
-  const buffer = ctx.createBuffer(1, length, sr);
-  const data = buffer.getChannelData(0);
-  const rand = mulberry32(0x51e701 + variant * 173);
-  const heelHz = 76 + (variant % 5) * 3.4;
-  const toeAt = Math.floor(sr * (0.058 + (variant % 4) * 0.0055));
-  let heelLp = 0;
-  let toeLp = 0;
-
-  for (let i = 0; i < length; i += 1) {
-    const t = i / sr;
-    const heelAttack = t < 0.0035 ? t / 0.0035 : 1;
-    const heelEnv = heelAttack * Math.exp(-t * 26);
-    heelLp = heelLp * 0.8 + (rand() * 2 - 1) * 0.2;
-    const heel =
-      Math.sin(2 * Math.PI * heelHz * t) * heelEnv * 0.34 + heelLp * heelEnv * 0.26;
-
-    let toe = 0;
-    if (i >= toeAt) {
-      const tt = (i - toeAt) / sr;
-      const toeAttack = tt < 0.0028 ? tt / 0.0028 : 1;
-      const toeEnv = toeAttack * Math.exp(-tt * 34);
-      toeLp = toeLp * 0.55 + (rand() * 2 - 1) * 0.45;
-      toe = toeLp * toeEnv * 0.15;
-    }
-
-    data[i] = heel + toe;
-  }
-
-  return buffer;
-}
-
 function makePaperBuffer(ctx, variant) {
   const sr = ctx.sampleRate;
   const duration = 0.11 + (variant % 3) * 0.018;
@@ -313,7 +278,6 @@ function noopApi() {
     beginThresholdExit() {},
     setThresholdExit() {},
     arriveThreshold() {},
-    step() {},
     cue() {},
     stroke() {},
     stopStroke() {},
@@ -357,7 +321,6 @@ export function createCinematicAudio({ mount = document.body } = {}) {
   let hideTimer = 0;
   let offTimer = 0;
   let strokeTimer = 0;
-  let liveSteps = 0;
   let lastStrokeAt = 0;
   let lastStrokeParamAt = 0;
   let cityBuffer = null;
@@ -645,7 +608,6 @@ export function createCinematicAudio({ mount = document.body } = {}) {
       citySpace,
       strokeFilter,
       strokeGain,
-      steps: Array.from({ length: 6 }, (_, i) => makeStepBuffer(ctx, i)),
       papers: Array.from({ length: 4 }, (_, i) => makePaperBuffer(ctx, i)),
       click: makeClickBuffer(ctx),
       nodes: [strokeSrc, cityHighpass, ambienceFilter, ambienceGain, citySpace, sfx, master, compressor],
@@ -836,18 +798,6 @@ export function createCinematicAudio({ mount = document.body } = {}) {
     beginThresholdExit,
     setThresholdExit,
     arriveThreshold,
-    step(index, direction) {
-      if (!canHear() || !graph) return;
-      const i = Number.isFinite(Number(index)) ? Math.abs(Math.trunc(Number(index))) : 0;
-      const dir = Number(direction) < 0 ? -1 : 1;
-      const variant = (i + (dir > 0 ? 0 : 3)) % graph.steps.length;
-      liveSteps += 1;
-      const gain = 0.085 / (1 + Math.max(0, liveSteps - 1) * 0.38);
-      playBuffer(graph.steps[variant], gain, ctx.currentTime, dir * 0.12);
-      window.setTimeout(() => {
-        liveSteps = Math.max(0, liveSteps - 1);
-      }, 220);
-    },
     cue(kind) {
       if (!canHear() || !graph || !CUES.has(kind)) return;
       const now = ctx.currentTime;
